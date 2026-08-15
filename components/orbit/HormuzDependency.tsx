@@ -12,11 +12,11 @@ function Band({
 }) {
   return (
     <section className="flex-1 border border-orbit-border bg-orbit-panel">
-      <header className="flex items-center justify-between border-b border-orbit-border px-4 py-2.5">
-        <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-orbit-red">
+      <header className="flex items-center justify-between border-b border-orbit-border px-4 py-2.5 bg-orbit-panel-raised">
+        <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-orbit-red">
           {title}
         </h3>
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+        <span className="font-mono text-[10px] font-semibold text-orbit-red px-1.5 py-0.2 rounded-xs border border-orbit-red/40 bg-orbit-red/10">
           {count}
         </span>
       </header>
@@ -28,27 +28,20 @@ function Band({
 function Row({
   title,
   meta,
-  accent,
 }: {
   title: string;
   meta: string;
-  accent?: boolean;
 }) {
   return (
-    <li className="px-4 py-2.5">
-      <p className={`text-sm ${accent ? 'text-orbit-red' : 'text-orbit-ink'}`}>{title}</p>
-      <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-orbit-ink-faint">
+    <li className="px-4 py-3 transition-colors hover:bg-orbit-panel-raised/50">
+      <p className="text-xs sm:text-sm font-medium text-orbit-ink">{title}</p>
+      <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.06em] text-orbit-ink-dim">
         {meta}
       </p>
     </li>
   );
 }
 
-/**
- * Hormuz dependency — how the disruption propagates: the corridor, the lanes
- * that ride it, the suppliers whose grades ride those lanes, and the plants
- * that depend on them. All derived from existing routes/suppliers/allocations.
- */
 export default function HormuzDependency({
   network,
   supplierVolumes,
@@ -79,82 +72,88 @@ export default function HormuzDependency({
     );
 
   return (
-    <section aria-labelledby="hormuz-heading" className="border-t border-orbit-border pt-8">
-      <h2
-        id="hormuz-heading"
-        className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
-      >
-        Hormuz dependency
-      </h2>
-      <p className="mt-1 max-w-2xl text-sm text-orbit-ink-dim">
-        One corridor, three degrees of separation: closing Hormuz dries the
-        lanes, strands the suppliers that lift there, and starves the plants
-        that depend on them.
+    <section aria-labelledby="hormuz-heading" className="border-t border-orbit-border pt-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2
+          id="hormuz-heading"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-ink-faint"
+        >
+          HORMUZ DISRUPTION CASCADE
+        </h2>
+        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+          3 Degrees of Separation
+        </span>
+      </div>
+      <p className="mt-1 max-w-2xl text-xs sm:text-sm text-orbit-ink-dim">
+        Closing the Strait of Hormuz immediately closes transiting sea lanes, isolates suppliers
+        that load in the Persian Gulf, and deprives dependent downstream refineries.
       </p>
 
-      <div className="mt-5 flex flex-col gap-2 lg:flex-row lg:items-stretch lg:gap-0">
-        <div className="flex-1 border border-orbit-red/50 bg-orbit-red/10 px-4 py-3 lg:mr-2">
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-orbit-red" aria-hidden="true" />
-            <h3 className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-orbit-red">
-              Hormuz
-            </h3>
+      <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-stretch lg:gap-2">
+        {/* Origin Choke Point */}
+        <div className="flex-none lg:w-48 border border-orbit-red/50 bg-orbit-red/10 p-4 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-orbit-red animate-pulse" aria-hidden="true" />
+              <h3 className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-orbit-red">
+                HORMUZ CHOKE
+              </h3>
+            </div>
+            <p className="mt-2 text-xs font-medium text-orbit-ink">
+              Corridor Closure
+            </p>
+            <p className="mt-1 font-mono text-[10px] text-orbit-ink-dim uppercase">
+              Day 0 Shock
+            </p>
           </div>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-            Corridor closure · day 0
-          </p>
+          <div className="mt-4 pt-3 border-t border-orbit-red/30">
+            <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-red">
+              100% Lane Stoppage
+            </span>
+          </div>
         </div>
 
-        <div className="hidden items-center px-1 font-mono text-orbit-red lg:flex" aria-hidden="true">
+        <div className="hidden items-center justify-center font-mono text-orbit-red text-xs lg:flex" aria-hidden="true">
           →
         </div>
-        <div className="py-1 text-center font-mono text-orbit-red lg:hidden" aria-hidden="true">
-          ↓
-        </div>
 
-        <Band title="Affected routes" count={hormuzRoutes.length}>
+        {/* Affected Routes */}
+        <Band title="Blocked Sea Lanes" count={hormuzRoutes.length}>
           {hormuzRoutes.map((r) => (
             <Row
               key={r.id}
               title={`${portShort(r.originPortId)} → ${portShort(r.destPortId)}`}
-              meta={`${r.transitDays}d transit · ${(routeVolumes.get(r.id) ?? 0).toLocaleString()} kbd`}
-              accent
+              meta={`${r.transitDays}d Transit · ${(routeVolumes.get(r.id) ?? 0).toLocaleString()} kbd`}
             />
           ))}
         </Band>
 
-        <div className="hidden items-center px-1 font-mono text-orbit-red lg:flex" aria-hidden="true">
+        <div className="hidden items-center justify-center font-mono text-orbit-red text-xs lg:flex" aria-hidden="true">
           →
         </div>
-        <div className="py-1 text-center font-mono text-orbit-red lg:hidden" aria-hidden="true">
-          ↓
-        </div>
 
-        <Band title="Affected suppliers" count={hormuzSuppliers.length}>
+        {/* Affected Suppliers */}
+        <Band title="Stranded Crude Grades" count={hormuzSuppliers.length}>
           {hormuzSuppliers.map((s) => (
             <Row
               key={s.id}
               title={s.name}
-              meta={`${s.grade} · ${(supplierVolumes.get(s.id) ?? 0).toLocaleString()} kbd lifted`}
-              accent
+              meta={`${s.grade} · ${(supplierVolumes.get(s.id) ?? 0).toLocaleString()} kbd Lifted`}
             />
           ))}
         </Band>
 
-        <div className="hidden items-center px-1 font-mono text-orbit-red lg:flex" aria-hidden="true">
+        <div className="hidden items-center justify-center font-mono text-orbit-red text-xs lg:flex" aria-hidden="true">
           →
         </div>
-        <div className="py-1 text-center font-mono text-orbit-red lg:hidden" aria-hidden="true">
-          ↓
-        </div>
 
-        <Band title="Affected facilities" count={hormuzFacilities.length}>
+        {/* Affected Facilities */}
+        <Band title="Exposed Refineries" count={hormuzFacilities.length}>
           {hormuzFacilities.map((f) => (
             <Row
               key={f.id}
               title={f.name}
-              meta={`${volumeOf(f.id, true).toLocaleString()} of ${volumeOf(f.id, false).toLocaleString()} kbd via Hormuz`}
-              accent
+              meta={`${volumeOf(f.id, true).toLocaleString()} of ${volumeOf(f.id, false).toLocaleString()} kbd from Hormuz`}
             />
           ))}
         </Band>

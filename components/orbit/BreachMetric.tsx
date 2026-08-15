@@ -1,7 +1,7 @@
 /**
- * Primary outcome: Days to First Breach. The number is never shown without
- * the constraint that produced it, and the survivability state is carried in
- * text as well as color.
+ * Primary outcome: Days to First Breach.
+ * The number is never shown without the constraint that produced it,
+ * and the survivability state is carried in text as well as color.
  */
 export default function BreachMetric({
   daysToFirstBreach,
@@ -18,48 +18,54 @@ export default function BreachMetric({
         <div>
           <h2
             id="dtfb-heading"
-            className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
+            className="font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-amber"
           >
-            Days to first breach
+            SIMULATED DAYS TO FIRST BREACH
           </h2>
 
           {breached ? (
             <div className="mt-2 flex items-baseline gap-3">
-              <span className="text-7xl font-light tracking-tight text-orbit-ink tabular-nums sm:text-8xl">
+              <span className="text-7xl sm:text-8xl lg:text-9xl font-light tracking-tight text-orbit-ink tabular-nums">
                 {Math.round(daysToFirstBreach)}
               </span>
-              <span className="font-mono text-sm uppercase tracking-[0.12em] text-orbit-ink-dim">
-                days
+              <span className="font-mono text-base sm:text-lg uppercase tracking-[0.16em] text-orbit-ink-dim">
+                DAYS
               </span>
             </div>
           ) : (
-            <p className="mt-2 text-4xl font-light tracking-tight text-orbit-ink sm:text-5xl">
+            <p className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight text-orbit-green">
               No breach within horizon
             </p>
           )}
 
-          <p className="mt-3 max-w-md text-sm text-orbit-ink-dim">{bindingConstraint}</p>
+          <div className="mt-3 flex items-center gap-2">
+            <span className={`h-1.5 w-1.5 rounded-full ${breached ? 'bg-orbit-red' : 'bg-orbit-green'}`} aria-hidden="true" />
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-orbit-ink">
+              {bindingConstraint}
+            </p>
+          </div>
         </div>
 
         <div
+          role="status"
           className={[
-            'flex items-center gap-2 self-start rounded-sm border px-3 py-2 sm:self-auto',
-            breached ? 'border-orbit-red/40 bg-orbit-red/10' : 'border-orbit-green/40 bg-orbit-green/10',
+            'flex items-center gap-2 self-start rounded-xs border px-3.5 py-2 sm:self-auto shrink-0',
+            breached ? 'border-orbit-red/50 bg-orbit-red/10' : 'border-orbit-green/50 bg-orbit-green/10',
           ].join(' ')}
         >
           <span
-            className={['h-1.5 w-1.5 shrink-0 rounded-full', breached ? 'bg-orbit-red' : 'bg-orbit-green'].join(
+            className={['h-2 w-2 shrink-0 rounded-full', breached ? 'bg-orbit-red animate-pulse' : 'bg-orbit-green'].join(
               ' ',
             )}
             aria-hidden="true"
           />
           <span
             className={[
-              'font-mono text-xs font-medium uppercase tracking-[0.14em]',
+              'font-mono text-xs font-semibold uppercase tracking-[0.14em]',
               breached ? 'text-orbit-red' : 'text-orbit-green',
             ].join(' ')}
           >
-            {breached ? 'First breach detected' : 'Within resilience window'}
+            {breached ? 'FIRST BREACH DETECTED' : 'WITHIN RESILIENCE WINDOW'}
           </span>
         </div>
       </div>

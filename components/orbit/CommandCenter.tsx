@@ -19,68 +19,72 @@ import OrbitReadout from '@/components/orbit/OrbitReadout';
 import CommandActions from '@/components/orbit/CommandActions';
 
 /**
- * Command Center — "where does the network stand RIGHT NOW?"
+ * Command Center — "Where are we?"
  *
- * A VIEW over existing intelligence, not a second source of truth. The one
- * solve() call below is the same solver, same scenario, same data the Scenario
- * Lab and Decision Engine use; every number on this screen is either that
- * SolvedState or the session decision record. Nothing here recomputes a
- * business figure, and nothing invents one.
+ * Operational home for the decision-maker.
+ * The one solve() call uses baseline 90-day scenario:
+ * every metric is pure SolvedState or the session decision record.
  */
 export default function CommandCenter() {
-  // One solve for the default (baseline 90-day) scenario — the exact call the
-  // Scenario Lab and Decision Engine use, so values cannot drift between
-  // screens.
   const solved = useMemo(() => solve(network, baselineScenario), []);
-
-  // Session decision state is external state (sessionStorage), read through
-  // useSyncExternalStore so the first client render matches the server's empty
-  // state and no setState-in-effect is needed.
   const record = useDecisionRecord();
 
   return (
     <OrbitShell
       title="Command Center"
-      links={[
-        { href: '/network', label: 'Network & Exposure' },
-        { href: '/simulate', label: 'Scenario Lab' },
-        { href: '/decide', label: 'Decision Engine' },
-        { href: '/ledger', label: 'Continuity Ledger' },
-      ]}
+      scenarioContext="Baseline · 90-Day Closure"
     >
-      <div className="space-y-4">
+      <div className="space-y-8 sm:space-y-10">
+        {/* MASTHEAD CONTEXT */}
         <CommandHeader solved={solved} />
 
-        {/* STATUS → TIME TO FAILURE → NETWORK COVERAGE */}
-        <div className="grid gap-4 lg:grid-cols-2">
-          <CommandPrimary solved={solved} />
-          <NetworkHealthStrip solved={solved} />
+        {/* PRIMARY SITUATION SCAN: DTFB HERO + HEALTH METRICS */}
+        <div className="grid gap-4 lg:grid-cols-12 items-stretch">
+          <div className="lg:col-span-5 flex flex-col">
+            <CommandPrimary solved={solved} />
+          </div>
+          <div className="lg:col-span-7 flex flex-col">
+            <NetworkHealthStrip solved={solved} />
+          </div>
         </div>
 
-        {/* ACTIVE CONSTRAINTS → SUPPLY / INVENTORY EXPOSURE */}
-        <div className="grid gap-4 lg:grid-cols-2">
-          <FacilityStatus solved={solved} />
-          <ActiveConstraint solved={solved} />
+        {/* FACILITY STATUS REGISTER & BINDING CONSTRAINT */}
+        <div className="grid gap-4 lg:grid-cols-12 items-start">
+          <div className="lg:col-span-7">
+            <FacilityStatus solved={solved} />
+          </div>
+          <div className="lg:col-span-5">
+            <ActiveConstraint solved={solved} />
+          </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        {/* THE TRANSIT GAP & SUPPLY CONCENTRATION */}
+        <div className="grid gap-4 lg:grid-cols-2 items-start">
           <CommandTransitGap solved={solved} />
           <SupplyExposure network={network} solved={solved} />
         </div>
 
-        {/* CURRENT RESPONSE → DECISION STATUS */}
+        {/* CURRENT RESPONSE / DECISION STATUS */}
         <CommandResponse record={record} solved={solved} />
 
+        {/* OPERATIONAL ALERTS */}
         <CommandAlerts network={network} solved={solved} />
 
+        {/* EXECUTIVE READOUT */}
         <OrbitReadout solved={solved} />
 
+        {/* DECISION JOURNEY ACTION RAIL */}
         <CommandActions record={record} />
 
-        <footer className="border-t border-orbit-border pt-6 text-xs text-orbit-ink-faint">
-          Illustrative synthetic dataset — not operational data. Deterministic
-          constrained strategy scoring; no trained model, no external calls.
-          Prototype decision records live in this session&apos;s client state only.
+        {/* DATA HONESTY FOOTER */}
+        <footer className="border-t border-orbit-border pt-6 text-xs text-orbit-ink-faint space-y-1">
+          <p>
+            Illustrative synthetic dataset — not operational data. Deterministic
+            constrained strategy scoring; no trained model, no external calls.
+          </p>
+          <p>
+            Prototype decision records live in client session state only.
+          </p>
         </footer>
       </div>
     </OrbitShell>

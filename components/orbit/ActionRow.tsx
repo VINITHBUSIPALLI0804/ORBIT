@@ -2,19 +2,14 @@ import type { Action, ActionResult } from '@/types/orbit';
 import { formatUsdM } from '@/components/orbit/format';
 
 const TYPE_LABELS: Record<Action['type'], string> = {
-  reroute: 'Reroute cargo',
-  substitute: 'Substitute supply',
-  releaseInventory: 'Release inventory',
-  deferCargo: 'Defer cargo',
-  prioritiseDemand: 'Prioritise demand',
-  charter: 'Charter tonnage',
+  reroute: 'Reroute Cargo',
+  substitute: 'Substitute Supply',
+  releaseInventory: 'Release Storage',
+  deferCargo: 'Defer Cargo',
+  prioritiseDemand: 'Prioritise Demand',
+  charter: 'Charter Tonnage',
 };
 
-/**
- * One action from the plan. Volume, cost, lead time and reversibility come
- * straight from the Action; admissibility comes from the solver's own
- * ActionResult, and a blocked action shows that reason verbatim.
- */
 export default function ActionRow({
   number,
   action,
@@ -31,30 +26,42 @@ export default function ActionRow({
   const blocked = result !== undefined && !result.admissible;
   const volume =
     action.demandReductionKbd !== undefined
-      ? `${action.demandReductionKbd} kbd relief`
+      ? `${action.demandReductionKbd} kbd Relief`
       : `${action.volumeKbbl.toLocaleString()} kbbl`;
 
   return (
-    <li className="border-b border-orbit-border py-4 first:border-t">
+    <li className="p-4 sm:p-5 transition-colors hover:bg-orbit-panel-raised/50">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 gap-4">
-          <span className="w-6 shrink-0 pt-0.5 font-mono text-orbit-amber">
+        <div className="flex min-w-0 gap-4 flex-1">
+          <span className="shrink-0 font-mono text-sm font-semibold text-orbit-amber pt-0.5">
             {String(number).padStart(2, '0')}
           </span>
-          <div className="min-w-0">
-            <p className="text-sm leading-relaxed text-orbit-ink">{action.description}</p>
-            <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.08em] text-orbit-ink-faint">
-              <span>{TYPE_LABELS[action.type]}</span>
-              <span>{volume}</span>
-              <span>{formatUsdM(action.costUsd)}</span>
-              <span>lead {action.leadTimeDays}d</span>
-              <span>{action.isReversible ? 'Reversible' : 'Irreversible'}</span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs sm:text-sm font-medium leading-relaxed text-orbit-ink">
+              {action.description}
             </p>
+
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+              <span className="text-orbit-ink-dim">{TYPE_LABELS[action.type]}</span>
+              <span>·</span>
+              <span className="text-orbit-ink font-semibold">{volume}</span>
+              <span>·</span>
+              <span>{formatUsdM(action.costUsd)}</span>
+              <span>·</span>
+              <span>Lead {action.leadTimeDays}d</span>
+              <span>·</span>
+              <span>{action.isReversible ? 'Reversible' : 'Irreversible'}</span>
+            </div>
+
             {blocked && (
-              <p className="mt-2 border-l-2 border-orbit-red pl-3 text-xs leading-relaxed text-orbit-red">
-                <span className="font-mono uppercase tracking-[0.1em]">Blocked</span>
-                {result.blockedReason ? ` — ${result.blockedReason}` : ''}
-              </p>
+              <div className="mt-2.5 border-l-2 border-orbit-red pl-3 py-0.5">
+                <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-red font-semibold">
+                  SLATE INCOMPATIBILITY DETECTED
+                </p>
+                <p className="text-xs text-orbit-red/90 leading-relaxed">
+                  {result.blockedReason}
+                </p>
+              </div>
             )}
           </div>
         </div>
@@ -63,9 +70,9 @@ export default function ActionRow({
           <button
             type="button"
             onClick={() => onRemove(action.id)}
-            className="self-start border border-orbit-border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-dim hover:border-orbit-red hover:text-orbit-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
+            className="shrink-0 border border-orbit-border-strong px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-orbit-ink-dim hover:border-orbit-red hover:bg-orbit-red/10 hover:text-orbit-red transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-red cursor-pointer"
           >
-            Remove
+            Remove Action
           </button>
         )}
       </div>

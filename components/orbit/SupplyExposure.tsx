@@ -1,15 +1,10 @@
 import Link from 'next/link';
 import type { Network, SolvedState } from '@/types/orbit';
 
-const labelClass = 'font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint';
-const linkClass =
-  'inline-block self-start border border-orbit-amber px-4 py-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-orbit-amber hover:bg-orbit-amber/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber';
+const labelClass = 'font-mono text-[9px] uppercase tracking-[0.14em] text-orbit-ink-faint';
 
 /**
- * Concise supply exposure for the executive view. Concentration shares are the
- * existing allocations regrouped (the same regrouping the Network & Exposure
- * screen performs) and the diversity numbers are solve()'s own OCI dimensions
- * — nothing here is a new exposure index or a new score.
+ * Concise supply exposure for the executive view.
  */
 export default function SupplyExposure({ network, solved }: { network: Network; solved: SolvedState }) {
   const supplierVolumes = new Map<string, number>();
@@ -48,72 +43,86 @@ export default function SupplyExposure({ network, solved }: { network: Network; 
       aria-labelledby="supply-exposure-heading"
       className="border border-orbit-border bg-orbit-panel p-5 sm:p-6"
     >
-      <h2
-        id="supply-exposure-heading"
-        className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
-      >
-        Supply exposure
-      </h2>
+      <div className="flex items-center justify-between border-b border-orbit-border pb-3">
+        <h2
+          id="supply-exposure-heading"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-orbit-ink-faint"
+        >
+          SUPPLY & CORRIDOR CONCENTRATION
+        </h2>
+        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+          Network Vulnerability
+        </span>
+      </div>
 
-      <dl className="mt-4 space-y-0">
-        <div className="flex items-baseline justify-between gap-4 border-b border-orbit-border py-3">
+      <dl className="mt-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-4 border border-orbit-border/60 bg-orbit-bg/50 px-3.5 py-2.5 rounded-xs">
           <div>
-            <dt className={labelClass}>Largest supplier</dt>
-            <dd className="mt-0.5 text-sm text-orbit-ink">{topSupplierName ?? '—'}</dd>
+            <dt className={labelClass}>Single Corridor (Hormuz)</dt>
+            <dd className="text-xs text-orbit-ink-dim">Share of total delivered network crude</dd>
           </div>
-          <dd className="font-mono text-xl tabular-nums text-orbit-ink">
+          <dd className="font-mono text-xl font-medium tabular-nums text-orbit-red">
+            {share(hormuzVolume)}%
+          </dd>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 border border-orbit-border/60 bg-orbit-bg/50 px-3.5 py-2.5 rounded-xs">
+          <div>
+            <dt className={labelClass}>Dominant Supplier</dt>
+            <dd className="text-xs text-orbit-ink">{topSupplierName ?? '—'}</dd>
+          </div>
+          <dd className="font-mono text-xl font-medium tabular-nums text-orbit-ink">
             {topSupplier ? `${share(topSupplier[1])}%` : '—'}
           </dd>
         </div>
-        <div className="flex items-baseline justify-between gap-4 border-b border-orbit-border py-3">
-          <div>
-            <dt className={labelClass}>Single corridor (Hormuz)</dt>
-            <dd className="mt-0.5 text-sm text-orbit-ink">Share of delivered volume</dd>
+
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <div className="border border-orbit-border/60 bg-orbit-bg/50 p-2.5 rounded-xs">
+            <dt className={labelClass}>Supplier Diversity</dt>
+            <dd className="mt-0.5 font-mono text-sm tabular-nums text-orbit-ink">
+              {solved.ociBreakdown.supplierDiversity.toFixed(1)} <span className="text-[10px] text-orbit-ink-faint">/ 25</span>
+            </dd>
           </div>
-          <dd className="font-mono text-xl tabular-nums text-orbit-amber">{share(hormuzVolume)}%</dd>
-        </div>
-        <div className="flex items-baseline justify-between gap-4 py-3">
-          <dt className={labelClass}>Supplier diversity</dt>
-          <dd className="font-mono text-sm tabular-nums text-orbit-ink">
-            {solved.ociBreakdown.supplierDiversity.toFixed(1)} / 25
-          </dd>
-        </div>
-        <div className="flex items-baseline justify-between gap-4 py-3">
-          <dt className={labelClass}>Route diversity</dt>
-          <dd className="font-mono text-sm tabular-nums text-orbit-ink">
-            {solved.ociBreakdown.routeDiversity.toFixed(1)} / 25
-          </dd>
+          <div className="border border-orbit-border/60 bg-orbit-bg/50 p-2.5 rounded-xs">
+            <dt className={labelClass}>Route Diversity</dt>
+            <dd className="mt-0.5 font-mono text-sm tabular-nums text-orbit-ink">
+              {solved.ociBreakdown.routeDiversity.toFixed(1)} <span className="text-[10px] text-orbit-ink-faint">/ 25</span>
+            </dd>
+          </div>
         </div>
       </dl>
 
-      <div className="mt-2 grid gap-4 border-t border-orbit-border pt-4 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 border-t border-orbit-border pt-4">
         <div>
-          <h3 className={labelClass}>Critical suppliers</h3>
-          <ul className="mt-2 space-y-1 text-xs text-orbit-ink-dim">
+          <h3 className={labelClass}>Top Lifted Suppliers</h3>
+          <ul className="mt-1.5 space-y-1 font-mono text-xs text-orbit-ink-dim">
             {topTwoSuppliers.map(([id, v]) => (
-              <li key={id} className="flex items-baseline justify-between gap-2">
-                <span>{supplierName(id)}</span>
-                <span className="font-mono tabular-nums">{share(v)}%</span>
+              <li key={id} className="flex items-center justify-between">
+                <span className="truncate pr-2">{supplierName(id)}</span>
+                <span className="tabular-nums font-medium text-orbit-ink">{share(v)}%</span>
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <h3 className={labelClass}>Critical routes</h3>
-          <ul className="mt-2 space-y-1 text-xs text-orbit-ink-dim">
+          <h3 className={labelClass}>Top Transited Routes</h3>
+          <ul className="mt-1.5 space-y-1 font-mono text-xs text-orbit-ink-dim">
             {topRoutes.map(([id, v]) => (
-              <li key={id} className="flex items-baseline justify-between gap-2">
-                <span>{routeLabel(id)}</span>
-                <span className="font-mono tabular-nums">{share(v)}%</span>
+              <li key={id} className="flex items-center justify-between">
+                <span className="truncate pr-2">{routeLabel(id)}</span>
+                <span className="tabular-nums font-medium text-orbit-ink">{share(v)}%</span>
               </li>
             ))}
           </ul>
         </div>
       </div>
 
-      <div className="mt-4 flex justify-end border-t border-orbit-border pt-4">
-        <Link href="/network" className={linkClass}>
-          View network →
+      <div className="mt-4 flex justify-end border-t border-orbit-border pt-3">
+        <Link
+          href="/network"
+          className="inline-flex items-center border border-orbit-border-strong px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink hover:border-orbit-amber hover:text-orbit-amber transition-colors"
+        >
+          View Full Network Map →
         </Link>
       </div>
     </section>

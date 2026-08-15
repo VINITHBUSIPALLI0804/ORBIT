@@ -9,9 +9,9 @@ const statusOf = (f: FacilityState): Status => {
 };
 
 const STATUS_LABEL: Record<Status, string> = {
-  breach: 'Breach',
-  curtailment: 'Curtailment',
-  healthy: 'Healthy',
+  breach: 'BREACH',
+  curtailment: 'CURTAILMENT',
+  healthy: 'STABLE',
 };
 
 const STATUS_CLASS: Record<Status, string> = {
@@ -20,77 +20,76 @@ const STATUS_CLASS: Record<Status, string> = {
   healthy: 'border-orbit-green/40 bg-orbit-green/10 text-orbit-green',
 };
 
-/**
- * Facility exposure — solve()'s own per-plant state, verbatim. Status is the
- * solver's classification (breach = run below minimum; curtailment = run below
- * plan; healthy = nothing touched), never a UI threshold.
- */
 export default function FacilityExposure({
   facilityStates,
 }: {
   facilityStates: FacilityState[];
 }) {
   return (
-    <section aria-labelledby="facility-exposure-heading" className="border-t border-orbit-border pt-8">
-      <h2
-        id="facility-exposure-heading"
-        className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
-      >
-        Facility exposure
-      </h2>
-      <p className="mt-1 max-w-2xl text-sm text-orbit-ink-dim">
-        The solver&apos;s per-plant outcome under the 90-day closure. Breach =
-        run falls below minimum sustainable; curtailment = run falls below plan.
+    <section aria-labelledby="facility-exposure-heading" className="border-t border-orbit-border pt-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2
+          id="facility-exposure-heading"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-ink-faint"
+        >
+          DOWNSTREAM REFINERY EXPOSURE
+        </h2>
+        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+          Per-Plant Material Balance
+        </span>
+      </div>
+      <p className="mt-1 max-w-2xl text-xs sm:text-sm text-orbit-ink-dim">
+        Individual facility outcomes under 90-day closure. Breach = throughput drops below minimum sustainable; Curtailment = throughput drops below planned run.
       </p>
 
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[680px] border-y border-orbit-border text-sm">
+      <div className="mt-6 overflow-x-auto border border-orbit-border bg-orbit-panel">
+        <table className="w-full min-w-[720px] text-xs">
           <thead>
-            <tr className="border-b border-orbit-border font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-              <th scope="col" className="px-3 py-2 text-left font-normal">Facility</th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">Status</th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">Required run</th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">Min run</th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">Inventory cover</th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">Curtailment</th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">Breach</th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">Coverage</th>
+            <tr className="border-b border-orbit-border bg-orbit-panel-raised font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+              <th scope="col" className="px-4 py-3 text-left font-normal">Facility</th>
+              <th scope="col" className="px-4 py-3 text-right font-normal">Status</th>
+              <th scope="col" className="px-4 py-3 text-right font-normal">Required Run</th>
+              <th scope="col" className="px-4 py-3 text-right font-normal">Min Run</th>
+              <th scope="col" className="px-4 py-3 text-right font-normal">Inventory Cover</th>
+              <th scope="col" className="px-4 py-3 text-right font-normal">Curtailment</th>
+              <th scope="col" className="px-4 py-3 text-right font-normal">Breach</th>
+              <th scope="col" className="px-4 py-3 text-right font-normal">Coverage</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-orbit-border/60">
             {facilityStates.map((f) => {
               const status = statusOf(f);
               return (
-                <tr key={f.facilityId} className="border-b border-orbit-border last:border-b-0">
-                  <td className="px-3 py-2.5">
-                    <span className="text-orbit-ink">{f.name}</span>
-                    <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.08em] text-orbit-ink-faint">
+                <tr key={f.facilityId} className="transition-colors hover:bg-orbit-panel-raised/50">
+                  <td className="px-4 py-3">
+                    <span className="text-orbit-ink font-medium">{f.name}</span>
+                    <span className="ml-2 font-mono text-[9px] uppercase tracking-[0.08em] text-orbit-ink-faint">
                       {f.criticality}
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td className="px-4 py-3 text-right">
                     <span
-                      className={`inline-block border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] ${STATUS_CLASS[status]}`}
+                      className={`inline-block border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] rounded-xs ${STATUS_CLASS[status]}`}
                     >
                       {STATUS_LABEL[status]}
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 text-right font-mono tabular-nums text-orbit-ink">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-orbit-ink">
                     {f.requiredRunKbd.toLocaleString()} kbd
                   </td>
-                  <td className="px-3 py-2.5 text-right font-mono tabular-nums text-orbit-ink-dim">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-orbit-ink-dim">
                     {f.minimumRunKbd.toLocaleString()} kbd
                   </td>
-                  <td className="px-3 py-2.5 text-right font-mono tabular-nums text-orbit-ink-dim">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-orbit-ink">
                     {f.daysOfCover.toFixed(1)}d
                   </td>
-                  <td className="px-3 py-2.5 text-right font-mono tabular-nums text-orbit-ink-dim">
-                    {f.curtailmentDay !== null ? `day ${f.curtailmentDay}` : '—'}
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-orbit-ink-dim">
+                    {f.curtailmentDay !== null ? `Day ${f.curtailmentDay}` : '—'}
                   </td>
-                  <td className="px-3 py-2.5 text-right font-mono tabular-nums text-orbit-red">
-                    {f.breachDay !== null ? `day ${f.breachDay}` : '—'}
+                  <td className={`px-4 py-3 text-right font-mono tabular-nums ${f.breachDay !== null ? 'text-orbit-red font-semibold' : 'text-orbit-ink-dim'}`}>
+                    {f.breachDay !== null ? `Day ${f.breachDay}` : '—'}
                   </td>
-                  <td className="px-3 py-2.5 text-right font-mono tabular-nums text-orbit-ink">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold text-orbit-ink">
                     {f.coveragePct.toFixed(1)}%
                   </td>
                 </tr>

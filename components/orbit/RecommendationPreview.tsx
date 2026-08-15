@@ -2,10 +2,7 @@ import type { Recommendation } from '@/types/orbit';
 import { formatUsdM } from '@/components/orbit/format';
 
 /**
- * The solver's top-ranked strategy for the current scenario, with its actual
- * actions. This is a preview only — the full Decision Engine (amend, reject,
- * compare freely) is a later stage. Framed as a section, not a boxed card,
- * consistent with the rest of the page's rule-based composition.
+ * Top recommendation preview for the current simulated scenario.
  */
 export default function RecommendationPreview({
   recommendation,
@@ -16,58 +13,71 @@ export default function RecommendationPreview({
   const gained = recommendation.daysGained;
 
   return (
-    <section aria-labelledby="response-heading" className="border-t border-orbit-border pt-8">
-      <h2
-        id="response-heading"
-        className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
-      >
-        Current best response
-      </h2>
-      <p className="mt-1.5 text-2xl font-medium tracking-tight text-orbit-ink sm:text-3xl">
-        {recommendation.strategyName}
-      </p>
-
-      <div className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
+    <div className="border border-orbit-border bg-orbit-panel p-6 sm:p-7">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-orbit-border pb-4">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-            Continuity
-          </div>
-          <div className="mt-0.5 font-mono text-lg text-orbit-green">
-            {gained > 0 ? `+${gained}` : gained} days
-          </div>
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-orbit-amber">
+            TOP-RANKED STRATEGY
+          </span>
+          <h3 className="mt-1 text-2xl sm:text-3xl font-semibold tracking-tight text-orbit-ink">
+            {recommendation.strategyName}
+          </h3>
         </div>
-        <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-            Incremental cost
-          </div>
-          <div className="mt-0.5 font-mono text-lg text-orbit-ink">
-            {formatUsdM(recommendation.incrementalCostUsd)}
-          </div>
-        </div>
-        <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-            Per day gained
-          </div>
-          <div className="mt-0.5 font-mono text-lg text-orbit-ink">
-            {recommendation.costPerDayGained !== 0 ? formatUsdM(recommendation.costPerDayGained) : '—'}
-          </div>
-        </div>
-        <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-            Confidence
-          </div>
-          <div className="mt-0.5 font-mono text-lg text-orbit-ink">{recommendation.confidenceLabel}</div>
-        </div>
+        <span className="border border-orbit-amber/40 bg-orbit-amber/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-orbit-amber">
+          Confidence: {recommendation.confidenceLabel}
+        </span>
       </div>
 
-      <ol className="mt-6 space-y-2.5 border-t border-orbit-border pt-5">
-        {recommendation.actions.map((action, i) => (
-          <li key={action.id} className="flex gap-3 text-sm">
-            <span className="w-5 shrink-0 font-mono text-orbit-amber">{String(i + 1).padStart(2, '0')}</span>
-            <span className="text-orbit-ink-dim">{action.description}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
+      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden border border-orbit-border bg-orbit-border sm:grid-cols-4">
+        <div className="bg-orbit-panel-raised p-4">
+          <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+            Continuity Extension
+          </dt>
+          <dd className="mt-1 font-mono text-2xl font-semibold tabular-nums text-orbit-green">
+            {gained > 0 ? `+${gained}` : gained} DAYS
+          </dd>
+        </div>
+        <div className="bg-orbit-panel-raised p-4">
+          <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+            Projected First Breach
+          </dt>
+          <dd className="mt-1 font-mono text-2xl font-light tabular-nums text-orbit-ink">
+            Day {recommendation.resultingDtfb}
+          </dd>
+        </div>
+        <div className="bg-orbit-panel-raised p-4">
+          <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+            Incremental Cost
+          </dt>
+          <dd className="mt-1 font-mono text-2xl font-light tabular-nums text-orbit-ink">
+            {formatUsdM(recommendation.incrementalCostUsd)}
+          </dd>
+        </div>
+        <div className="bg-orbit-panel-raised p-4">
+          <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+            Reversibility
+          </dt>
+          <dd className="mt-1 font-mono text-xl uppercase tabular-nums text-orbit-ink">
+            {recommendation.reversibility}
+          </dd>
+        </div>
+      </dl>
+
+      <div className="mt-6">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-orbit-ink-faint mb-3">
+          Authorized Action Sequence ({recommendation.actions.length} Steps)
+        </p>
+        <ol className="space-y-2 border border-orbit-border bg-orbit-bg/50 p-4">
+          {recommendation.actions.map((action, i) => (
+            <li key={action.id} className="flex items-start gap-3 text-xs sm:text-sm">
+              <span className="shrink-0 font-mono text-xs font-semibold text-orbit-amber">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span className="text-orbit-ink leading-relaxed">{action.description}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
   );
 }

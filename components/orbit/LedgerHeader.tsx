@@ -5,11 +5,6 @@ export interface DecisionStatusView {
   strategyName: string | null;
 }
 
-/**
- * The ledger header: what the product is, and the scenario context every
- * record in this ledger was decided against. Every value is the scenario or
- * the solver's own — never hard-coded.
- */
 export default function LedgerHeader({
   scenario,
   solved,
@@ -21,47 +16,56 @@ export default function LedgerHeader({
 }) {
   return (
     <header className="border-b border-orbit-border pb-6">
-      <h1 className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-orbit-ink">
-        Continuity Ledger
+      <div className="flex items-center gap-2">
+        <span className="h-1.5 w-1.5 rounded-full bg-orbit-amber" aria-hidden="true" />
+        <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-orbit-ink-faint">
+          ACCOUNTABILITY & AUDIT TRAIL · STAGE 05
+        </p>
+      </div>
+      <h1 className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight text-orbit-ink">
+        What did we decide?
       </h1>
-      <p className="mt-1.5 text-2xl font-medium tracking-tight text-orbit-ink sm:text-3xl">
-        Decisions made under disruption conditions.
+      <p className="mt-2 text-sm leading-relaxed text-orbit-ink-dim max-w-3xl">
+        Official record of authorized continuity responses, frozen physical assumptions,
+        projected failure dates, and recorded executive rationale.
       </p>
 
-      <dl className="mt-8 grid grid-cols-1 gap-px overflow-hidden border border-orbit-border bg-orbit-border sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-orbit-panel px-5 py-4 sm:px-6">
-          <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint">
-            Corridor
+      <dl className="mt-6 grid grid-cols-1 gap-px overflow-hidden border border-orbit-border bg-orbit-border sm:grid-cols-2 lg:grid-cols-4">
+        <div className="bg-orbit-panel p-4 sm:p-5">
+          <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-orbit-ink-faint">
+            Corridor Closure
           </dt>
-          <dd className="mt-1 text-lg font-medium tracking-tight text-orbit-ink">Hormuz</dd>
-        </div>
-        <div className="bg-orbit-panel px-5 py-4 sm:px-6">
-          <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint">
-            Disruption
-          </dt>
-          <dd className="mt-1 text-lg font-medium tracking-tight text-orbit-ink">
-            {scenario.durationDays}-day closure
+          <dd className="mt-1 font-mono text-base font-semibold uppercase text-orbit-red">
+            Hormuz (Disrupted)
           </dd>
         </div>
-        <div className="bg-orbit-panel px-5 py-4 sm:px-6">
-          <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint">
-            First breach
+        <div className="bg-orbit-panel p-4 sm:p-5">
+          <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-orbit-ink-faint">
+            Disruption Horizon
           </dt>
-          <dd className="mt-1 text-lg font-medium tracking-tight text-orbit-ink tabular-nums">
+          <dd className="mt-1 font-mono text-base font-semibold text-orbit-ink">
+            {scenario.durationDays} Days
+          </dd>
+        </div>
+        <div className="bg-orbit-panel p-4 sm:p-5">
+          <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-orbit-ink-faint">
+            Baseline First Breach
+          </dt>
+          <dd className="mt-1 font-mono text-base font-semibold tabular-nums text-orbit-ink">
             {solved.daysToFirstBreach !== null
-              ? `${Math.round(solved.daysToFirstBreach)} days`
-              : 'No breach within horizon'}
+              ? `Day ${Math.round(solved.daysToFirstBreach)}`
+              : 'No breach in horizon'}
           </dd>
         </div>
-        <div className="bg-orbit-panel px-5 py-4 sm:px-6">
-          <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint">
-            Current decision status
+        <div className="bg-orbit-panel-raised p-4 sm:p-5 border-t-2 border-t-orbit-amber">
+          <dt className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-orbit-amber">
+            Current Decision State
           </dt>
-          <dd className="mt-1 text-lg font-medium tracking-tight text-orbit-amber">
+          <dd className="mt-1 font-mono text-base font-semibold tracking-tight text-orbit-amber truncate">
             {decisionStatus.label}
           </dd>
           {decisionStatus.strategyName && (
-            <dd className="mt-0.5 text-xs leading-relaxed text-orbit-ink-dim">
+            <dd className="mt-0.5 text-xs text-orbit-ink-dim truncate">
               {decisionStatus.strategyName}
             </dd>
           )}

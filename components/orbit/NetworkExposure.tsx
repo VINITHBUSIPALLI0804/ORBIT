@@ -18,20 +18,15 @@ import ExposureMatrix from '@/components/orbit/ExposureMatrix';
 import KeyInsight from '@/components/orbit/KeyInsight';
 
 /**
- * Network & Exposure — "WHY is the network exposed?"
+ * Network & Exposure — "Why are we exposed?"
  *
- * Every number on this screen comes from network.ts or solve(). Nothing is
- * recomputed as a new business figure: supplier/route volumes are the existing
- * allocations regrouped, facility exposure is SolvedState verbatim, and the
- * slate constraints are solve()'s own slateChecks. The narrative is derived
- * here from those numbers, never authored around invented ones.
+ * Traces exposure through the physical topology:
+ * SUPPLIERS → ROUTES → PORTS / STORAGE → REFINERIES → DEMAND.
  */
 export default function NetworkExposure() {
   const scenario = baselineScenario;
-
   const solved = useMemo(() => solve(network, scenario), [scenario]);
 
-  // Existing allocations regrouped — no new business numbers.
   const supplierVolumes = useMemo(() => {
     const m = new Map<string, number>();
     for (const a of network.allocations) {
@@ -90,27 +85,29 @@ export default function NetworkExposure() {
   return (
     <OrbitShell
       title="Network & Exposure"
-      links={[
-        { href: '/command', label: 'Command Center' },
-        { href: '/simulate', label: 'Scenario Lab' },
-        { href: '/decide', label: 'Decision Engine' },
-        { href: '/ledger', label: 'Continuity Ledger' },
-      ]}
+      scenarioContext="Baseline · 90-Day Closure"
     >
       <div className="space-y-12 sm:space-y-16">
-        <header className="space-y-1.5 border-b border-orbit-border pb-6">
-          <h1 className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-orbit-ink">
-            Network & Exposure
+        {/* MASTHEAD HEADER */}
+        <header className="border-b border-orbit-border pb-6">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-orbit-amber" aria-hidden="true" />
+            <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-orbit-ink-faint">
+              STRUCTURAL VULNERABILITY · STAGE 02
+            </p>
+          </div>
+          <h1 className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight text-orbit-ink">
+            Why are we exposed?
           </h1>
-          <p className="text-sm text-orbit-ink-dim">90-day Hormuz disruption</p>
-          <p className="max-w-3xl pt-2 text-sm leading-relaxed text-orbit-ink-dim">
-            Hormuz disruption concentrates exposure across routes, suppliers and
-            refinery slate constraints. {hormuzSharePct.toFixed(0)}% of delivered
-            volume transits a single corridor, and replacement grades the
-            refineries cannot process stay stranded at the gate.
+          <p className="mt-2 text-sm leading-relaxed text-orbit-ink-dim max-w-3xl">
+            Hormuz disruption concentrates exposure across single-corridor routes, supplier contracts,
+            and refinery metallurgical constraints. <span className="text-orbit-red font-semibold">{hormuzSharePct.toFixed(0)}%</span> of
+            delivered network crude transits a single choke point, and replacement grades that refiners
+            cannot process remain unusable at the gate.
           </p>
         </header>
 
+        {/* 1. SYSTEMS TOPOLOGY DIAGRAM */}
         <NetworkOverview
           network={network}
           supplierVolumes={supplierVolumes}
@@ -119,6 +116,7 @@ export default function NetworkExposure() {
           stateByName={stateByName}
         />
 
+        {/* 2. HORMUZ PROPAGATION FLOW */}
         <HormuzDependency
           network={network}
           supplierVolumes={supplierVolumes}
@@ -126,27 +124,32 @@ export default function NetworkExposure() {
           hormuzFacilityIds={hormuzFacilityIds}
         />
 
-        <SupplierConcentration
-          network={network}
-          supplierVolumes={supplierVolumes}
-          totalAllocated={totalAllocated}
-          solverDiversity={solved.ociBreakdown.supplierDiversity}
-        />
+        {/* 3. CONCENTRATION MATRICES (SUPPLIERS & ROUTES) */}
+        <div className="grid gap-8 lg:grid-cols-2">
+          <SupplierConcentration
+            network={network}
+            supplierVolumes={supplierVolumes}
+            totalAllocated={totalAllocated}
+            solverDiversity={solved.ociBreakdown.supplierDiversity}
+          />
+          <RouteConcentration
+            network={network}
+            routeVolumes={routeVolumes}
+            solverDiversity={solved.ociBreakdown.routeDiversity}
+          />
+        </div>
 
-        <RouteConcentration
-          network={network}
-          routeVolumes={routeVolumes}
-          solverDiversity={solved.ociBreakdown.routeDiversity}
-        />
-
+        {/* 4. FACILITY EXPOSURE REGISTER */}
         <FacilityExposure facilityStates={solved.facilityStates} />
 
+        {/* 5. INVENTORY BUFFER VS TRANSIT GAP */}
         <InventoryExposure
           network={network}
           facilityStates={solved.facilityStates}
           transitGap={solved.transitGap}
         />
 
+        {/* 6. REFINERY SLATE CONSTRAINTS */}
         <SlateConstraint
           network={network}
           blockedPairs={blockedPairs}
@@ -154,30 +157,46 @@ export default function NetworkExposure() {
           admissibleKbd={solved.transitGap.admissibleReplacementKbd}
         />
 
+        {/* 7. FULL MATRIX GRID */}
         <ExposureMatrix network={network} slateChecks={solved.slateChecks} />
 
+        {/* 8. KEY STRUCTURAL INSIGHT */}
         <KeyInsight
           solved={solved}
           blockedKbd={solved.transitGap.blockedByslateKbd}
           admissibleKbd={solved.transitGap.admissibleReplacementKbd}
         />
 
-        <div className="border-t border-orbit-border pt-8">
-          <p className="max-w-2xl text-sm leading-relaxed text-orbit-ink-dim">
-            Network exposure explains the consequence; the Decision Engine turns
-            it into a plan the human can amend and approve.
-          </p>
-          <Link
-            href="/decide"
-            className="mt-4 inline-block border border-orbit-amber bg-orbit-amber px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em] text-orbit-bg hover:bg-orbit-amber/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
-          >
-            Explore response →
-          </Link>
-        </div>
+        {/* 9. NEXT-STEP TRANSITION */}
+        <section aria-label="Progress to simulation" className="border-t border-orbit-border pt-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 border border-orbit-border bg-orbit-panel p-6 sm:p-7">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-orbit-amber">
+                NEXT OPERATIONAL STEP
+              </p>
+              <h2 className="text-lg font-medium text-orbit-ink mt-1">
+                Stress-test this exposure across disruption durations
+              </h2>
+              <p className="text-xs sm:text-sm text-orbit-ink-dim mt-1 max-w-xl">
+                Network exposure explains why the system breaks; the Scenario Lab allows you to test
+                30, 60, 90, and 180-day disruption envelopes.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link
+                href="/simulate"
+                className="border border-orbit-amber bg-orbit-amber px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-orbit-bg hover:bg-orbit-amber/90 transition-colors"
+              >
+                Stress Scenarios (Stage 03) →
+              </Link>
+            </div>
+          </div>
+        </section>
 
+        {/* DATA HONESTY FOOTER */}
         <footer className="border-t border-orbit-border pt-6 text-xs text-orbit-ink-faint">
-          Illustrative synthetic dataset — not operational data. Deterministic
-          constrained strategy scoring; no trained model, no external calls.
+          Illustrative synthetic dataset — not operational data. Deterministic constrained strategy
+          scoring; no trained model, no external calls.
         </footer>
       </div>
     </OrbitShell>

@@ -1,10 +1,8 @@
 import type { SolvedState } from '@/types/orbit';
 
 /**
- * The executive readout: one sentence derived from the solver's own values —
- * DTFB, binding constraint, transit gap and coverage. If the fields can't
- * produce a reliable sentence (no breach), a fallback sentence is used, and
- * the underlying values are always shown as well.
+ * Executive synthesis readout: one clear deterministic summary sentence
+ * derived directly from SolvedState.
  */
 export default function OrbitReadout({ solved }: { solved: SolvedState }) {
   const { daysToFirstBreach, bindingConstraint, transitGap, supplyCoveragePct, horizonDays } = solved;
@@ -13,25 +11,37 @@ export default function OrbitReadout({ solved }: { solved: SolvedState }) {
 
   const sentence =
     daysToFirstBreach !== null
-      ? `Network remains physically viable for ${Math.round(daysToFirstBreach)} days, but the binding constraint is ${bindingConstraint}. Replacement supply arrives ${gap} days later than the disrupted flow, leaving inventory to bridge the transition; supply coverage stands at ${coverage}%.`
-      : `The network holds through the ${horizonDays}-day horizon without a breach. Replacement supply arrives ${gap} days later than the disrupted flow, leaving inventory to bridge the transition; supply coverage stands at ${coverage}%.`;
+      ? `Network remains physically viable for ${Math.round(daysToFirstBreach)} days before breaching minimum throughput at ${bindingConstraint}. Replacement voyages arrive ${gap} days later than disrupted corridor flows, leaving inventory to bridge the deficit; overall supply coverage stands at ${coverage}%.`
+      : `The network holds through the entire ${horizonDays}-day horizon without tank breach. Replacement supply arrives ${gap} days later than disrupted flow; supply coverage stands at ${coverage}%.`;
 
   return (
     <section
       aria-labelledby="orbit-readout-heading"
-      className="border border-orbit-border bg-orbit-panel p-5 sm:p-6"
+      className="border border-orbit-border bg-orbit-panel-raised p-5 sm:p-7 border-l-3 border-l-orbit-amber"
     >
-      <h2
-        id="orbit-readout-heading"
-        className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
-      >
-        Orbit readout
-      </h2>
-      <p className="mt-3 max-w-4xl text-lg font-light leading-relaxed text-orbit-ink">{sentence}</p>
-      <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-        {daysToFirstBreach !== null ? `${Math.round(daysToFirstBreach)} days · ` : ''}
-        {bindingConstraint} · {gap}-day gap · {coverage}% coverage
+      <div className="flex items-center justify-between">
+        <h2
+          id="orbit-readout-heading"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-amber"
+        >
+          EXECUTIVE SITUATION READOUT
+        </h2>
+        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+          Deterministic Engine Synthesis
+        </span>
+      </div>
+      <p className="mt-3 max-w-4xl text-base sm:text-lg font-light leading-relaxed text-orbit-ink">
+        {sentence}
       </p>
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint border-t border-orbit-border/60 pt-3">
+        <span>{daysToFirstBreach !== null ? `Day ${Math.round(daysToFirstBreach)} First Breach` : 'No Breach'}</span>
+        <span>·</span>
+        <span>{bindingConstraint}</span>
+        <span>·</span>
+        <span>{gap}-Day Transit Gap</span>
+        <span>·</span>
+        <span>{coverage}% Coverage</span>
+      </div>
     </section>
   );
 }

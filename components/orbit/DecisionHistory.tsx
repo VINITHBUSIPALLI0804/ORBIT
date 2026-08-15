@@ -8,7 +8,6 @@ export interface HistoryRow {
   realisedDtfb: number | null;
   rationale: string;
   isPrototype: boolean;
-  /** Seeded entries only — supporting fields for the snapshot artifact. */
   actionCount?: number | null;
   assumptionCount?: number;
   approver?: string | null;
@@ -16,13 +15,17 @@ export interface HistoryRow {
 
 const statusClass = (decision: HistoryRow['decision']): string =>
   decision === 'approved'
-    ? 'text-orbit-green'
+    ? 'text-orbit-green font-semibold'
     : decision === 'rejected'
-      ? 'text-orbit-red'
-      : 'text-orbit-amber';
+      ? 'text-orbit-red font-semibold'
+      : 'text-orbit-amber font-semibold';
 
-const statusLabel = (decision: HistoryRow['decision']): string =>
-  decision === 'approved' ? 'Approved' : decision === 'rejected' ? 'Rejected' : 'Amended';
+const statusBadge = (decision: HistoryRow['decision']) =>
+  decision === 'approved'
+    ? 'border-orbit-green/40 bg-orbit-green/10 text-orbit-green'
+    : decision === 'rejected'
+      ? 'border-orbit-red/40 bg-orbit-red/10 text-orbit-red'
+      : 'border-orbit-amber/40 bg-orbit-amber/10 text-orbit-amber';
 
 const toDate = (iso: string): string => {
   try {
@@ -35,65 +38,60 @@ const toDate = (iso: string): string => {
 function ResultCell({ row }: { row: HistoryRow }) {
   return (
     <div className="font-mono text-xs tabular-nums text-orbit-ink">
-      day {Math.round(row.projectedDtfb)}
+      Day {Math.round(row.projectedDtfb)}
       {row.realisedDtfb !== null && (
-        <span className="text-orbit-ink-faint"> → day {Math.round(row.realisedDtfb)}</span>
+        <span className="text-orbit-ink-faint"> → Day {Math.round(row.realisedDtfb)}</span>
       )}
     </div>
   );
 }
 
-/**
- * DECISION HISTORY — the seeded ledger from data/network.ts as a compact
- * operational register, newest first. A this-session prototype decision (if
- * any) leads the list. Realised values are authored synthetic outcomes, shown
- * clearly as illustrative.
- */
 export default function DecisionHistory({ rows }: { rows: HistoryRow[] }) {
   return (
-    <section aria-labelledby="decision-history-heading" className="border-t border-orbit-border pt-8">
-      <h2
-        id="decision-history-heading"
-        className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
-      >
-        Decision history
-      </h2>
+    <section aria-labelledby="decision-history-heading" className="border-t border-orbit-border pt-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-orbit-border pb-3">
+        <h2
+          id="decision-history-heading"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-ink-faint"
+        >
+          HISTORICAL CONTINUITY DECISION REGISTER
+        </h2>
+        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+          {rows.length} Recorded Entries
+        </span>
+      </div>
 
-      {/* Desktop register */}
-      <div className="mt-4 hidden overflow-hidden border border-orbit-border md:block">
-        <table className="w-full table-fixed border-collapse text-left">
-          <caption className="sr-only">Recorded decisions, newest first</caption>
+      {/* Desktop register table */}
+      <div className="mt-4 hidden overflow-hidden border border-orbit-border md:block bg-orbit-panel">
+        <table className="w-full table-fixed border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-orbit-border bg-orbit-panel">
-              {['Date · ID', 'Scenario', 'Decision', 'Status', 'Projected → realised', 'Rationale'].map(
-                (heading) => (
-                  <th
-                    key={heading}
-                    scope="col"
-                    className="px-4 py-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-orbit-ink-faint"
-                  >
-                    {heading}
-                  </th>
-                ),
-              )}
+            <tr className="border-b border-orbit-border bg-orbit-panel-raised font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+              <th scope="col" className="w-[16%] px-4 py-3 font-normal">Date · Record ID</th>
+              <th scope="col" className="w-[18%] px-4 py-3 font-normal">Scenario</th>
+              <th scope="col" className="w-[20%] px-4 py-3 font-normal">Authorized Strategy</th>
+              <th scope="col" className="w-[12%] px-4 py-3 font-normal">Status</th>
+              <th scope="col" className="w-[14%] px-4 py-3 font-normal">Projected → Realised</th>
+              <th scope="col" className="w-[20%] px-4 py-3 font-normal">Rationale</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-orbit-border bg-orbit-bg">
+          <tbody className="divide-y divide-orbit-border/60">
             {rows.map((row) => (
-              <tr key={row.id} className="align-top">
+              <tr key={row.id} className="transition-colors hover:bg-orbit-panel-raised/50 align-top">
                 <td className="px-4 py-3">
                   <div className="font-mono text-[10px] uppercase text-orbit-ink-faint">{toDate(row.timestamp)}</div>
                   <div className="mt-0.5 font-mono text-[11px] text-orbit-ink-dim">{row.id}</div>
                   {row.isPrototype && (
-                    <span className="mt-1 inline-block border border-orbit-border-strong px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-                      This session
+                    <span className="mt-1 inline-block border border-orbit-amber/50 bg-orbit-amber/10 px-1.5 py-0.2 font-mono text-[8px] uppercase tracking-[0.1em] text-orbit-amber rounded-xs">
+                      THIS SESSION
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-sm text-orbit-ink-dim">{row.scenarioLabel}</td>
-                <td className="px-4 py-3 text-sm text-orbit-ink">{row.strategyName}</td>
-                <td className={`px-4 py-3 font-mono text-xs uppercase tracking-[0.12em] ${statusClass(row.decision)}`}>
-                  {statusLabel(row.decision)}
+                <td className="px-4 py-3 text-orbit-ink-dim">{row.scenarioLabel}</td>
+                <td className="px-4 py-3 font-medium text-orbit-ink">{row.strategyName}</td>
+                <td className="px-4 py-3">
+                  <span className={`inline-block border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] rounded-xs ${statusBadge(row.decision)}`}>
+                    {row.decision}
+                  </span>
                 </td>
                 <td className="px-4 py-3">
                   <ResultCell row={row} />
@@ -112,37 +110,32 @@ export default function DecisionHistory({ rows }: { rows: HistoryRow[] }) {
       {/* Mobile stacked records */}
       <ul className="mt-4 space-y-3 md:hidden">
         {rows.map((row) => (
-          <li key={row.id} className="border border-orbit-border bg-orbit-panel px-4 py-4">
+          <li key={row.id} className="border border-orbit-border bg-orbit-panel p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
                 {toDate(row.timestamp)} · {row.id}
               </span>
               {row.isPrototype && (
-                <span className="border border-orbit-border-strong px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-                  This session
+                <span className="border border-orbit-amber/40 bg-orbit-amber/10 px-1.5 py-0.2 font-mono text-[8px] uppercase tracking-[0.1em] text-orbit-amber">
+                  THIS SESSION
                 </span>
               )}
             </div>
-            <p className="mt-2 text-sm text-orbit-ink">{row.strategyName}</p>
+            <p className="mt-2 text-sm font-semibold text-orbit-ink">{row.strategyName}</p>
             <p className="mt-0.5 text-xs text-orbit-ink-dim">{row.scenarioLabel}</p>
-            <p className={`mt-2 font-mono text-xs uppercase tracking-[0.12em] ${statusClass(row.decision)}`}>
-              {statusLabel(row.decision)}
-            </p>
-            <p className="mt-1 font-mono text-xs tabular-nums text-orbit-ink">
-              day {Math.round(row.projectedDtfb)}
-              {row.realisedDtfb !== null && (
-                <span className="text-orbit-ink-faint"> → day {Math.round(row.realisedDtfb)}</span>
-              )}
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-orbit-ink-dim">{row.rationale}</p>
+            <div className="mt-2 flex items-center justify-between border-t border-orbit-border/60 pt-2">
+              <span className={`font-mono text-[10px] uppercase font-semibold ${statusClass(row.decision)}`}>
+                {row.decision}
+              </span>
+              <ResultCell row={row} />
+            </div>
+            <p className="mt-2 text-xs text-orbit-ink-dim italic">&ldquo;{row.rationale}&rdquo;</p>
           </li>
         ))}
       </ul>
 
-      <p className="mt-3 text-xs leading-relaxed text-orbit-ink-faint">
-        Realised values are illustrative — authored synthetic outcomes from the
-        seeded dataset, not live operations. Nothing here is measuring a real
-        network.
+      <p className="mt-3 text-[10px] font-mono leading-relaxed text-orbit-ink-faint">
+        Historical realised values represent illustrative synthetic evaluation data from baseline scenarios.
       </p>
     </section>
   );

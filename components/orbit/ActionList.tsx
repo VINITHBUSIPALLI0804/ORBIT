@@ -1,56 +1,63 @@
 import type { Action, ActionResult } from '@/types/orbit';
 import { formatUsdM } from '@/components/orbit/format';
 
-/**
- * The exact action set of a plan, as frozen in a decision record. Each action
- * shows its admissibility verdict from the solver at decision time — a blocked
- * action is shown blocked, never silently restated as a success.
- */
+const TYPE_LABELS: Record<Action['type'], string> = {
+  reroute: 'Reroute Cargo',
+  substitute: 'Substitute Supply',
+  releaseInventory: 'Release Storage',
+  deferCargo: 'Defer Cargo',
+  prioritiseDemand: 'Prioritise Demand',
+  charter: 'Charter Tonnage',
+};
+
 export default function ActionList({
   actions,
   actionResults,
 }: {
   actions: Action[];
-  actionResults: ActionResult[];
+  actionResults?: ActionResult[];
 }) {
   return (
-    <ul className="divide-y divide-orbit-border border border-orbit-border">
-      {actions.map((action, idx) => {
-        const result = actionResults.find((r) => r.action.id === action.id);
-        const admissible = result ? result.admissible : true;
+    <ol className="border border-orbit-border divide-y divide-orbit-border bg-orbit-panel">
+      {actions.map((action, i) => {
+        const result = actionResults?.find((r) => r.action.id === action.id);
+        const blocked = result !== undefined && !result.admissible;
         const volume =
-          action.volumeKbbl > 0
-            ? `${action.volumeKbbl.toLocaleString('en-US')} kbbl`
-            : action.demandReductionKbd
-              ? `${action.demandReductionKbd} kbd demand relief`
-              : '—';
+          action.demandReductionKbd !== undefined
+            ? `${action.demandReductionKbd} kbd Relief`
+            : `${action.volumeKbbl.toLocaleString()} kbbl`;
 
         return (
-          <li key={action.id} className="bg-orbit-panel px-4 py-3.5 sm:px-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-sm leading-snug text-orbit-ink">{action.description}</p>
-                <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-                  {idx + 1} · {action.type} · {volume} · {formatUsdM(action.costUsd)} ·{' '}
-                  {action.leadTimeDays} days lead · {action.isReversible ? 'reversible' : 'irreversible'}
-                </p>
-              </div>
-              <span
-                className={`shrink-0 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${
-                  admissible
-                    ? 'border-orbit-green/40 bg-orbit-green/10 text-orbit-green'
-                    : 'border-orbit-red/40 bg-orbit-red/10 text-orbit-red'
-                }`}
-              >
-                {admissible ? 'Admissible' : 'Blocked'}
+          <li key={action.id} className="p-4 transition-colors hover:bg-orbit-panel-raised/50">
+            <div className="flex items-start gap-4">
+              <span className="shrink-0 font-mono text-xs font-semibold text-orbit-amber pt-0.5">
+                {String(i + 1).padStart(2, '0')}
               </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm font-medium leading-relaxed text-orbit-ink">
+                  {action.description}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+                  <span className="text-orbit-ink-dim">{TYPE_LABELS[action.type]}</span>
+                  <span>·</span>
+                  <span className="text-orbit-ink font-semibold">{volume}</span>
+                  <span>·</span>
+                  <span>{formatUsdM(action.costUsd)}</span>
+                  <span>·</span>
+                  <span>Lead {action.leadTimeDays}d</span>
+                  <span>·</span>
+                  <span>{action.isReversible ? 'Reversible' : 'Irreversible'}</span>
+                </div>
+                {blocked && (
+                  <p className="mt-2 text-xs font-mono text-orbit-red">
+                    {result.blockedReason}
+                  </p>
+                )}
+              </div>
             </div>
-            {result && !result.admissible && result.blockedReason && (
-              <p className="mt-2 text-xs leading-relaxed text-orbit-red">{result.blockedReason}</p>
-            )}
           </li>
         );
       })}
-    </ul>
+    </ol>
   );
 }

@@ -8,24 +8,18 @@ interface LifecycleNode {
   state: NodeState;
 }
 
-const nodeClass = (key: LifecycleStatus, state: NodeState): string => {
-  if (state === 'skipped') return 'text-orbit-ink-faint';
-  const reached =
-    state === 'reached'
-      ? key === 'approved'
-        ? 'border-orbit-green text-orbit-green'
-        : key === 'rejected'
-          ? 'border-orbit-red text-orbit-red'
-          : 'border-orbit-amber text-orbit-amber'
-      : 'border-orbit-border-strong text-orbit-ink-faint';
-  return reached;
+const nodeMeta = (key: LifecycleStatus, state: NodeState) => {
+  if (state === 'skipped') {
+    return { border: 'border-orbit-border', text: 'text-orbit-ink-faint/60', badge: 'SKIPPED' };
+  }
+  if (state === 'reached') {
+    if (key === 'approved') return { border: 'border-orbit-green bg-orbit-green/10', text: 'text-orbit-green font-semibold', badge: 'RECORDED' };
+    if (key === 'rejected') return { border: 'border-orbit-red bg-orbit-red/10', text: 'text-orbit-red font-semibold', badge: 'RECORDED' };
+    return { border: 'border-orbit-amber bg-orbit-amber/10', text: 'text-orbit-amber font-semibold', badge: 'ACTIVE' };
+  }
+  return { border: 'border-orbit-border', text: 'text-orbit-ink-faint', badge: 'PENDING' };
 };
 
-/**
- * The decision lifecycle, made explicit: RECOMMENDED → AMENDED → APPROVED /
- * REJECTED. A recommendation is never presented as an approval. The reached
- * path is derived from the record's own status and amended flag.
- */
 export default function DecisionLifecycle({
   status,
   amended,
@@ -44,62 +38,45 @@ export default function DecisionLifecycle({
     ['recommended', 'amended', 'approved', 'rejected'] as LifecycleStatus[]
   ).map((key) => ({
     key,
-    label: key,
+    label: key.toUpperCase(),
     state: reached.includes(key) ? 'reached' : key === 'amended' ? 'skipped' : 'pending',
   }));
 
   return (
-    <section aria-labelledby="decision-lifecycle-heading" className="border-t border-orbit-border pt-8">
-      <h2
-        id="decision-lifecycle-heading"
-        className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
-      >
-        Decision lifecycle
-      </h2>
+    <section aria-labelledby="decision-lifecycle-heading" className="border-t border-orbit-border pt-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2
+          id="decision-lifecycle-heading"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-ink-faint"
+        >
+          GOVERNANCE DECISION LIFECYCLE
+        </h2>
+        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+          Audit Stage State
+        </span>
+      </div>
 
-      <ol className="mt-5 flex flex-col lg:flex-row lg:items-stretch lg:gap-4">
-        {nodes.map((node, i) => (
-          <li key={node.key} className="flex flex-1 gap-3 lg:flex-col lg:gap-2">
-            <div className="flex flex-col items-center lg:hidden">
-              <span
-                className={`flex h-2.5 w-2.5 shrink-0 rounded-sm border ${nodeClass(node.key, node.state)}`}
-                aria-hidden="true"
-              />
-              {i < nodes.length - 1 && (
-                <span className="mt-1 w-px flex-1 bg-orbit-border" aria-hidden="true" />
-              )}
-            </div>
-            <div className="hidden lg:block" aria-hidden="true">
-              <span
-                className={`block h-2.5 w-2.5 rounded-sm border ${nodeClass(node.key, node.state)}`}
-              />
-            </div>
-            <div className="pb-6 lg:pb-0">
-              <div
-                className={`font-mono text-[11px] uppercase tracking-[0.14em] ${nodeClass(node.key, node.state)}`}
-              >
+      <ol className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {nodes.map((node, i) => {
+          const meta = nodeMeta(node.key, node.state);
+          return (
+            <li
+              key={node.key}
+              className={`border p-4 flex flex-col justify-between ${meta.border} bg-orbit-panel rounded-xs`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] text-orbit-ink-faint">0{i + 1}</span>
+                <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+                  {meta.badge}
+                </span>
+              </div>
+              <p className={`mt-2 font-mono text-xs uppercase tracking-[0.14em] ${meta.text}`}>
                 {node.label}
-              </div>
-              <div className="mt-1 text-xs text-orbit-ink-faint">
-                {node.state === 'reached'
-                  ? node.key === 'approved'
-                    ? 'recorded'
-                    : node.key === 'rejected'
-                      ? 'recorded'
-                      : 'reached'
-                  : node.state === 'skipped'
-                    ? 'not taken'
-                    : 'not yet reached'}
-              </div>
-            </div>
-          </li>
-        ))}
+              </p>
+            </li>
+          );
+        })}
       </ol>
-
-      <p className="mt-2 text-xs leading-relaxed text-orbit-ink-faint">
-        The human decides. A recommendation is not a decision until it is
-        approved or rejected and recorded here.
-      </p>
     </section>
   );
 }

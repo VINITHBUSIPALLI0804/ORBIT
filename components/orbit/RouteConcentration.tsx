@@ -9,11 +9,6 @@ const CORRIDOR_LABEL = {
   pipeline: 'Pipeline',
 } as const;
 
-/**
- * Route concentration — which lanes carry the volume and which of those the
- * closure kills. Volumes are existing allocations regrouped; no route risk
- * metric is invented.
- */
 export default function RouteConcentration({
   network,
   routeVolumes,
@@ -43,53 +38,51 @@ export default function RouteConcentration({
   const hhi = herfindahl(rows.map((r) => r.volume));
 
   return (
-    <section aria-labelledby="route-concentration-heading" className="border-t border-orbit-border pt-8">
-      <h2
-        id="route-concentration-heading"
-        className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
-      >
-        Route concentration
-      </h2>
-      <p className="mt-1 max-w-2xl text-sm text-orbit-ink-dim">
-        Lanes ranked by contracted volume. Hormuz lanes stop flowing at day 0;
-        cargoes already in passage land for the transit days shown.
-      </p>
+    <section aria-labelledby="route-concentration-heading" className="border border-orbit-border bg-orbit-panel p-5 sm:p-6">
+      <div className="flex items-center justify-between border-b border-orbit-border pb-3">
+        <h2
+          id="route-concentration-heading"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-orbit-ink-faint"
+        >
+          ROUTE CONCENTRATION
+        </h2>
+        <span className="font-mono text-[10px] text-orbit-ink-faint">
+          {rows.length} Shipping Lanes
+        </span>
+      </div>
 
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[560px] border-y border-orbit-border text-sm">
+        <table className="w-full min-w-[380px] border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-orbit-border font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-              <th scope="col" className="px-3 py-2 text-left font-normal">Route</th>
-              <th scope="col" className="px-3 py-2 text-left font-normal">Destination</th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">Transit</th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">Volume</th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">Capacity</th>
-              <th scope="col" className="px-3 py-2 text-right font-normal">Hormuz</th>
+            <tr className="border-b border-orbit-border font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+              <th scope="col" className="pb-2 font-normal">Lane</th>
+              <th scope="col" className="pb-2 text-right font-normal">Transit</th>
+              <th scope="col" className="pb-2 text-right font-normal">Volume</th>
+              <th scope="col" className="pb-2 text-right font-normal">Corridor</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-orbit-border/60">
             {rows.map((r) => (
-              <tr key={r.id} className="border-b border-orbit-border last:border-b-0">
-                <td className="px-3 py-2.5 font-mono text-orbit-ink">{r.lane}</td>
-                <td className="px-3 py-2.5 text-orbit-ink-dim">{r.dest}</td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-orbit-ink-dim">
+              <tr key={r.id} className="transition-colors hover:bg-orbit-panel-raised/50">
+                <td className="py-2.5 pr-2">
+                  <span className="font-mono font-medium text-orbit-ink block">{r.lane}</span>
+                  <span className="text-[10px] text-orbit-ink-faint">{r.dest}</span>
+                </td>
+                <td className="py-2.5 text-right font-mono tabular-nums text-orbit-ink-dim">
                   {r.transitDays}d
                 </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-orbit-ink">
+                <td className="py-2.5 text-right font-mono tabular-nums text-orbit-ink font-medium">
                   {r.volume.toLocaleString()} kbd
                 </td>
-                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-orbit-ink-faint">
-                  {r.capacity.toLocaleString()} kbd
-                </td>
-                <td className="px-3 py-2.5 text-right">
+                <td className="py-2.5 text-right">
                   <span
                     className={
                       r.hormuz
-                        ? 'font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-red'
-                        : 'font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint'
+                        ? 'font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-orbit-red'
+                        : 'font-mono text-[9px] uppercase tracking-[0.08em] text-orbit-ink-faint'
                     }
                   >
-                    {r.hormuz ? '● Exposed' : `○ ${CORRIDOR_LABEL[r.corridor]}`}
+                    {r.hormuz ? '● Hormuz' : `○ ${CORRIDOR_LABEL[r.corridor]}`}
                   </span>
                 </td>
               </tr>
@@ -98,13 +91,9 @@ export default function RouteConcentration({
         </table>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-x-8 gap-y-1.5">
-        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-          HHI {hhi.toFixed(3)}
-        </p>
-        <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-          OCI route diversity {solverDiversity.toFixed(1)} / 25
-        </p>
+      <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-orbit-border pt-3 font-mono text-[10px] text-orbit-ink-faint">
+        <span>HERFINDAHL (HHI): <strong className="text-orbit-ink">{hhi.toFixed(3)}</strong></span>
+        <span>ROUTE DIVERSITY: <strong className="text-orbit-amber">{solverDiversity.toFixed(1)} / 25</strong></span>
       </div>
     </section>
   );

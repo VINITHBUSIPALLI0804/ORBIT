@@ -3,6 +3,7 @@ import type { Network, SlateCheck, SolvedState, Supplier, Facility } from '@/typ
 import network, { baselineScenario } from '@/data/network';
 import { solve } from '@/lib/solve';
 
+import OrbitShell from '@/components/orbit/OrbitShell';
 import ThesisDiagram from '@/components/orbit/ThesisDiagram';
 import SignatureMetric from '@/components/orbit/SignatureMetric';
 import TransitGapBreakdown from '@/components/orbit/TransitGapBreakdown';
@@ -47,105 +48,124 @@ const selectBlockedPair = (solved: SolvedState, n: Network): BlockedPair | null 
 };
 
 /**
- * The thesis homepage — the first thing a judge sees. Explains ORBIT in twenty
- * seconds: disruption → transit gap → inventory → slate → human decision. Every
- * number is solve()'s own output for the authored 90-day scenario; nothing is
- * hard-coded.
+ * The thesis homepage — explains ORBIT in twenty seconds:
+ * disruption → transit gap → inventory → slate → human decision.
+ * Every number is solve()'s own output for the authored 90-day scenario;
+ * nothing is hard-coded.
  */
 export default function HomeThesis() {
   const solved = solve(network, baselineScenario);
   const blockedPair = selectBlockedPair(solved, network);
 
-  const NAV = [
-    { href: '/', label: 'Thesis' },
-    { href: '/network', label: 'Network' },
-    { href: '/command', label: 'Command Center' },
-    { href: '/simulate', label: 'Scenario Lab' },
-    { href: '/decide', label: 'Decision Engine' },
-    { href: '/ledger', label: 'Continuity Ledger' },
-  ];
-
-  const navLinkClass =
-    'font-mono text-[11px] uppercase tracking-[0.14em] text-orbit-ink-faint underline-offset-4 hover:text-orbit-amber hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber';
-
   return (
-    <div className="flex min-h-screen flex-col bg-orbit-bg text-orbit-ink">
-      <header className="sticky top-0 z-10 border-b border-orbit-border bg-orbit-bg/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link
-            href="/"
-            className="font-mono text-xs font-semibold tracking-[0.2em] text-orbit-ink hover:text-orbit-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
-          >
-            ORBIT
-          </Link>
-          <nav aria-label="Product" className="flex flex-wrap items-center gap-4">
-            {NAV.map((item) =>
-              item.href === '/' ? (
-                <span key={item.href} aria-current="page" className="font-mono text-[11px] uppercase tracking-[0.14em] text-orbit-amber">
-                  {item.label}
-                </span>
-              ) : (
-                <Link key={item.href} href={item.href} className={navLinkClass}>
-                  {item.label}
-                </Link>
-              ),
-            )}
-          </nav>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">
-        {/* HERO */}
-        <section aria-labelledby="hero-heading" className="pb-16 pt-16 sm:pb-24 sm:pt-24">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-orbit-amber">
-            ORBIT · Energy continuity decision system
-          </p>
-          <h1
-            id="hero-heading"
-            className="mt-6 max-w-4xl text-4xl font-medium leading-[1.05] tracking-tight text-orbit-ink sm:text-6xl"
-          >
-            When Hormuz closes,<br />the clock starts.
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-orbit-ink-dim sm:text-lg">
-            ORBIT models the physical gap between disrupted supply and
-            replacement cargo, identifies the first point of failure, and lets
-            decision-makers test the response before approving it.
-          </p>
+    <OrbitShell
+      title="Product Thesis"
+      scenarioContext="Baseline · 90-Day Closure"
+    >
+      <div className="space-y-16 sm:space-y-20">
+        {/* HERO SECTION */}
+        <section aria-labelledby="hero-heading" className="pt-4 pb-6 border-b border-orbit-border">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-orbit-amber" aria-hidden="true" />
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-orbit-amber">
+                ORBIT · Energy Continuity Decision Intelligence
+              </p>
+            </div>
+            <h1
+              id="hero-heading"
+              className="text-4xl font-semibold tracking-tight text-orbit-ink sm:text-6xl lg:text-7xl leading-[1.05]"
+            >
+              When Hormuz closes,<br />
+              <span className="text-orbit-amber">the clock starts.</span>
+            </h1>
+            <p className="mt-2 max-w-3xl text-base leading-relaxed text-orbit-ink-dim sm:text-lg">
+              ORBIT models the physical gap between disrupted supply and
+              replacement cargo, identifies the first point of failure, and lets
+              decision-makers test the response before approving it.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Link
+                href="/command"
+                className="border border-orbit-amber bg-orbit-amber px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-orbit-bg transition-colors hover:bg-orbit-amber/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
+              >
+                Open Command Center →
+              </Link>
+              <Link
+                href="/network"
+                className="border border-orbit-border-strong px-5 py-3 font-mono text-xs uppercase tracking-[0.14em] text-orbit-ink-dim transition-colors hover:border-orbit-amber hover:text-orbit-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
+              >
+                Inspect Network Exposure
+              </Link>
+            </div>
+          </div>
         </section>
 
+        {/* THESIS SEQUENCE DIAGRAM */}
         <ThesisDiagram />
 
+        {/* SIGNATURE PHYSICAL METRIC */}
         <SignatureMetric
           daysToFirstBreach={solved.daysToFirstBreach}
           bindingConstraint={solved.bindingConstraint}
         />
 
+        {/* THE TRANSIT GAP */}
         <TransitGapBreakdown transitGap={solved.transitGap} />
 
+        {/* SLATE COMPATIBILITY SHOWCASE */}
         <SlateShowcase pair={blockedPair} />
 
+        {/* PRODUCT JOURNEY FLOW */}
         <ProductFlow />
 
+        {/* SYSTEM PILLARS */}
         <WhyOrbit />
 
+        {/* HUMAN-IN-THE-LOOP PHILOSOPHY */}
         <HumanLoop />
-      </main>
 
-      <footer className="mt-16 border-t border-orbit-border py-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
-          <p className="max-w-md text-xs leading-relaxed text-orbit-ink-faint">
-            Illustrative synthetic dataset — not operational data. Deterministic
-            constrained strategy scoring; no trained model, no external calls.
+        {/* NEXT STEP JUMP */}
+        <section aria-label="Begin analysis" className="border-t border-orbit-border pt-10 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 bg-orbit-panel p-6 sm:p-8 border border-orbit-border">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-amber">
+                Operational Terminal
+              </p>
+              <h2 className="text-xl sm:text-2xl font-medium text-orbit-ink mt-1">
+                Enter the live decision workspace
+              </h2>
+              <p className="text-sm text-orbit-ink-dim mt-1 max-w-xl">
+                Begin with the Command Center to inspect the current state of the network,
+                then progress through exposure, scenario simulation, and decision amendment.
+              </p>
+            </div>
+            <Link
+              href="/command"
+              className="inline-flex items-center justify-center shrink-0 border border-orbit-amber bg-orbit-amber px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-orbit-bg hover:bg-orbit-amber/90 transition-colors"
+            >
+              Enter Command Center →
+            </Link>
+          </div>
+        </section>
+
+        {/* DATA HONESTY FOOTER */}
+        <footer className="border-t border-orbit-border pt-6 pb-12 text-xs text-orbit-ink-faint space-y-2">
+          <p className="max-w-3xl leading-relaxed">
+            Illustrative synthetic dataset — not operational data. Place names represent real geography;
+            volumes, inventories, prices, slate envelopes and contracts describe no actual company or facility.
+            Deterministic constrained strategy scoring; no trained model, no external calls.
           </p>
-          <nav aria-label="Product footer" className="flex flex-wrap gap-x-5 gap-y-2">
-            {NAV.filter((item) => item.href !== '/').map((item) => (
-              <Link key={item.href} href={item.href} className={navLinkClass}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </footer>
-    </div>
+          <div className="flex flex-wrap gap-4 pt-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+            <Link href="/command" className="hover:text-orbit-amber">Command</Link>
+            <Link href="/network" className="hover:text-orbit-amber">Network</Link>
+            <Link href="/simulate" className="hover:text-orbit-amber">Scenario</Link>
+            <Link href="/decide" className="hover:text-orbit-amber">Decide</Link>
+            <Link href="/ledger" className="hover:text-orbit-amber">Ledger</Link>
+            <Link href="/dev" className="hover:text-orbit-amber">Verification (/dev)</Link>
+          </div>
+        </footer>
+      </div>
+    </OrbitShell>
   );
 }

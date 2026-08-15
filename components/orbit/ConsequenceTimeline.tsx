@@ -4,29 +4,36 @@ export interface TimelineStage {
 }
 
 /**
- * Hormuz disruption -> arrivals delay -> transit gap -> inventory bridge ->
- * first breach -> shortfall. Horizontal ruler on desktop, numbered vertical
- * list on mobile. Every `detail` string is built by the caller from
- * `SolvedState`, not authored here.
+ * Physical cascade timeline:
+ * Hormuz Disruption → Arrivals Delay → Transit Gap → Inventory Bridge → First Breach → Volume Shortfall.
  */
 export default function ConsequenceTimeline({ stages }: { stages: TimelineStage[] }) {
   return (
-    <ol className="flex flex-col lg:flex-row lg:items-stretch lg:gap-4">
+    <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:gap-3">
       {stages.map((stage, i) => (
-        <li key={stage.label} className="flex flex-1 gap-3 lg:flex-col lg:gap-2">
-          <div className="flex flex-col items-center lg:hidden">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-orbit-border font-mono text-[10px] text-orbit-ink-dim">
-              {i + 1}
-            </span>
-            {i < stages.length - 1 && <span className="mt-1 w-px flex-1 bg-orbit-border" aria-hidden="true" />}
-          </div>
-          <div className="hidden border-t-2 border-orbit-border pt-3 lg:block" aria-hidden="true" />
-          <div className="pb-6 lg:pb-0">
-            <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-              {stage.label}
+        <li
+          key={stage.label}
+          className="border border-orbit-border bg-orbit-panel p-4 flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[10px] font-semibold text-orbit-amber bg-orbit-amber/10 border border-orbit-amber/30 px-1.5 py-0.5 rounded-xs">
+                0{i + 1}
+              </span>
+              {i < stages.length - 1 && (
+                <span className="hidden font-mono text-xs text-orbit-ink-faint lg:inline" aria-hidden="true">
+                  →
+                </span>
+              )}
             </div>
-            <div className="mt-1 text-sm text-orbit-ink">{stage.detail}</div>
+            <h4 className="mt-3 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-orbit-ink">
+              {stage.label}
+            </h4>
+            <p className="mt-1.5 text-xs leading-relaxed text-orbit-ink-dim">
+              {stage.detail}
+            </p>
           </div>
+          <div className="mt-4 h-[2px] w-full bg-orbit-border" aria-hidden="true" />
         </li>
       ))}
     </ol>

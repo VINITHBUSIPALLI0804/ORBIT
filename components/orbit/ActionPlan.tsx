@@ -1,10 +1,6 @@
 import type { Action, ActionResult } from '@/types/orbit';
 import ActionRow from '@/components/orbit/ActionRow';
 
-/**
- * The action plan as a ruled list. In amend mode every row gains a Remove
- * control and the header reports the running amended-plan state.
- */
 export default function ActionPlan({
   actions,
   actionResults,
@@ -19,28 +15,28 @@ export default function ActionPlan({
   onRemove: (id: string) => void;
 }) {
   return (
-    <section aria-labelledby="action-plan-heading" className="border-t border-orbit-border pt-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+    <section aria-labelledby="action-plan-heading" className="border-t border-orbit-border pt-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-orbit-border pb-3">
         <h2
           id="action-plan-heading"
-          className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-ink-faint"
         >
-          Action plan
+          AUTHORIZED ACTION PLAN ({actions.length} ACTIONS)
         </h2>
         {editable && (
           <p
-            className={`font-mono text-[11px] uppercase tracking-[0.12em] ${
-              removedCount > 0 ? 'text-orbit-amber' : 'text-orbit-ink-faint'
+            className={`font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${
+              removedCount > 0 ? 'text-orbit-amber' : 'text-orbit-ink-dim'
             }`}
           >
             {removedCount > 0
-              ? `Amended plan · ${actions.length} actions · ${removedCount} removed`
-              : 'Amend plan — remove an action'}
+              ? `AMENDED PLAN · ${actions.length} ACTIVE · ${removedCount} REMOVED`
+              : 'AMEND MODE ACTIVE — SELECT ACTIONS TO REMOVE'}
           </p>
         )}
       </div>
 
-      <ol className="mt-3">
+      <ol className="mt-4 border border-orbit-border divide-y divide-orbit-border bg-orbit-panel">
         {actions.map((action, i) => (
           <ActionRow
             key={action.id}

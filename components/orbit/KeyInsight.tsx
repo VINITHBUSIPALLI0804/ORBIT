@@ -1,9 +1,7 @@
 import type { SolvedState } from '@/types/orbit';
 
 /**
- * The screen's one closing insight, generated from the solver's own numbers.
- * The sentence is assembled here but every value is SolvedState — if the
- * numbers change, the insight changes with them. Nothing is authored.
+ * Key structural insight synthesized directly from SolvedState numbers.
  */
 export default function KeyInsight({
   solved,
@@ -20,28 +18,31 @@ export default function KeyInsight({
 
   const firstBreach =
     solved.daysToFirstBreach !== null
-      ? `the network first breaks at ${bindingFacility?.name ?? solved.bindingConstraint} on day ${Math.round(solved.daysToFirstBreach)}`
+      ? `the network first breaches minimum sustainable throughput at ${bindingFacility?.name ?? solved.bindingConstraint} on Day ${Math.round(solved.daysToFirstBreach)}`
       : 'no facility breaches within the horizon';
 
   return (
     <section
       aria-labelledby="key-insight-heading"
-      className="border border-orbit-amber/40 bg-orbit-amber/5 px-5 py-6 sm:px-8"
+      className="border border-orbit-border bg-orbit-panel-raised p-6 sm:p-8 border-l-3 border-l-orbit-amber"
     >
-      <h2
-        id="key-insight-heading"
-        className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-amber"
-      >
-        Key insight
-      </h2>
-      <p className="mt-3 max-w-3xl text-lg leading-relaxed text-orbit-ink sm:text-xl">
-        Replacement capacity exists — {admissibleKbd.toLocaleString()} kbd of
-        alternate barrels is reachable outside the corridor — but{' '}
-        {blockedKbd.toLocaleString()} kbd cannot be used because refinery slate
-        constraints refuse those grades. Against a{' '}
-        {solved.transitGap.transitGapDays.toFixed(1)}-day transit gap,{' '}
-        {firstBreach}, leaving a residual shortfall of{' '}
-        {solved.volumeShortfallKbd.toFixed(1)} kbd.
+      <div className="flex items-center justify-between">
+        <h2
+          id="key-insight-heading"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-amber"
+        >
+          STRUCTURAL NETWORK SYNTHESIS
+        </h2>
+        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+          Key Insight
+        </span>
+      </div>
+      <p className="mt-4 max-w-4xl text-base sm:text-lg font-light leading-relaxed text-orbit-ink">
+        Replacement crude exists globally — <strong className="font-medium text-orbit-green">{admissibleKbd.toLocaleString()} kbd</strong> of
+        alternative barrels is reachable outside the corridor — but <strong className="font-medium text-orbit-red">{blockedKbd.toLocaleString()} kbd</strong> cannot
+        be processed because refinery metallurgical envelopes refuse those grades.
+        Against a <strong className="font-medium text-orbit-amber">{solved.transitGap.transitGapDays.toFixed(1)}-day Transit Gap</strong>, {firstBreach}, leaving
+        a residual volume shortfall of <strong className="font-medium text-orbit-ink">{solved.volumeShortfallKbd.toFixed(1)} kbd</strong>.
       </p>
     </section>
   );

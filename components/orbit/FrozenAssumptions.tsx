@@ -1,35 +1,35 @@
-/**
- * FROZEN ASSUMPTIONS — the assumptions a decision was made under. These belong
- * to the decision record, not to the live scenario: the scenario may be
- * re-solved later, but this record keeps the assumptions it was frozen with.
- */
-export default function FrozenAssumptions({ assumptions }: { assumptions: string[] }) {
+export default function FrozenAssumptions({
+  assumptions,
+}: {
+  assumptions: string[];
+}) {
   return (
-    <section aria-labelledby="frozen-assumptions-heading">
-      <h2
-        id="frozen-assumptions-heading"
-        className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
-      >
-        Frozen assumptions
-      </h2>
+    <section aria-labelledby="assumptions-heading" className="border-t border-orbit-border pt-6">
+      <div className="flex items-center justify-between border-b border-orbit-border pb-2">
+        <h3
+          id="assumptions-heading"
+          className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-orbit-ink-faint"
+        >
+          FROZEN PHYSICAL ASSUMPTIONS AT TIME OF DECISION ({assumptions.length})
+        </h3>
+        <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+          Audit Reference
+        </span>
+      </div>
 
-      <ul className="mt-3 border border-orbit-border bg-orbit-panel">
-        {assumptions.map((assumption) => (
+      <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {assumptions.map((a, i) => (
           <li
-            key={assumption}
-            className="flex gap-3 border-b border-orbit-border px-4 py-2.5 last:border-b-0 sm:px-5"
+            key={a}
+            className="flex items-start gap-2.5 border border-orbit-border/60 bg-orbit-bg/50 p-3 rounded-xs text-xs text-orbit-ink"
           >
-            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-orbit-amber" aria-hidden="true" />
-            <span className="text-sm leading-relaxed text-orbit-ink-dim">{assumption}</span>
+            <span className="font-mono text-[10px] font-semibold text-orbit-amber shrink-0 pt-0.5">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span className="leading-relaxed">{a}</span>
           </li>
         ))}
       </ul>
-
-      <p className="mt-3 text-xs leading-relaxed text-orbit-ink-faint">
-        These assumptions belong to this decision record. They are frozen here;
-        changing the underlying scenario does not rewrite what was decided under
-        them.
-      </p>
     </section>
   );
 }

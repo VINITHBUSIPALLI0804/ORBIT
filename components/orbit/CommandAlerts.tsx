@@ -4,31 +4,25 @@ const severityOrder: Record<string, number> = { critical: 0, high: 1, medium: 2 
 
 const severityMeta: Record<string, { label: string; className: string; dot: string; border: string }> = {
   critical: {
-    label: 'Critical',
-    className: 'border-orbit-red/40 bg-orbit-red/10 text-orbit-red',
+    label: 'CRITICAL',
+    className: 'border-orbit-red/50 bg-orbit-red/10 text-orbit-red',
     dot: 'bg-orbit-red',
     border: 'border-l-orbit-red',
   },
   high: {
-    label: 'High',
-    className: 'border-orbit-amber/40 bg-orbit-amber/10 text-orbit-amber',
+    label: 'HIGH',
+    className: 'border-orbit-amber/50 bg-orbit-amber/10 text-orbit-amber',
     dot: 'bg-orbit-amber',
     border: 'border-l-orbit-amber',
   },
   medium: {
-    label: 'Medium',
+    label: 'MEDIUM',
     className: 'border-orbit-border-strong/60 bg-orbit-border/40 text-orbit-ink-dim',
     dot: 'bg-orbit-ink-faint',
     border: 'border-l-orbit-border-strong',
   },
 };
 
-/**
- * Compact operational alert list. Alerts are solve()'s own (network.ts alerts
- * with facility time-to-impact recomputed by the solver); severity labels and
- * ordering are the existing severity levels. Nothing is invented and no new
- * alert engine is built.
- */
 export default function CommandAlerts({ network, solved }: { network: Network; solved: SolvedState }) {
   const nameByRef = new Map<string, string>();
   for (const f of network.facilities) nameByRef.set(f.id, f.name);
@@ -49,12 +43,12 @@ export default function CommandAlerts({ network, solved }: { network: Network; s
 
   const impactLabel = (a: Alert): string =>
     a.timeToImpactDays === 0
-      ? 'Active now'
-      : `Impact in ${a.timeToImpactDays} day${a.timeToImpactDays === 1 ? '' : 's'}`;
+      ? 'Active Now'
+      : `Impact in ${a.timeToImpactDays}d`;
 
   const entityLabel = (a: Alert): string => {
     const name = nameByRef.get(a.entityRef);
-    return name ? `${name} (${a.entityRef})` : a.entityRef;
+    return name ? `${name}` : a.entityRef;
   };
 
   return (
@@ -62,12 +56,17 @@ export default function CommandAlerts({ network, solved }: { network: Network; s
       aria-labelledby="alerts-heading"
       className="border border-orbit-border bg-orbit-panel p-5 sm:p-6"
     >
-      <h2
-        id="alerts-heading"
-        className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
-      >
-        Alerts
-      </h2>
+      <div className="flex items-center justify-between border-b border-orbit-border pb-3">
+        <h2
+          id="alerts-heading"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-orbit-ink-faint"
+        >
+          ACTIVE OPERATIONAL ALERTS
+        </h2>
+        <span className="font-mono text-[10px] text-orbit-ink-faint">
+          {sorted.length} Active Feeds
+        </span>
+      </div>
 
       <ul className="mt-4 space-y-2">
         {sorted.map((a) => {
@@ -75,28 +74,28 @@ export default function CommandAlerts({ network, solved }: { network: Network; s
           return (
             <li
               key={a.id}
-              className={['border border-orbit-border border-l-2 bg-orbit-bg p-3', meta.border].join(' ')}
+              className={['border border-orbit-border border-l-3 bg-orbit-bg/80 p-3.5 transition-colors hover:bg-orbit-bg', meta.border].join(' ')}
             >
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span
                   className={[
-                    'inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em]',
+                    'inline-flex items-center gap-1.5 rounded-xs border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em]',
                     meta.className,
                   ].join(' ')}
                 >
                   <span className={['h-1 w-1 rounded-full', meta.dot].join(' ')} aria-hidden="true" />
                   {meta.label}
                 </span>
-                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-orbit-ink-dim">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-orbit-ink-dim">
                   {a.type}
                 </span>
-                <span className="font-mono text-[11px] text-orbit-ink-faint">{entityLabel(a)}</span>
-                <span className="ml-auto font-mono text-[11px] tabular-nums text-orbit-ink-faint">
+                <span className="font-mono text-[10px] text-orbit-ink-faint">[{entityLabel(a)}]</span>
+                <span className="ml-auto font-mono text-[10px] tabular-nums text-orbit-amber">
                   {impactLabel(a)}
                 </span>
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-orbit-ink">{a.message}</p>
-              <p className="mt-1 font-mono text-[10px] text-orbit-ink-faint">{a.timestamp}</p>
+              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-orbit-ink">{a.message}</p>
+              <p className="mt-1 font-mono text-[9px] text-orbit-ink-faint">{a.timestamp}</p>
             </li>
           );
         })}

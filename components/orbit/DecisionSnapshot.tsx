@@ -13,64 +13,59 @@ export interface SnapshotView {
 
 const statusClass = (status: string): string =>
   status === 'approved'
-    ? 'text-orbit-green'
+    ? 'text-orbit-green font-semibold'
     : status === 'rejected'
-      ? 'text-orbit-red'
-      : 'text-orbit-amber';
+      ? 'text-orbit-red font-semibold'
+      : 'text-orbit-amber font-semibold';
 
-/**
- * DECISION SNAPSHOT — a compact, frozen decision artifact. Every field comes
- * from a real record (this session's prototype record or a seeded history
- * entry); nothing here is invented at render time.
- */
 export default function DecisionSnapshot({ view }: { view: SnapshotView }) {
   const rows: Array<{ label: string; value: string; mono?: boolean; tone?: string }> = [
-    { label: 'Scenario', value: view.scenarioLabel },
-    { label: 'Decision', value: view.decision },
+    { label: 'Disruption Scenario', value: view.scenarioLabel },
+    { label: 'Authorized Strategy', value: view.decision },
     {
-      label: 'Status',
-      value: view.status,
+      label: 'Decision Outcome',
+      value: view.status.toUpperCase(),
       tone: statusClass(view.status),
     },
-    { label: 'Actions', value: view.actionCount !== null ? `${view.actionCount}` : '—', mono: true },
+    { label: 'Authorized Actions', value: view.actionCount !== null ? `${view.actionCount} steps` : '—', mono: true },
     {
-      label: 'First breach',
-      value: view.firstBreach !== null ? `day ${Math.round(view.firstBreach)}` : 'No breach in horizon',
+      label: 'Projected Breach',
+      value: view.firstBreach !== null ? `Day ${Math.round(view.firstBreach)}` : 'No breach in horizon',
       mono: true,
     },
-    { label: 'Assumptions', value: `${view.assumptionCount}`, mono: true },
+    { label: 'Frozen Assumptions', value: `${view.assumptionCount} constraints`, mono: true },
     {
-      label: 'Approver',
-      value: view.approver ?? (view.source === 'session' ? 'Not captured — prototype' : '—'),
+      label: 'Authorizing Officer',
+      value: view.approver ?? (view.source === 'session' ? 'Session Operator (Prototype)' : '—'),
     },
     {
-      label: 'Rationale',
-      value: view.rationale.trim() || 'Not recorded yet',
+      label: 'Recorded Rationale',
+      value: view.rationale.trim() || 'No recorded rationale',
     },
   ];
 
   return (
-    <section aria-labelledby="decision-snapshot-heading" className="border-t border-orbit-border pt-8">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section aria-labelledby="decision-snapshot-heading" className="border-t border-orbit-border pt-10">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-orbit-border pb-3">
         <h2
           id="decision-snapshot-heading"
-          className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
+          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-ink-faint"
         >
-          Decision snapshot
+          DECISION SNAPSHOT ARTIFACT
         </h2>
         <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-          {view.id} · {view.source === 'session' ? 'this session' : 'seeded history'}
+          {view.id} · {view.source === 'session' ? 'Current Session' : 'Seeded Historical Register'}
         </span>
       </div>
 
-      <dl className="mt-3 grid grid-cols-1 gap-px overflow-hidden border border-orbit-border bg-orbit-border sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-1 gap-px overflow-hidden border border-orbit-border bg-orbit-border sm:grid-cols-2 lg:grid-cols-4">
         {rows.map((row) => (
-          <div key={row.label} className="bg-orbit-panel px-4 py-3 sm:px-5">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+          <div key={row.label} className="bg-orbit-panel p-4 flex flex-col justify-between">
+            <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
               {row.label}
             </dt>
             <dd
-              className={`mt-1 text-sm leading-snug ${
+              className={`mt-1.5 text-xs sm:text-sm font-medium ${
                 row.tone ?? 'text-orbit-ink'
               } ${row.mono ? 'font-mono tabular-nums' : ''}`}
             >
@@ -79,11 +74,6 @@ export default function DecisionSnapshot({ view }: { view: SnapshotView }) {
           </div>
         ))}
       </dl>
-
-      <p className="mt-3 text-xs leading-relaxed text-orbit-ink-faint">
-        Frozen artifact: what was decided, under these assumptions, at this time.
-        {view.source === 'seeded' && ' Seeded entry — authored synthetic history, not live operations.'}
-      </p>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import Link from 'next/link';
 import type { Recommendation, Scenario, SolvedState } from '@/types/orbit';
 import network, { baselineScenario } from '@/data/network';
 import { evaluateStrategy, solve } from '@/lib/solve';
@@ -26,14 +27,13 @@ import DecisionStatus from '@/components/orbit/DecisionStatus';
 
 type Mode = 'view' | 'amend' | 'approved' | 'rejected';
 
-/** Mean unmet requirement, kbd — the same basis solve() uses. */
 const shortfallOf = (sim: SimResult): number => {
   const required = sum(sim.facilities.map((f) => f.totalRequiredKbbl));
   const actual = sum(sim.facilities.map((f) => f.totalActualKbbl));
   return round(Math.max(0, (required - actual) / Math.max(1, sim.windowDays)));
 };
 
-interface DecisionRecord {
+interface DecisionRecordState {
   outcome: 'approved' | 'rejected';
   amended: boolean;
   strategyName: string;
@@ -43,7 +43,6 @@ interface DecisionRecord {
 
 const ASSUMPTION_DISCLAIMER = 'synthetic dataset';
 
-/** The frozen record handed to /ledger at decision time. Client state only. */
 const freezeDecision = (
   status: 'approved' | 'rejected',
   source: Recommendation,
@@ -70,11 +69,6 @@ const freezeDecision = (
   };
 };
 
-/**
- * Freeze the plans for the ledger: the untouched source recommendation and the
- * plan as submitted. Amended numbers are the solver's own — amendedResult — and
- * an amended plan carries no confidence label by design.
- */
 const buildPlans = (
   source: Recommendation,
   amended: boolean,
@@ -113,19 +107,14 @@ const buildPlans = (
 };
 
 /**
- * The Decision Engine. The interaction is the product:
- *
- *   recommend → inspect actions → amend → re-solve → see trade-off → decide
- *
- * The source recommendation is always solve()'s top-ranked strategy. Removing
- * an action triggers evaluateAmendedStrategy() — the amended numbers are the
- * solver's, never recomputed by hand. Approval/rejection is client state only.
+ * The Decision Engine:
+ * recommend → inspect actions → amend → re-solve → evaluate trade-off → decide.
  */
 export default function DecisionEngine() {
   const scenario: Scenario = baselineScenario;
   const [mode, setMode] = useState<Mode>('view');
   const [removedIds, setRemovedIds] = useState<string[]>([]);
-  const [record, setRecord] = useState<DecisionRecord | null>(null);
+  const [record, setRecord] = useState<DecisionRecordState | null>(null);
 
   const solved = useMemo(() => solve(network, scenario), [scenario]);
   const source = solved.recommendations[0];
@@ -136,15 +125,11 @@ export default function DecisionEngine() {
     [source, removedIds],
   );
 
-  // Re-solve only when the amended action list actually changes.
   const amendedResult = useMemo(() => {
     if (removedCount === 0 || !source) return null;
     return evaluateAmendedStrategy(network, scenario, source, amendedActions);
   }, [removedCount, source, scenario, amendedActions]);
 
-  // Original side of the comparison: the recommendation's own outcome,
-  // shortfall derived from evaluateStrategy() on its own actions so both
-  // sides are measured identically.
   const originalComparison: ComparisonValues | null = useMemo(() => {
     if (!source) return null;
     const outcome = evaluateStrategy(network, scenario, source.actions);
@@ -220,42 +205,58 @@ export default function DecisionEngine() {
   return (
     <OrbitShell
       title="Decision Engine"
-      links={[
-        { href: '/network', label: 'Network & Exposure' },
-        { href: '/command', label: 'Command Center' },
-        { href: '/simulate', label: 'Scenario Lab' },
-        { href: '/ledger', label: 'Continuity Ledger' },
-      ]}
+      scenarioContext="Baseline · 90-Day Closure"
     >
       <div className="space-y-12 sm:space-y-16">
-        <header className="space-y-1.5 border-b border-orbit-border pb-6">
-          <h1 className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-orbit-ink">
-            Decision Engine
+        {/* MASTHEAD HEADER */}
+        <header className="border-b border-orbit-border pb-6">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-orbit-amber" aria-hidden="true" />
+            <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-orbit-ink-faint">
+              RESPONSE AUTHORIZATION · STAGE 04
+            </p>
+          </div>
+          <h1 className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight text-orbit-ink">
+            What should we do?
           </h1>
-          <p className="text-sm text-orbit-ink-dim">
-            Given that consequence, what should I approve?
+          <p className="mt-2 text-sm leading-relaxed text-orbit-ink-dim max-w-3xl">
+            Evaluate ORBIT&apos;s recommended response. Selectively amend specific actions to observe the
+            re-solved physical consequences, then approve or reject the plan for execution.
           </p>
         </header>
 
         {terminal ? (
           record && (
-            <DecisionStatus
-              outcome={record.outcome}
-              strategyName={record.strategyName}
-              actionCount={record.actionCount}
-              projectedFirstBreach={record.projectedFirstBreach}
-              amended={record.amended}
-              onResume={resume}
-            />
+            <div className="space-y-8">
+              <DecisionStatus
+                outcome={record.outcome}
+                strategyName={record.strategyName}
+                actionCount={record.actionCount}
+                projectedFirstBreach={record.projectedFirstBreach}
+                amended={record.amended}
+                onResume={resume}
+              />
+              <div className="flex justify-end">
+                <Link
+                  href="/ledger"
+                  className="border border-orbit-amber bg-orbit-amber px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-orbit-bg hover:bg-orbit-amber/90 transition-colors"
+                >
+                  View in Continuity Ledger (Stage 05) →
+                </Link>
+              </div>
+            </div>
           )
         ) : (
           <>
+            {/* 1. ENTRY PHYSICAL CONTEXT */}
             <DecisionContext scenario={scenario} solved={solved} />
 
             {source && (
               <>
+                {/* 2. ORBIT TOP RECOMMENDATION HERO */}
                 <RecommendationPanel recommendation={source} />
 
+                {/* 3. AUTHORIZED ACTION PLAN (EDITABLE IN AMEND MODE) */}
                 <ActionPlan
                   actions={amendedActions}
                   actionResults={
@@ -268,6 +269,7 @@ export default function DecisionEngine() {
                   onRemove={removeAction}
                 />
 
+                {/* 4. RE-SOLVED TRADE-OFF COMPARISON */}
                 {mode === 'amend' && amendedResult && originalComparison && (
                   <>
                     <DecisionComparison
@@ -285,6 +287,7 @@ export default function DecisionEngine() {
                   </>
                 )}
 
+                {/* 5. DECISION CONTROLS (AMEND / APPROVE / REJECT) */}
                 <AmendControls
                   mode={mode === 'amend' ? 'amend' : 'view'}
                   removedCount={removedCount}
@@ -299,10 +302,11 @@ export default function DecisionEngine() {
           </>
         )}
 
+        {/* DATA HONESTY FOOTER */}
         <footer className="border-t border-orbit-border pt-6 text-xs text-orbit-ink-faint">
-          Recommend · amend · re-solve · decide — the human approves. Illustrative
-          synthetic dataset — not operational data. Deterministic constrained
-          strategy scoring; no trained model, no external calls.
+          Recommend · Amend · Re-solve · Decide — the human operator authorizes every action.
+          Illustrative synthetic dataset — not operational data.
+          Deterministic constrained strategy scoring; no trained model, no external calls.
         </footer>
       </div>
     </OrbitShell>

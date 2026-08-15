@@ -1,39 +1,45 @@
 @import "tailwindcss";
 
 /*
- * Stage 1 baseline only. The full ORBIT design system (colour ramp, type
- * scale, semantic status tokens) is defined in a later stage.
- *
- * Fonts are declared as CSS stacks rather than via next/font/google so the
- * build has no network dependency. Swap in a self-hosted or Google-hosted
- * Geist during the polish stage if desired.
+ * ORBIT — High-Stakes Energy Continuity Decision Intelligence
+ * Global Design System Tokens
+ * 
+ * Palette: Obsidian dark foundation, warm bone white ink, cool slate metadata,
+ * warm amber accent, and restrained red/green for physical failure/stability.
  */
 
 :root {
-  --background: #0a0a0b;
-  --foreground: #e8e8e6;
+  --background: #07090e;
+  --foreground: #f0ece1;
 
   --font-geist-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
   --font-geist-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo,
     Consolas, "Liberation Mono", monospace;
 
-  /*
-   * ORBIT design tokens — Scenario Lab (Stage 2A) and later production
-   * screens. Dark navy foundation, warm off-white ink, amber as the sole
-   * primary accent, restrained red/green reserved for breach/resilient
-   * states only.
-   */
-  --orbit-bg: #0a0b0f;
-  --orbit-panel: #12141b;
-  --orbit-border: #262a34;
-  --orbit-border-strong: #3a3f4c;
-  --orbit-ink: #ece7dc;
-  --orbit-ink-dim: #a9a296;
-  --orbit-ink-faint: #7c7669;
-  --orbit-amber: #e3a542;
-  --orbit-red: #c15c4f;
-  --orbit-green: #7fa37e;
+  /* Surfaces */
+  --orbit-bg: #07090e;
+  --orbit-panel: #0e121b;
+  --orbit-panel-raised: #131824;
+  --orbit-panel-subtle: #0a0d14;
+
+  /* Hairline Borders */
+  --orbit-border: #1c2333;
+  --orbit-border-subtle: #141926;
+  --orbit-border-strong: #2b354c;
+
+  /* Typography / Inks */
+  --orbit-ink: #f0ece1;
+  --orbit-ink-dim: #9aa2b1;
+  --orbit-ink-faint: #636c7e;
+
+  /* Accents & States */
+  --orbit-amber: #e5a138;
+  --orbit-amber-muted: #b87b20;
+  --orbit-red: #e05252;
+  --orbit-red-muted: #9e3636;
+  --orbit-green: #4eaa7a;
+  --orbit-green-muted: #337351;
 }
 
 @theme inline {
@@ -44,20 +50,63 @@
 
   --color-orbit-bg: var(--orbit-bg);
   --color-orbit-panel: var(--orbit-panel);
+  --color-orbit-panel-raised: var(--orbit-panel-raised);
+  --color-orbit-panel-subtle: var(--orbit-panel-subtle);
   --color-orbit-border: var(--orbit-border);
+  --color-orbit-border-subtle: var(--orbit-border-subtle);
   --color-orbit-border-strong: var(--orbit-border-strong);
   --color-orbit-ink: var(--orbit-ink);
   --color-orbit-ink-dim: var(--orbit-ink-dim);
   --color-orbit-ink-faint: var(--orbit-ink-faint);
   --color-orbit-amber: var(--orbit-amber);
+  --color-orbit-amber-muted: var(--orbit-amber-muted);
   --color-orbit-red: var(--orbit-red);
+  --color-orbit-red-muted: var(--orbit-red-muted);
   --color-orbit-green: var(--orbit-green);
+  --color-orbit-green-muted: var(--orbit-green-muted);
+}
+
+html {
+  background-color: var(--orbit-bg);
+  color: var(--orbit-ink);
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background-color: var(--orbit-bg);
+  color: var(--orbit-ink);
   font-family: var(--font-geist-sans);
-  /* Metrics are read as instrument readings, not prose. */
+  /* Operational metrics are read as instrument dials, not prose */
   font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Operational tabular scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--orbit-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--orbit-border-strong);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--orbit-ink-faint);
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

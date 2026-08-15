@@ -9,14 +9,6 @@ export interface StressModifiers {
   demandDeltaPct: number;
 }
 
-/**
- * Secondary, collapsed by default. Ranges are derived from the existing
- * scenario model: `sc-reference` (100 / 0.1%) through the authored 180-day
- * case (210 / 1.3%) and the solver's own perturbation deltas in
- * lib/solve.ts (freight ±15, war-risk ±0.3, alt-supplier ±15, demand ±3).
- * These bound what the solver already treats as a plausible range — nothing
- * here is a new business assumption.
- */
 const BOUNDS = {
   freightIndex: { min: 100, max: 260, step: 5 },
   warRiskPct: { min: 0, max: 3, step: 0.1 },
@@ -38,10 +30,14 @@ function SliderField({
   onChange: (v: number) => void;
 }) {
   return (
-    <label className="block">
+    <label className="block border border-orbit-border/60 bg-orbit-bg/50 p-4 rounded-xs">
       <span className="flex items-baseline justify-between gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-dim">{label}</span>
-        <span className="whitespace-nowrap font-mono text-xs text-orbit-ink">{hint}</span>
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-orbit-ink-dim">
+          {label}
+        </span>
+        <span className="whitespace-nowrap font-mono text-xs font-medium tabular-nums text-orbit-amber">
+          {hint}
+        </span>
       </span>
       <input
         type="range"
@@ -50,20 +46,14 @@ function SliderField({
         step={bounds.step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-2.5 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-orbit-border accent-orbit-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
+        className="mt-3 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-orbit-border accent-orbit-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
       />
     </label>
   );
 }
 
 /**
- * A controlled disclosure rather than native `<details>/<summary>`: the
- * reset control needs to live in the same header row as the toggle, and
- * nesting an interactive reset control inside `<summary>` is what Chrome's
- * accessibility audit flags ("interactive element within a <summary>
- * element") — a native `<summary>` is already exposed as an interactive
- * control, so a focusable descendant inside it produces ambiguous focus and
- * hit-testing behaviour. Two sibling `<button>`s avoid the nesting entirely.
+ * Secondary stress modifiers — controlled disclosure preventing summary nesting warnings.
  */
 export default function StressControls({
   modifiers,
@@ -80,25 +70,30 @@ export default function StressControls({
   const contentId = useId();
 
   return (
-    <section aria-label="Stress variables and secondary modifiers" className="border border-orbit-border">
-      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+    <section aria-label="Stress variables and secondary modifiers" className="border border-orbit-border bg-orbit-panel">
+      <div className="flex items-center justify-between gap-3 px-5 py-4">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls={contentId}
-          className="flex flex-1 items-center justify-between gap-3 py-0.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
+          className="flex flex-1 items-center justify-between gap-3 text-left cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
         >
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-orbit-ink-faint">
-            Stress variables
-          </span>
+          <div>
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-orbit-ink">
+              SECONDARY STRESS VARIABLES
+            </span>
+            <p className="text-xs text-orbit-ink-dim mt-0.5">
+              Freight index, war-risk surcharge, alternate supplier headroom, and demand delta.
+            </p>
+          </div>
           <span
-            className={`font-mono text-xs text-orbit-ink-faint transition-transform duration-150 ${
+            className={`font-mono text-xs text-orbit-amber transition-transform duration-150 ${
               open ? 'rotate-180' : ''
             }`}
             aria-hidden="true"
           >
-            ⌄
+            ▼
           </span>
         </button>
 
@@ -106,9 +101,9 @@ export default function StressControls({
           <button
             type="button"
             onClick={onReset}
-            className="shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-amber underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
+            className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-orbit-amber underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer"
           >
-            Reset to scenario defaults
+            Reset to Scenario Defaults
           </button>
         )}
       </div>
@@ -116,31 +111,31 @@ export default function StressControls({
       {open && (
         <div
           id={contentId}
-          className="grid grid-cols-1 gap-x-8 gap-y-6 border-t border-orbit-border px-4 py-5 sm:grid-cols-2 sm:px-5"
+          className="grid grid-cols-1 gap-4 border-t border-orbit-border p-5 sm:grid-cols-2"
         >
           <SliderField
-            label="Freight index"
-            hint={`${modifiers.freightIndex} · 100 = pre-disruption`}
+            label="Freight Index Multiplier"
+            hint={`${modifiers.freightIndex} (100 = Baseline)`}
             bounds={BOUNDS.freightIndex}
             value={modifiers.freightIndex}
             onChange={(v) => onChange({ freightIndex: v })}
           />
           <SliderField
-            label="War-risk premium"
+            label="War-Risk Premium"
             hint={`${modifiers.warRiskPct.toFixed(1)}% of cargo value`}
             bounds={BOUNDS.warRiskPct}
             value={modifiers.warRiskPct}
             onChange={(v) => onChange({ warRiskPct: v })}
           />
           <SliderField
-            label="Alternate supplier availability"
-            hint={`${modifiers.altSupplierAvailPct}% of headroom`}
+            label="Alternate Supplier Availability"
+            hint={`${modifiers.altSupplierAvailPct}% of uncommitted capacity`}
             bounds={BOUNDS.altSupplierAvailPct}
             value={modifiers.altSupplierAvailPct}
             onChange={(v) => onChange({ altSupplierAvailPct: v })}
           />
           <SliderField
-            label="Demand delta"
+            label="Refined Product Demand Delta"
             hint={`${modifiers.demandDeltaPct >= 0 ? '+' : ''}${modifiers.demandDeltaPct}% vs plan`}
             bounds={BOUNDS.demandDeltaPct}
             value={modifiers.demandDeltaPct}

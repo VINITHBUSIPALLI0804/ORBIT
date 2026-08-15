@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
+import Link from 'next/link';
 import type { LedgerEntry, StrategyTemplate } from '@/types/orbit';
 import network, { baselineScenario } from '@/data/network';
 import { solve } from '@/lib/solve';
@@ -40,23 +41,13 @@ const resolveSeededRow = (
 });
 
 /**
- * The Continuity Ledger — ORBIT's accountability layer.
+ * Continuity Ledger — "What did we decide?"
  *
- *   /network  why exposed   /simulate  what happens
- *   /decide   what to approve   /ledger  what was decided, why, under which
- *   assumptions, and what should be measured afterward.
- *
- * The prototype record shown here is the one /decide wrote to sessionStorage at
- * approval/rejection time. It is client state only. Everything else — the
- * scenario context, the seeded history, the snapshot — comes from network.ts
- * and solve(); nothing is invented at render time.
+ * The authoritative accountability layer:
+ * what was decided, why, under which assumptions, and projected vs realised outcomes.
  */
 export default function ContinuityLedger() {
   const solved = useMemo(() => solve(network, baselineScenario), []);
-  // The session record is external state (sessionStorage). useDecisionRecord
-  // reads it via useSyncExternalStore: the server snapshot is null and the
-  // client snapshot is read once storage is available, so there is neither a
-  // hydrate-time mismatch nor a setState-in-effect.
   const record = useDecisionRecord();
 
   const setRationale = useCallback(
@@ -137,29 +128,27 @@ export default function ContinuityLedger() {
   const decisionStatus: DecisionStatusView = record
     ? { label: record.status.toUpperCase(), strategyName: record.proposed.strategyName }
     : {
-        label: 'Recommended',
+        label: 'RECOMMENDED (PENDING REVIEW)',
         strategyName: solved.recommendations[0]?.strategyName ?? null,
       };
 
   return (
     <OrbitShell
       title="Continuity Ledger"
-      links={[
-        { href: '/network', label: 'Network & Exposure' },
-        { href: '/command', label: 'Command Center' },
-        { href: '/simulate', label: 'Scenario Lab' },
-        { href: '/decide', label: 'Decision Engine' },
-      ]}
+      scenarioContext="Audit Registry"
     >
       <div className="space-y-12 sm:space-y-16">
+        {/* MASTHEAD HEADER */}
         <LedgerHeader
           scenario={baselineScenario}
           solved={solved}
           decisionStatus={decisionStatus}
         />
 
+        {/* DECISION LIFECYCLE PROGRESSION */}
         <DecisionLifecycle status={lifecycleStatus} amended={record?.amended ?? false} />
 
+        {/* CURRENT SESSION FROZEN RECORD OR EMPTY CTA */}
         {record ? (
           <DecisionRecordPanel
             record={record}
@@ -170,43 +159,61 @@ export default function ContinuityLedger() {
         ) : (
           <section
             aria-labelledby="ledger-empty-heading"
-            className="border border-orbit-border bg-orbit-panel px-5 py-8 sm:px-6"
+            className="border border-orbit-border bg-orbit-panel p-6 sm:p-8"
           >
-            <h2
-              id="ledger-empty-heading"
-              className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-orbit-ink"
-            >
-              No decision recorded this session
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-orbit-ink-dim">
-              Approve or reject a response in the Decision Engine and it appears
-              here as a frozen decision record — status, exact actions, projected
-              outcome, assumptions and your rationale. The register below shows
-              the seeded decision history.
-            </p>
-            <ol className="mt-4 flex flex-col gap-2 lg:flex-row lg:gap-6">
-              {['Review the response at /decide', 'Approve or reject it', 'It lands here as a frozen record'].map(
-                (step, i) => (
-                  <li key={step} className="flex items-baseline gap-2 text-sm text-orbit-ink-dim">
-                    <span className="font-mono text-[11px] text-orbit-amber">{i + 1}</span>
-                    {step}
-                  </li>
-                ),
-              )}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-orbit-border pb-4">
+              <div>
+                <h2
+                  id="ledger-empty-heading"
+                  className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-orbit-amber"
+                >
+                  NO DECISION RECORDED IN THIS SESSION
+                </h2>
+                <p className="mt-1 text-xs sm:text-sm text-orbit-ink-dim">
+                  Review recommendations in the Decision Engine, optionally amend actions, and record approval.
+                </p>
+              </div>
+              <Link
+                href="/decide"
+                className="inline-flex items-center justify-center border border-orbit-amber bg-orbit-amber px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-orbit-bg hover:bg-orbit-amber/90 transition-colors shrink-0"
+              >
+                Go to Decision Engine →
+              </Link>
+            </div>
+
+            <ol className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {[
+                { step: '01', title: 'Review Strategy', desc: 'Inspect ranked response at /decide' },
+                { step: '02', title: 'Amend or Approve', desc: 'Selectively remove actions or authorize' },
+                { step: '03', title: 'Immutable Audit', desc: 'Decision freezes here as audit trail' },
+              ].map((s) => (
+                <li key={s.step} className="border border-orbit-border/60 bg-orbit-bg/50 p-4 rounded-xs">
+                  <span className="font-mono text-[10px] font-bold text-orbit-amber">{s.step}</span>
+                  <p className="mt-1 font-mono text-xs font-semibold uppercase text-orbit-ink">{s.title}</p>
+                  <p className="mt-1 text-xs text-orbit-ink-dim">{s.desc}</p>
+                </li>
+              ))}
             </ol>
           </section>
         )}
 
+        {/* DECISION SNAPSHOT CARD */}
         {snapshotView && <DecisionSnapshot view={snapshotView} />}
 
+        {/* DECISION HISTORY REGISTER TABLE */}
         <DecisionHistory rows={historyRows} />
 
+        {/* REVIEW EXITS */}
         <ReviewLinks hasApproved={record?.status === 'approved'} />
 
-        <footer className="border-t border-orbit-border pt-6 text-xs text-orbit-ink-faint">
-          Analysis is temporary. Decisions are accountable. The human decides.
-          Illustrative synthetic dataset — not operational data. Prototype
-          decision records live in this session&apos;s client state only.
+        {/* DATA HONESTY FOOTER */}
+        <footer className="border-t border-orbit-border pt-6 text-xs text-orbit-ink-faint space-y-1">
+          <p>
+            Analysis is temporary. Decisions are accountable. The human operator authorizes every action.
+          </p>
+          <p>
+            Illustrative synthetic dataset — not operational data. Prototype decision records live in client session state only.
+          </p>
         </footer>
       </div>
     </OrbitShell>

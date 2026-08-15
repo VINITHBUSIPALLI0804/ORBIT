@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import type { Scenario } from '@/types/orbit';
 import network, { baselineScenario } from '@/data/network';
 import { solve } from '@/lib/solve';
@@ -43,7 +44,6 @@ export default function ScenarioLab() {
     modifiers.altSupplierAvailPct !== selectedPreset.altSupplierAvailPct ||
     modifiers.demandDeltaPct !== selectedPreset.demandDeltaPct;
 
-  // controls -> scenario -> solve() -> solvedState -> render
   const scenario: Scenario = useMemo(
     () => ({ ...selectedPreset, ...modifiers }),
     [selectedPreset, modifiers],
@@ -51,8 +51,6 @@ export default function ScenarioLab() {
 
   const solved = useMemo(() => solve(network, scenario), [scenario]);
 
-  // The four authored durations, solved once against their own defaults —
-  // used only to locate where the network's physical threshold sits.
   const sweep: ScenarioSweepPoint[] = useMemo(
     () =>
       network.scenarios.map((s) => ({
@@ -62,8 +60,6 @@ export default function ScenarioLab() {
     [],
   );
 
-  // The largest replacement lane the engine actually blocks on slate
-  // grounds for this scenario, reusing the solver's own slate matrix.
   const blockedLaneView: BlockedLaneView | null = useMemo(() => {
     const lanes = findReplacementLanes(network, scenario, solved.slateChecks);
     const blocked = lanes.filter((l) => !l.compatible && l.headroomKbd > 0);
@@ -88,103 +84,131 @@ export default function ScenarioLab() {
 
   const timelineStages: TimelineStage[] = [
     {
-      label: 'Hormuz disruption',
-      detail: `${scenario.durationDays}-day corridor closure`,
+      label: 'Hormuz Disruption',
+      detail: `${scenario.durationDays}-day corridor closure initiated`,
     },
     {
-      label: 'Arrivals delay',
-      detail: `Corridor lanes run dry after day ${solved.transitGap.disruptedTransitDays.toFixed(1)}`,
+      label: 'Arrivals Delay',
+      detail: `Corridor lanes run dry after Day ${solved.transitGap.disruptedTransitDays.toFixed(1)}`,
     },
     {
-      label: 'Transit gap',
-      detail: `${solved.transitGap.transitGapDays.toFixed(1)}-day hole before replacement lands`,
+      label: 'Transit Gap',
+      detail: `${solved.transitGap.transitGapDays.toFixed(1)}-day hole before replacement voyages land`,
     },
     {
-      label: 'Inventory bridge',
+      label: 'Inventory Bridge',
       detail: bindingFacility
-        ? `${bindingFacility.daysOfCover.toFixed(1)} days of usable cover at ${bindingFacility.name}`
-        : 'Usable cover holds through the horizon',
+        ? `${bindingFacility.daysOfCover.toFixed(1)} days usable cover at ${bindingFacility.name}`
+        : 'Usable cover holds through horizon',
     },
     {
-      label: 'First breach',
+      label: 'First Breach',
       detail:
         solved.daysToFirstBreach !== null
           ? `Day ${Math.round(solved.daysToFirstBreach)} — ${solved.bindingConstraint}`
           : 'No breach within horizon',
     },
     {
-      label: 'Shortfall',
-      detail: `${solved.volumeShortfallKbd.toFixed(1)} kbd unmet vs plan`,
+      label: 'Volume Shortfall',
+      detail: `${solved.volumeShortfallKbd.toFixed(1)} kbd unmet refinery requirement`,
     },
   ];
 
   return (
     <OrbitShell
-      links={[
-        { href: '/network', label: 'Network & Exposure' },
-        { href: '/command', label: 'Command Center' },
-        { href: '/decide', label: 'Decision Engine' },
-        { href: '/ledger', label: 'Continuity Ledger' },
-      ]}
+      title="Scenario Lab"
+      scenarioContext={`Disruption: ${scenario.durationDays} Days`}
     >
       <div className="space-y-12 sm:space-y-16">
-        <header className="space-y-1.5 border-b border-orbit-border pb-6">
-          <h1 className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-orbit-ink">
-            Scenario Lab
+        {/* MASTHEAD HEADER */}
+        <header className="border-b border-orbit-border pb-6">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-orbit-amber" aria-hidden="true" />
+            <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-orbit-ink-faint">
+              STRESS TESTING & SIMULATION · STAGE 03
+            </p>
+          </div>
+          <h1 className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight text-orbit-ink">
+            What happens?
           </h1>
-          <p className="text-sm text-orbit-ink-dim">
-            Stress-test the energy network before the disruption stress-tests you.
+          <p className="mt-2 text-sm leading-relaxed text-orbit-ink-dim max-w-3xl">
+            Stress-test the energy network across 30, 60, 90, and 180-day disruption envelopes.
+            Evaluate how transit delays, freight multipliers, and metallurgical constraints compound into physical failure.
           </p>
         </header>
 
-        {/* SCENARIO -> DAYS TO FIRST BREACH: read as one decision statement,
-            not two separate dashboard panels. */}
-        <div className="space-y-8 sm:space-y-10">
+        {/* 1. SCENARIO SELECTOR + PRIMARY BREACH RESULT */}
+        <div className="space-y-8 border border-orbit-border bg-orbit-panel p-6 sm:p-8">
           <ScenarioSelector
             scenarios={network.scenarios}
             selectedId={selectedId}
             onSelect={handleSelectDuration}
           />
-          <BreachMetric
-            daysToFirstBreach={solved.daysToFirstBreach}
-            bindingConstraint={solved.bindingConstraint}
-          />
+          <div className="border-t border-orbit-border pt-6">
+            <BreachMetric
+              daysToFirstBreach={solved.daysToFirstBreach}
+              bindingConstraint={solved.bindingConstraint}
+            />
+          </div>
           <ScenarioInsight sweep={sweep} selectedScenarioId={selectedId} />
         </div>
 
-        {/* CONSEQUENCES */}
-        <section aria-label="Network consequences" className="space-y-10 border-t border-orbit-border pt-8">
-          <ConsequenceMetrics
-            supplyCoveragePct={solved.supplyCoveragePct}
-            volumeShortfallKbd={solved.volumeShortfallKbd}
-            incrementalCostUsd={solved.incrementalCostUsd}
-            oci={solved.oci}
-            atRiskCount={atRiskFacilities.length}
-            totalFacilities={solved.facilityStates.length}
-            atRiskNames={atRiskFacilities.map((f) => f.name)}
-          />
+        {/* 2. CONSEQUENCE INSTRUMENT STRIP & TIMELINE */}
+        <section aria-label="Network consequences" className="space-y-8 border-t border-orbit-border pt-10">
           <div>
-            <h3 className="mb-5 font-mono text-[11px] uppercase tracking-[0.16em] text-orbit-ink-faint">
-              Consequence timeline
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-ink-faint">
+              SIMULATED CONSEQUENCE PROFILE
+            </h2>
+            <div className="mt-4">
+              <ConsequenceMetrics
+                supplyCoveragePct={solved.supplyCoveragePct}
+                volumeShortfallKbd={solved.volumeShortfallKbd}
+                incrementalCostUsd={solved.incrementalCostUsd}
+                oci={solved.oci}
+                ociLabel="OCI CONTINUITY SCORE"
+                atRiskCount={atRiskFacilities.length}
+                totalFacilities={solved.facilityStates.length}
+                atRiskNames={atRiskFacilities.map((f) => f.name)}
+              />
+            </div>
+          </div>
+
+          <div>
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-orbit-ink-faint mb-4">
+              PHYSICAL CASCADE TIMELINE
             </h3>
             <ConsequenceTimeline stages={timelineStages} />
           </div>
         </section>
 
-        {/* TRANSIT GAP — the signature visualization */}
+        {/* 3. SIGNATURE TRANSIT GAP VISUALIZATION */}
         <TransitGapPanel transitGap={solved.transitGap} blocked={blockedLaneView} />
 
-        {/* RESPONSE */}
-        <div className="space-y-8">
-          <RecommendationPreview recommendation={solved.recommendations[0]} />
+        {/* 4. STRATEGY RESPONSE PREVIEW & COMPARISON */}
+        <section aria-labelledby="strategy-response-heading" className="space-y-8 border-t border-orbit-border pt-10">
           <div>
-            <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-orbit-ink-faint">
-              Strategy comparison
+            <h2
+              id="strategy-response-heading"
+              className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-amber"
+            >
+              RANKED RESPONSE CANDIDATES
+            </h2>
+            <p className="mt-1 text-xs sm:text-sm text-orbit-ink-dim max-w-2xl">
+              Deterministic strategy candidates evaluated for this specific disruption duration.
+            </p>
+          </div>
+
+          <RecommendationPreview recommendation={solved.recommendations[0]} />
+
+          <div>
+            <h3 className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-orbit-ink-faint">
+              STRATEGY RANKING REGISTER
             </h3>
             <StrategyComparison recommendations={solved.recommendations} />
           </div>
-        </div>
+        </section>
 
+        {/* 5. SECONDARY STRESS VARIABLES */}
         <StressControls
           modifiers={modifiers}
           onChange={(patch) => setModifiers((m) => ({ ...m, ...patch }))}
@@ -192,6 +216,33 @@ export default function ScenarioLab() {
           onReset={() => setModifiers(modifiersOf(selectedPreset))}
         />
 
+        {/* 6. NEXT-STEP TRANSITION */}
+        <section aria-label="Progress to decision engine" className="border-t border-orbit-border pt-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 border border-orbit-border bg-orbit-panel p-6 sm:p-7">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-orbit-amber">
+                NEXT OPERATIONAL STEP
+              </p>
+              <h2 className="text-lg font-medium text-orbit-ink mt-1">
+                Amend and authorize this response in the Decision Engine
+              </h2>
+              <p className="text-xs sm:text-sm text-orbit-ink-dim mt-1 max-w-xl">
+                Inspect every authorized action, remove individual steps to see the re-solved trade-off,
+                and record an approved decision.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link
+                href="/decide"
+                className="border border-orbit-amber bg-orbit-amber px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-orbit-bg hover:bg-orbit-amber/90 transition-colors"
+              >
+                Enter Decision Engine (Stage 04) →
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* DATA HONESTY FOOTER */}
         <footer className="border-t border-orbit-border pt-6 text-xs text-orbit-ink-faint">
           Illustrative synthetic dataset — not operational data. Deterministic constrained strategy
           scoring; no trained model, no external calls.
