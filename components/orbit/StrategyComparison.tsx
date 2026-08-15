@@ -10,8 +10,8 @@ export default function StrategyComparison({ recommendations }: { recommendation
   if (top3.length === 0) return null;
 
   return (
-    <div className="overflow-x-auto border border-orbit-border">
-      <table className="w-full min-w-[480px] text-left text-sm">
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[480px] border-y border-orbit-border text-left text-sm">
         <thead>
           <tr className="border-b border-orbit-border font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
             <th scope="col" className="px-4 py-2.5 font-normal">

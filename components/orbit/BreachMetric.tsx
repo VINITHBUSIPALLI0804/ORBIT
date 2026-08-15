@@ -13,7 +13,7 @@ export default function BreachMetric({
   const breached = daysToFirstBreach !== null;
 
   return (
-    <section aria-labelledby="dtfb-heading" className="border-t border-orbit-border pt-8">
+    <section aria-labelledby="dtfb-heading">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2

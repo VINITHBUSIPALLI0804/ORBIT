@@ -6,10 +6,11 @@
  * these fail, no screen built on top of the solver can be trusted.
  */
 
-import type { Network, Scenario } from '@/types/orbit';
+import type { Action, Network, Scenario } from '@/types/orbit';
 import { referenceScenario } from '@/data/network';
 import { buildSlateMatrix, checkSlate } from '@/lib/calculations';
 import { evaluateStrategy, solve } from '@/lib/solve';
+import { evaluateAmendedStrategy } from '@/lib/amend';
 import { validate } from '@/lib/validate';
 
 export interface TestResult {
@@ -184,6 +185,79 @@ export const runSelfTests = (network: Network): TestResult[] => {
       detail: badRefs.length === 0
         ? `${v.checksRun} check groups run, no dangling references`
         : badRefs.map((e) => e.message).join(' | '),
+    });
+  }
+
+  /* -- 9 ------------------------------------------------------------ */
+  {
+    const solved = solve(network, baseline);
+    const hybrid = solved.recommendations.find((r) => r.id === 'str-hybrid');
+    let ok = false;
+    let detail = 'str-hybrid not present in recommendations';
+    if (hybrid) {
+      const fullDtfb = horizonOr(
+        evaluateStrategy(network, baseline, hybrid.actions).dtfb,
+        9999,
+      );
+      const amended = evaluateAmendedStrategy(
+        network,
+        baseline,
+        hybrid,
+        hybrid.actions.filter((a) => a.type !== 'releaseInventory'),
+      );
+      const amendedDtfb = horizonOr(amended.dtfb, 9999);
+
+      // The amended plan is distinguishable from its source and carries no
+      // fabricated confidence.
+      const distinct =
+        amended.id !== hybrid.id &&
+        amended.id === `${hybrid.id}~amended` &&
+        amended.isAmended &&
+        amended.sourceRecommendationId === hybrid.id;
+      const noFakeConfidence =
+        amended.confidenceLabel === null &&
+        amended.confidenceNote.length > 0;
+      // Materially different from the source plan, not a silent no-op.
+      const materiallyDifferent = amendedDtfb < fullDtfb;
+
+      // An inadmissible action is surfaced with the solver's own reason, not
+      // silently dropped or converted into a smaller success.
+      const probe: Action = {
+        id: 'ac-am-probe',
+        type: 'substitute',
+        targetEntityId: 's-basrah-heavy',
+        facilityId: 'f-jam',
+        description: 'probe: heavy sour crude outside Jamnagar slate envelope',
+        volumeKbbl: 100,
+        costUsd: 0,
+        leadTimeDays: 1,
+        isReversible: true,
+      };
+      const withProbe = evaluateAmendedStrategy(network, baseline, hybrid, [
+        ...hybrid.actions,
+        probe,
+      ]);
+      const probed = withProbe.actionResults.find((r) => r.action.id === probe.id);
+      const surfaced =
+        probed !== undefined &&
+        !probed.admissible &&
+        probed.effectiveVolumeKbbl === 0 &&
+        Boolean(probed.blockedReason);
+
+      ok = distinct && noFakeConfidence && materiallyDifferent && surfaced;
+      detail = [
+        `id '${amended.id}' distinct: ${distinct}`,
+        `confidence ${amended.confidenceLabel}`,
+        `DTFB ${fullDtfb} d → ${amendedDtfb} d after dropping inventory release`,
+        `inadmissible probe surfaced: ${surfaced}`,
+      ].join('  ·  ');
+    }
+    results.push({
+      id: 'T9',
+      name:
+        'Amended plan is distinct, confidence-free, material and honest about inadmissible actions',
+      passed: ok,
+      detail,
     });
   }
 

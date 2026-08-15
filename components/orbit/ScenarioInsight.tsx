@@ -1,19 +1,16 @@
 import type { Scenario } from '@/types/orbit';
-import { formatUsdM } from '@/components/orbit/format';
 
 export interface ScenarioSweepPoint {
   scenario: Scenario;
   daysToFirstBreach: number | null;
-  supplyCoveragePct: number;
-  incrementalCostUsd: number;
 }
 
 /**
- * The systems-thinking moment: once the network's physical threshold is
- * crossed, a longer closure does not move the first breach earlier — it only
- * deepens the shortage and cost after it. Shown only once the currently
- * selected duration has actually reached that threshold, using the same
- * sweep of the four authored scenarios the solver produces.
+ * The systems-thinking moment, kept executive-short: once the network's
+ * physical threshold is crossed, a longer closure does not move the first
+ * breach earlier. The specific coverage/cost consequences of that are
+ * already visible in the metrics just below, so this callout states the
+ * insight once rather than repeating numbers the reader can already see.
  */
 export default function ScenarioInsight({
   sweep,
@@ -30,28 +27,15 @@ export default function ScenarioInsight({
   if (!selected || selected.daysToFirstBreach === null) return null;
   if (selected.scenario.durationDays < crossing.scenario.durationDays) return null;
 
-  const longerBreached = sorted.filter(
-    (p) => p.scenario.durationDays > crossing.scenario.durationDays && p.daysToFirstBreach !== null,
-  );
-  const worst = longerBreached[longerBreached.length - 1];
-
   return (
     <div role="note" className="border-l-2 border-orbit-amber bg-orbit-panel px-4 py-3 sm:px-5 sm:py-4">
       <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-orbit-amber">
-        The network crosses its physical resilience threshold
+        Physical threshold crossed
       </p>
-      <p className="mt-1.5 max-w-2xl text-sm text-orbit-ink-dim">
-        A {crossing.scenario.durationDays}-day disruption creates a first breach on day{' '}
-        {Math.round(crossing.daysToFirstBreach)}. Extending the disruption does not move the first breach
-        earlier
-        {worst ? (
-          <>
-            {' '}
-            — by {worst.scenario.durationDays} days, coverage falls to {worst.supplyCoveragePct.toFixed(1)}%
-            and incremental cost rises to {formatUsdM(worst.incrementalCostUsd)}
-          </>
-        ) : null}
-        . It increases the shortage and economic damage after the breach.
+      <p className="mt-1.5 max-w-xl text-sm text-orbit-ink-dim">
+        First breach lands on day {Math.round(crossing.daysToFirstBreach)} regardless of how long the
+        closure runs. A longer closure doesn&apos;t move that date earlier — it deepens the shortage
+        and cost that follow it.
       </p>
     </div>
   );

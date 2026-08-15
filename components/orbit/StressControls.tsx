@@ -1,3 +1,7 @@
+'use client';
+
+import { useId, useState } from 'react';
+
 export interface StressModifiers {
   freightIndex: number;
   warRiskPct: number;
@@ -52,6 +56,15 @@ function SliderField({
   );
 }
 
+/**
+ * A controlled disclosure rather than native `<details>/<summary>`: the
+ * reset control needs to live in the same header row as the toggle, and
+ * nesting an interactive reset control inside `<summary>` is what Chrome's
+ * accessibility audit flags ("interactive element within a <summary>
+ * element") — a native `<summary>` is already exposed as an interactive
+ * control, so a focusable descendant inside it produces ambiguous focus and
+ * hit-testing behaviour. Two sibling `<button>`s avoid the nesting entirely.
+ */
 export default function StressControls({
   modifiers,
   onChange,
@@ -63,73 +76,78 @@ export default function StressControls({
   isModified: boolean;
   onReset: () => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const contentId = useId();
+
   return (
-    <details aria-label="Stress variables and secondary modifiers" className="group border border-orbit-border">
-      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
-        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-orbit-ink-faint">
-          Stress variables
-        </span>
-        <span className="flex items-center gap-3">
-          {isModified && (
-            <span
-              role="button"
-              tabIndex={0}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                onReset();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onReset();
-                }
-              }}
-              className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-amber underline-offset-2 hover:underline"
-            >
-              Reset to scenario defaults
-            </span>
-          )}
+    <section aria-label="Stress variables and secondary modifiers" className="border border-orbit-border">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls={contentId}
+          className="flex flex-1 items-center justify-between gap-3 py-0.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
+        >
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-orbit-ink-faint">
+            Stress variables
+          </span>
           <span
-            className="font-mono text-xs text-orbit-ink-faint transition-transform duration-150 group-open:rotate-180"
+            className={`font-mono text-xs text-orbit-ink-faint transition-transform duration-150 ${
+              open ? 'rotate-180' : ''
+            }`}
             aria-hidden="true"
           >
             ⌄
           </span>
-        </span>
-      </summary>
+        </button>
 
-      <div className="grid grid-cols-1 gap-x-8 gap-y-6 border-t border-orbit-border px-4 py-5 sm:grid-cols-2 sm:px-5">
-        <SliderField
-          label="Freight index"
-          hint={`${modifiers.freightIndex} · 100 = pre-disruption`}
-          bounds={BOUNDS.freightIndex}
-          value={modifiers.freightIndex}
-          onChange={(v) => onChange({ freightIndex: v })}
-        />
-        <SliderField
-          label="War-risk premium"
-          hint={`${modifiers.warRiskPct.toFixed(1)}% of cargo value`}
-          bounds={BOUNDS.warRiskPct}
-          value={modifiers.warRiskPct}
-          onChange={(v) => onChange({ warRiskPct: v })}
-        />
-        <SliderField
-          label="Alternate supplier availability"
-          hint={`${modifiers.altSupplierAvailPct}% of headroom`}
-          bounds={BOUNDS.altSupplierAvailPct}
-          value={modifiers.altSupplierAvailPct}
-          onChange={(v) => onChange({ altSupplierAvailPct: v })}
-        />
-        <SliderField
-          label="Demand delta"
-          hint={`${modifiers.demandDeltaPct >= 0 ? '+' : ''}${modifiers.demandDeltaPct}% vs plan`}
-          bounds={BOUNDS.demandDeltaPct}
-          value={modifiers.demandDeltaPct}
-          onChange={(v) => onChange({ demandDeltaPct: v })}
-        />
+        {isModified && (
+          <button
+            type="button"
+            onClick={onReset}
+            className="shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-amber underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
+          >
+            Reset to scenario defaults
+          </button>
+        )}
       </div>
-    </details>
+
+      {open && (
+        <div
+          id={contentId}
+          className="grid grid-cols-1 gap-x-8 gap-y-6 border-t border-orbit-border px-4 py-5 sm:grid-cols-2 sm:px-5"
+        >
+          <SliderField
+            label="Freight index"
+            hint={`${modifiers.freightIndex} · 100 = pre-disruption`}
+            bounds={BOUNDS.freightIndex}
+            value={modifiers.freightIndex}
+            onChange={(v) => onChange({ freightIndex: v })}
+          />
+          <SliderField
+            label="War-risk premium"
+            hint={`${modifiers.warRiskPct.toFixed(1)}% of cargo value`}
+            bounds={BOUNDS.warRiskPct}
+            value={modifiers.warRiskPct}
+            onChange={(v) => onChange({ warRiskPct: v })}
+          />
+          <SliderField
+            label="Alternate supplier availability"
+            hint={`${modifiers.altSupplierAvailPct}% of headroom`}
+            bounds={BOUNDS.altSupplierAvailPct}
+            value={modifiers.altSupplierAvailPct}
+            onChange={(v) => onChange({ altSupplierAvailPct: v })}
+          />
+          <SliderField
+            label="Demand delta"
+            hint={`${modifiers.demandDeltaPct >= 0 ? '+' : ''}${modifiers.demandDeltaPct}% vs plan`}
+            bounds={BOUNDS.demandDeltaPct}
+            value={modifiers.demandDeltaPct}
+            onChange={(v) => onChange({ demandDeltaPct: v })}
+          />
+        </div>
+      )}
+    </section>
   );
 }

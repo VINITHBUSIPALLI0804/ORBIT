@@ -1,10 +1,12 @@
 import { formatUsdM } from '@/components/orbit/format';
 
 /**
- * Compact consequence strip, not a wall of cards. Every value is passed in
- * from `SolvedState` — nothing here computes a business number. OCI is
- * deliberately last and no larger than the others: it is a secondary,
- * structural metric next to DTFB's live consequence.
+ * Compact consequence strip, not a wall of cards — one bordered instrument
+ * strip subdivided by hairline gaps. Every value is passed in from
+ * `SolvedState`; nothing here computes a business number. OCI is
+ * deliberately no larger than the others: a secondary, structural metric
+ * next to DTFB's live consequence. The at-risk tile names the facilities
+ * themselves (from `facilityStates`) rather than only counting them.
  */
 export default function ConsequenceMetrics({
   supplyCoveragePct,
@@ -13,6 +15,7 @@ export default function ConsequenceMetrics({
   oci,
   atRiskCount,
   totalFacilities,
+  atRiskNames,
 }: {
   supplyCoveragePct: number;
   volumeShortfallKbd: number;
@@ -20,13 +23,13 @@ export default function ConsequenceMetrics({
   oci: number;
   atRiskCount: number;
   totalFacilities: number;
+  atRiskNames: string[];
 }) {
   const metrics: Array<{ label: string; value: string; hint?: string }> = [
     { label: 'Supply coverage', value: `${supplyCoveragePct.toFixed(1)}%` },
     { label: 'Volume shortfall', value: `${volumeShortfallKbd.toFixed(1)} kbd` },
     { label: 'Incremental cost', value: formatUsdM(incrementalCostUsd) },
     { label: 'OCI', value: oci.toFixed(1), hint: '/ 100' },
-    { label: 'Facilities at risk', value: `${atRiskCount} / ${totalFacilities}` },
   ];
 
   return (
@@ -45,6 +48,22 @@ export default function ConsequenceMetrics({
           </div>
         </div>
       ))}
+
+      <div className="bg-orbit-panel px-4 py-4 sm:px-5">
+        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint">
+          Facilities at risk
+        </div>
+        <div className="mt-1.5 flex items-baseline gap-1.5">
+          <span className="text-xl font-medium tabular-nums text-orbit-ink sm:text-2xl">
+            {atRiskCount} / {totalFacilities}
+          </span>
+        </div>
+        {atRiskNames.length > 0 && (
+          <div className="mt-1.5 text-[10px] leading-snug text-orbit-ink-faint">
+            {atRiskNames.join(' · ')}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

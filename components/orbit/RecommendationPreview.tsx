@@ -4,7 +4,8 @@ import { formatUsdM } from '@/components/orbit/format';
 /**
  * The solver's top-ranked strategy for the current scenario, with its actual
  * actions. This is a preview only — the full Decision Engine (amend, reject,
- * compare freely) is a later stage.
+ * compare freely) is a later stage. Framed as a section, not a boxed card,
+ * consistent with the rest of the page's rule-based composition.
  */
 export default function RecommendationPreview({
   recommendation,
@@ -15,15 +16,18 @@ export default function RecommendationPreview({
   const gained = recommendation.daysGained;
 
   return (
-    <div className="border border-orbit-border bg-orbit-panel p-5 sm:p-6">
-      <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-orbit-ink-faint">
+    <section aria-labelledby="response-heading" className="border-t border-orbit-border pt-8">
+      <h2
+        id="response-heading"
+        className="font-mono text-[11px] uppercase tracking-[0.18em] text-orbit-ink-faint"
+      >
         Current best response
-      </h3>
-      <p className="mt-1 text-xl font-medium tracking-tight text-orbit-ink sm:text-2xl">
+      </h2>
+      <p className="mt-1.5 text-2xl font-medium tracking-tight text-orbit-ink sm:text-3xl">
         {recommendation.strategyName}
       </p>
 
-      <div className="mt-5 flex flex-wrap gap-x-8 gap-y-4">
+      <div className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
             Continuity
@@ -64,6 +68,6 @@ export default function RecommendationPreview({
           </li>
         ))}
       </ol>
-    </div>
+    </section>
   );
 }

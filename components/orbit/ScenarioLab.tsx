@@ -11,8 +11,7 @@ import ScenarioSelector from '@/components/orbit/ScenarioSelector';
 import BreachMetric from '@/components/orbit/BreachMetric';
 import ScenarioInsight, { type ScenarioSweepPoint } from '@/components/orbit/ScenarioInsight';
 import ConsequenceMetrics from '@/components/orbit/ConsequenceMetrics';
-import TransitGapPanel from '@/components/orbit/TransitGap';
-import SlateConstraint, { type BlockedLaneView } from '@/components/orbit/SlateConstraint';
+import TransitGapPanel, { type BlockedLaneView } from '@/components/orbit/TransitGap';
 import ConsequenceTimeline, { type TimelineStage } from '@/components/orbit/ConsequenceTimeline';
 import RecommendationPreview from '@/components/orbit/RecommendationPreview';
 import StrategyComparison from '@/components/orbit/StrategyComparison';
@@ -56,15 +55,10 @@ export default function ScenarioLab() {
   // used only to locate where the network's physical threshold sits.
   const sweep: ScenarioSweepPoint[] = useMemo(
     () =>
-      network.scenarios.map((s) => {
-        const r = solve(network, s);
-        return {
-          scenario: s,
-          daysToFirstBreach: r.daysToFirstBreach,
-          supplyCoveragePct: r.supplyCoveragePct,
-          incrementalCostUsd: r.incrementalCostUsd,
-        };
-      }),
+      network.scenarios.map((s) => ({
+        scenario: s,
+        daysToFirstBreach: solve(network, s).daysToFirstBreach,
+      })),
     [],
   );
 
@@ -87,7 +81,7 @@ export default function ScenarioLab() {
     };
   }, [scenario, solved.slateChecks]);
 
-  const atRiskCount = solved.facilityStates.filter((f) => f.atRisk).length;
+  const atRiskFacilities = solved.facilityStates.filter((f) => f.atRisk);
   const bindingFacility = solved.bindingFacilityId
     ? solved.facilityStates.find((f) => f.facilityId === solved.bindingFacilityId)
     : undefined;
@@ -126,7 +120,7 @@ export default function ScenarioLab() {
 
   return (
     <OrbitShell>
-      <div className="space-y-10 sm:space-y-14">
+      <div className="space-y-12 sm:space-y-16">
         <header className="space-y-1.5 border-b border-orbit-border pb-6">
           <h1 className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-orbit-ink">
             Scenario Lab
@@ -136,34 +130,32 @@ export default function ScenarioLab() {
           </p>
         </header>
 
-        <ScenarioSelector
-          scenarios={network.scenarios}
-          selectedId={selectedId}
-          onSelect={handleSelectDuration}
-        />
+        {/* SCENARIO -> DAYS TO FIRST BREACH: read as one decision statement,
+            not two separate dashboard panels. */}
+        <div className="space-y-8 sm:space-y-10">
+          <ScenarioSelector
+            scenarios={network.scenarios}
+            selectedId={selectedId}
+            onSelect={handleSelectDuration}
+          />
+          <BreachMetric
+            daysToFirstBreach={solved.daysToFirstBreach}
+            bindingConstraint={solved.bindingConstraint}
+          />
+          <ScenarioInsight sweep={sweep} selectedScenarioId={selectedId} />
+        </div>
 
-        <BreachMetric
-          daysToFirstBreach={solved.daysToFirstBreach}
-          bindingConstraint={solved.bindingConstraint}
-        />
-
-        <ScenarioInsight sweep={sweep} selectedScenarioId={selectedId} />
-
-        <section aria-label="Network consequences" className="space-y-10">
+        {/* CONSEQUENCES */}
+        <section aria-label="Network consequences" className="space-y-10 border-t border-orbit-border pt-8">
           <ConsequenceMetrics
             supplyCoveragePct={solved.supplyCoveragePct}
             volumeShortfallKbd={solved.volumeShortfallKbd}
             incrementalCostUsd={solved.incrementalCostUsd}
             oci={solved.oci}
-            atRiskCount={atRiskCount}
+            atRiskCount={atRiskFacilities.length}
             totalFacilities={solved.facilityStates.length}
+            atRiskNames={atRiskFacilities.map((f) => f.name)}
           />
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <TransitGapPanel transitGap={solved.transitGap} />
-            <SlateConstraint blocked={blockedLaneView} />
-          </div>
-
           <div>
             <h3 className="mb-5 font-mono text-[11px] uppercase tracking-[0.16em] text-orbit-ink-faint">
               Consequence timeline
@@ -172,7 +164,11 @@ export default function ScenarioLab() {
           </div>
         </section>
 
-        <section aria-label="Recommended response" className="space-y-6">
+        {/* TRANSIT GAP — the signature visualization */}
+        <TransitGapPanel transitGap={solved.transitGap} blocked={blockedLaneView} />
+
+        {/* RESPONSE */}
+        <div className="space-y-8">
           <RecommendationPreview recommendation={solved.recommendations[0]} />
           <div>
             <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-orbit-ink-faint">
@@ -180,7 +176,7 @@ export default function ScenarioLab() {
             </h3>
             <StrategyComparison recommendations={solved.recommendations} />
           </div>
-        </section>
+        </div>
 
         <StressControls
           modifiers={modifiers}
