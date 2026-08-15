@@ -17,6 +17,23 @@
     Roboto, Helvetica, Arial, sans-serif;
   --font-geist-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo,
     Consolas, "Liberation Mono", monospace;
+
+  /*
+   * ORBIT design tokens — Scenario Lab (Stage 2A) and later production
+   * screens. Dark navy foundation, warm off-white ink, amber as the sole
+   * primary accent, restrained red/green reserved for breach/resilient
+   * states only.
+   */
+  --orbit-bg: #0a0b0f;
+  --orbit-panel: #12141b;
+  --orbit-border: #262a34;
+  --orbit-border-strong: #3a3f4c;
+  --orbit-ink: #ece7dc;
+  --orbit-ink-dim: #a9a296;
+  --orbit-ink-faint: #7c7669;
+  --orbit-amber: #e3a542;
+  --orbit-red: #c15c4f;
+  --orbit-green: #7fa37e;
 }
 
 @theme inline {
@@ -24,6 +41,17 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-orbit-bg: var(--orbit-bg);
+  --color-orbit-panel: var(--orbit-panel);
+  --color-orbit-border: var(--orbit-border);
+  --color-orbit-border-strong: var(--orbit-border-strong);
+  --color-orbit-ink: var(--orbit-ink);
+  --color-orbit-ink-dim: var(--orbit-ink-dim);
+  --color-orbit-ink-faint: var(--orbit-ink-faint);
+  --color-orbit-amber: var(--orbit-amber);
+  --color-orbit-red: var(--orbit-red);
+  --color-orbit-green: var(--orbit-green);
 }
 
 body {
