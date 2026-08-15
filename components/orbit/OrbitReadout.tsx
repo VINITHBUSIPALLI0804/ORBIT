@@ -22,18 +22,18 @@ export default function OrbitReadout({ solved }: { solved: SolvedState }) {
       <div className="flex items-center justify-between">
         <h2
           id="orbit-readout-heading"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-amber"
+          className="text-[11px] font-semibold text-orbit-amber"
         >
           EXECUTIVE SITUATION READOUT
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+        <span className="text-[10px] text-orbit-ink-faint">
           Deterministic Engine Synthesis
         </span>
       </div>
       <p className="mt-3 max-w-4xl text-base sm:text-lg font-light leading-relaxed text-orbit-ink">
         {sentence}
       </p>
-      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint border-t border-orbit-border/60 pt-3">
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-orbit-ink-faint border-t border-orbit-border/60 pt-3">
         <span>{daysToFirstBreach !== null ? `Day ${Math.round(daysToFirstBreach)} First Breach` : 'No Breach'}</span>
         <span>·</span>
         <span>{bindingConstraint}</span>

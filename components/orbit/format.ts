@@ -29,3 +29,14 @@ export const formatDaysWhole = (days: number): string =>
 
 export const formatSignedDays = (days: number): string =>
   days > 0 ? `+${days}` : `${days}`;
+
+/** Plain-English route state label */
+export const formatRouteState = (state: string): string => {
+  switch (state) {
+    case 'active': return 'Active';
+    case 'disrupted': return 'Disrupted';
+    case 'replacement': return 'Replacement';
+    case 'blocked': return 'Incompatible';
+    default: return state;
+  }
+};

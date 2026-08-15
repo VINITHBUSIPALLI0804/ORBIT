@@ -42,11 +42,11 @@ export default function RouteConcentration({
       <div className="flex items-center justify-between border-b border-orbit-border pb-3">
         <h2
           id="route-concentration-heading"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-orbit-ink-faint"
+          className="text-[11px] font-semibold text-orbit-ink-faint"
         >
           ROUTE CONCENTRATION
         </h2>
-        <span className="font-mono text-[10px] text-orbit-ink-faint">
+        <span className="text-[10px] text-orbit-ink-faint">
           {rows.length} Shipping Lanes
         </span>
       </div>
@@ -54,7 +54,7 @@ export default function RouteConcentration({
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[380px] border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-orbit-border font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+            <tr className="border-b border-orbit-border text-[9px] text-orbit-ink-faint">
               <th scope="col" className="pb-2 font-normal">Lane</th>
               <th scope="col" className="pb-2 text-right font-normal">Transit</th>
               <th scope="col" className="pb-2 text-right font-normal">Volume</th>
@@ -78,8 +78,8 @@ export default function RouteConcentration({
                   <span
                     className={
                       r.hormuz
-                        ? 'font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-orbit-red'
-                        : 'font-mono text-[9px] uppercase tracking-[0.08em] text-orbit-ink-faint'
+                        ? 'text-[9px] font-semibold text-orbit-red'
+                        : 'text-[9px] text-orbit-ink-faint'
                     }
                   >
                     {r.hormuz ? '● Hormuz' : `○ ${CORRIDOR_LABEL[r.corridor]}`}
@@ -91,7 +91,7 @@ export default function RouteConcentration({
         </table>
       </div>
 
-      <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-orbit-border pt-3 font-mono text-[10px] text-orbit-ink-faint">
+      <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-orbit-border pt-3 text-[10px] text-orbit-ink-faint">
         <span>HERFINDAHL (HHI): <strong className="text-orbit-ink">{hhi.toFixed(3)}</strong></span>
         <span>ROUTE DIVERSITY: <strong className="text-orbit-amber">{solverDiversity.toFixed(1)} / 25</strong></span>
       </div>

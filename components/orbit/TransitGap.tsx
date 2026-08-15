@@ -1,10 +1,5 @@
 'use client';
 
-/**
- * Signature Transit Gap visualization — the visual fingerprint of ORBIT.
- * Consumes TransitGap from SolvedState only.
- */
-
 import type { TransitGap } from '@/types/orbit';
 
 export interface BlockedLaneView {
@@ -41,11 +36,11 @@ export default function TransitGapPanel({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2
             id="transit-gap-heading"
-            className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-amber"
+            className="text-[11px] font-semibold text-orbit-amber"
           >
-            The Transit Gap
+            Transit gap
           </h2>
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+          <span className="text-[10px] text-orbit-ink-faint">
             Physical arrival differential
           </span>
         </div>
@@ -58,35 +53,35 @@ export default function TransitGapPanel({
       {/* Signature numeric fingerprint */}
       <div className="grid grid-cols-1 divide-y divide-orbit-border border-b border-orbit-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="px-5 py-5 sm:px-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint">
+          <p className="text-[10px] text-orbit-ink-faint">
             Original disrupted flow
           </p>
-          <p className="mt-2 font-display text-4xl tabular-nums text-orbit-ink sm:text-5xl">
+          <p className="mt-2 text-4xl tabular-nums text-orbit-ink sm:text-5xl">
             {disruptedTransitDays.toFixed(1)}
-            <span className="ml-1 font-mono text-xs tracking-[0.12em] text-orbit-ink-faint">
-              DAYS
+            <span className="ml-1 text-xs text-orbit-ink-faint">
+              days
             </span>
           </p>
         </div>
         <div className="bg-orbit-amber-soft px-5 py-5 sm:px-6">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-orbit-amber">
+          <p className="text-[10px] font-semibold text-orbit-amber">
             Inventory must bridge
           </p>
-          <p className="mt-2 font-display text-4xl tabular-nums text-orbit-amber sm:text-5xl">
+          <p className="mt-2 text-4xl tabular-nums text-orbit-amber sm:text-5xl">
             {transitGapDays.toFixed(1)}
-            <span className="ml-1 font-mono text-xs tracking-[0.12em] text-orbit-amber/80">
-              DAY GAP
+            <span className="ml-1 text-xs text-orbit-amber/80">
+              day gap
             </span>
           </p>
         </div>
         <div className="px-5 py-5 sm:px-6">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint">
+          <p className="text-[10px] text-orbit-ink-faint">
             Replacement flow
           </p>
-          <p className="mt-2 font-display text-4xl tabular-nums text-orbit-ink sm:text-5xl">
+          <p className="mt-2 text-4xl tabular-nums text-orbit-ink sm:text-5xl">
             {replacementTransitDays.toFixed(1)}
-            <span className="ml-1 font-mono text-xs tracking-[0.12em] text-orbit-ink-faint">
-              DAYS
+            <span className="ml-1 text-xs text-orbit-ink-faint">
+              days
             </span>
           </p>
         </div>
@@ -180,7 +175,7 @@ export default function TransitGapPanel({
           </text>
         </svg>
 
-        <p className="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint">
+        <p className="mt-2 text-center text-[10px] text-orbit-ink-faint">
           Tank inventory must physically bridge this {transitGapDays.toFixed(1)}-day window
         </p>
       </div>
@@ -189,18 +184,18 @@ export default function TransitGapPanel({
       <div className="flex flex-col gap-4 border-t border-orbit-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <dl className="flex flex-wrap gap-8">
           <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+            <dt className="text-[9px] text-orbit-ink-faint">
               Reachable replacement
             </dt>
-            <dd className="mt-0.5 font-mono text-base font-semibold tabular-nums text-orbit-green">
+            <dd className="mt-0.5 text-base font-semibold tabular-nums text-orbit-green">
               {admissibleReplacementKbd.toFixed(1)} kbd
             </dd>
           </div>
           <div>
-            <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-              Blocked on slate
+            <dt className="text-[9px] text-orbit-ink-faint">
+              Blocked on compatibility
             </dt>
-            <dd className="mt-0.5 font-mono text-base font-semibold tabular-nums text-orbit-red">
+            <dd className="mt-0.5 text-base font-semibold tabular-nums text-orbit-red">
               {blockedByslateKbd.toFixed(1)} kbd
             </dd>
           </div>
@@ -209,8 +204,8 @@ export default function TransitGapPanel({
         {blocked && (
           <p className="max-w-md text-xs leading-relaxed text-orbit-ink-dim sm:text-right">
             <span className="font-semibold text-orbit-red">{blocked.headroomKbd.toFixed(1)} kbd</span> of{' '}
-            {blocked.supplierGrade} ({blocked.apiGravity.toFixed(1)}° API) exceeds{' '}
-            {blocked.facilityName}&apos;s ≤{blocked.apiMax.toFixed(1)}° API envelope.
+            {blocked.supplierGrade} ({blocked.apiGravity.toFixed(1)} API) exceeds{' '}
+            {blocked.facilityName}&apos;s {blocked.apiMax.toFixed(1)} API envelope.
           </p>
         )}
       </div>

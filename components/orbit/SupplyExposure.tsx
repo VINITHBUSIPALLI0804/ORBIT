@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Network, SolvedState } from '@/types/orbit';
 
-const labelClass = 'font-mono text-[9px] uppercase tracking-[0.14em] text-orbit-ink-faint';
+const labelClass = 'text-[9px] text-orbit-ink-faint';
 
 /**
  * Concise supply exposure for the executive view.
@@ -46,11 +46,11 @@ export default function SupplyExposure({ network, solved }: { network: Network; 
       <div className="flex items-center justify-between border-b border-orbit-border pb-3">
         <h2
           id="supply-exposure-heading"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-orbit-ink-faint"
+          className="text-[11px] font-semibold text-orbit-ink-faint"
         >
           SUPPLY & CORRIDOR CONCENTRATION
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+        <span className="text-[10px] text-orbit-ink-faint">
           Network Vulnerability
         </span>
       </div>
@@ -120,7 +120,7 @@ export default function SupplyExposure({ network, solved }: { network: Network; 
       <div className="mt-4 flex justify-end border-t border-orbit-border pt-3">
         <Link
           href="/network"
-          className="inline-flex items-center border border-orbit-border-strong px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink hover:border-orbit-amber hover:text-orbit-amber transition-colors"
+          className="inline-flex items-center border border-orbit-border-strong px-3 py-1.5 text-[10px] text-orbit-ink hover:border-orbit-amber hover:text-orbit-amber transition-colors"
         >
           View Full Network Map →
         </Link>

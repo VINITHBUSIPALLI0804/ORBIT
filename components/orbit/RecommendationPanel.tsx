@@ -2,9 +2,6 @@ import type { Recommendation } from '@/types/orbit';
 import { formatUsdM } from '@/components/orbit/format';
 import DecisionConfidence from '@/components/orbit/DecisionConfidence';
 
-/**
- * The top-ranked strategy from solve().recommendations, presented as ORBIT's recommendation.
- */
 export default function RecommendationPanel({
   recommendation,
 }: {
@@ -14,30 +11,30 @@ export default function RecommendationPanel({
 
   const metrics: Array<{ label: string; value: string; hint?: string; highlight?: boolean }> = [
     {
-      label: 'CONTINUITY EXTENSION',
+      label: 'Continuity extension',
       value: `${recommendation.daysGained > 0 ? '+' : ''}${recommendation.daysGained}`,
-      hint: 'DAYS GAINED',
+      hint: 'days gained',
       highlight: true,
     },
     {
-      label: 'PROJECTED FIRST BREACH',
+      label: 'Projected first breach',
       value: `Day ${recommendation.resultingDtfb}`,
-      hint: 'DELAYED FROM DAY 40',
+      hint: `delayed from Day 40`,
     },
     {
-      label: 'INCREMENTAL COST',
+      label: 'Incremental cost',
       value: formatUsdM(recommendation.incrementalCostUsd),
-      hint: 'TOTAL PROGRAMME',
+      hint: 'total programme',
     },
     {
-      label: 'CONFIDENCE RATING',
+      label: 'Confidence',
       value: recommendation.confidenceLabel,
-      hint: 'RANK STABILITY 0.92',
+      hint: `rank stability ${(recommendation.rankStability * 100).toFixed(0)}%`,
     },
     {
-      label: 'ACTION REVERSIBILITY',
-      value: recommendation.reversibility.toUpperCase(),
-      hint: 'COMMITMENT RISK',
+      label: 'Reversibility',
+      value: recommendation.reversibility,
+      hint: 'commitment risk',
     },
   ];
 
@@ -46,13 +43,10 @@ export default function RecommendationPanel({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="recommendation-heading"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-amber"
+          className="text-sm font-semibold text-orbit-amber"
         >
-          ORBIT SYSTEM RECOMMENDATION
+          ORBIT recommends
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-          Rank 01 Optimal Candidate
-        </span>
       </div>
 
       <div className="mt-2 border border-orbit-border bg-orbit-panel p-6 sm:p-8">
@@ -68,7 +62,7 @@ export default function RecommendationPanel({
                 m.highlight ? 'bg-orbit-panel-raised border-t-2 border-t-orbit-green' : 'bg-orbit-panel'
               }`}
             >
-              <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-orbit-ink-faint">
+              <div className="text-[9px] text-orbit-ink-faint">
                 {m.label}
               </div>
               <div className="mt-3 flex items-baseline gap-1">
@@ -81,7 +75,7 @@ export default function RecommendationPanel({
                 </span>
               </div>
               {m.hint && (
-                <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.08em] text-orbit-ink-faint">
+                <p className="mt-2 text-[9px] text-orbit-ink-faint">
                   {m.hint}
                 </p>
               )}

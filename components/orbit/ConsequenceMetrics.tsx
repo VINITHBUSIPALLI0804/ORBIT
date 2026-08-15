@@ -1,15 +1,11 @@
 import { formatUsdM } from '@/components/orbit/format';
 
-/**
- * High-density consequence instrument strip.
- * Clean hairline grid cells, tabular values, and at-risk facility badges.
- */
 export default function ConsequenceMetrics({
   supplyCoveragePct,
   volumeShortfallKbd,
   incrementalCostUsd,
   oci,
-  ociLabel = 'OCI SCORE',
+  ociLabel = 'Operational Continuity Index',
   atRiskCount,
   totalFacilities,
   atRiskNames,
@@ -25,25 +21,25 @@ export default function ConsequenceMetrics({
 }) {
   const metrics: Array<{ label: string; value: string; hint?: string; alert?: boolean }> = [
     {
-      label: 'SUPPLY COVERAGE',
+      label: 'Supply coverage',
       value: `${supplyCoveragePct.toFixed(1)}%`,
       hint: 'of baseline required run',
     },
     {
-      label: 'VOLUME SHORTFALL',
+      label: 'Daily shortfall',
       value: `${volumeShortfallKbd.toFixed(1)} kbd`,
       hint: 'unmet refinery demand',
       alert: volumeShortfallKbd > 0,
     },
     {
-      label: 'INCREMENTAL COST',
+      label: 'Incremental cost',
       value: formatUsdM(incrementalCostUsd),
-      hint: 'freight + replacement diff',
+      hint: 'freight + replacement difference',
     },
     {
       label: ociLabel,
       value: oci.toFixed(1),
-      hint: 'continuity index / 100',
+      hint: 'out of 100',
     },
   ];
 
@@ -55,7 +51,7 @@ export default function ConsequenceMetrics({
       {metrics.map((m) => (
         <div key={m.label} className="bg-orbit-panel p-4 sm:p-5 flex flex-col justify-between">
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint">
+            <div className="text-[10px] text-orbit-ink-faint">
               {m.label}
             </div>
             <div className="mt-2 flex items-baseline gap-1.5">
@@ -68,17 +64,17 @@ export default function ConsequenceMetrics({
               </span>
             </div>
           </div>
-          {m.hint && <p className="mt-2 font-mono text-[10px] text-orbit-ink-faint">{m.hint}</p>}
+          {m.hint && <p className="mt-2 text-[10px] text-orbit-ink-faint">{m.hint}</p>}
         </div>
       ))}
 
       <div className="col-span-2 bg-orbit-panel p-4 sm:p-5 flex flex-col justify-between border-t border-orbit-border">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint">
-            FACILITIES AT RISK
+          <div className="text-[10px] text-orbit-ink-faint">
+            Facilities at risk
           </div>
-          <span className="font-mono text-xs font-semibold tabular-nums text-orbit-red">
-            {atRiskCount} OF {totalFacilities} REFINERIES COMPROMISED
+          <span className="text-xs font-semibold tabular-nums text-orbit-red">
+            {atRiskCount} of {totalFacilities} facilities compromised
           </span>
         </div>
         {atRiskNames.length > 0 ? (
@@ -86,7 +82,7 @@ export default function ConsequenceMetrics({
             {atRiskNames.map((name) => (
               <span
                 key={name}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-orbit-red/40 bg-orbit-red/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-red"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-orbit-red/40 bg-orbit-red/10 px-2 py-0.5 text-[10px] text-orbit-red"
               >
                 <span className="h-1 w-1 rounded-full bg-orbit-red" aria-hidden="true" />
                 {name}
@@ -94,7 +90,7 @@ export default function ConsequenceMetrics({
             ))}
           </div>
         ) : (
-          <p className="mt-2 font-mono text-[10px] text-orbit-green uppercase tracking-[0.1em]">
+          <p className="mt-2 text-[10px] text-orbit-green">
             All facilities within operating buffer
           </p>
         )}

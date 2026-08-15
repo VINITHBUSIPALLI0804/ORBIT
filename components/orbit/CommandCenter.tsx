@@ -10,6 +10,7 @@ import { formatUsdM, formatPct, formatKbdHuman, formatDaysWhole } from '@/compon
 import OrbitShell from '@/components/orbit/OrbitShell';
 import LazyOrbitMap, { type MapSelection } from '@/components/map/LazyOrbitMap';
 import MapInfoPanel from '@/components/map/MapInfoPanel';
+import MapExplanation from '@/components/map/MapExplanation';
 import FacilityStatus from '@/components/orbit/FacilityStatus';
 import CommandResponse from '@/components/orbit/CommandResponse';
 import CommandAlerts from '@/components/orbit/CommandAlerts';
@@ -59,7 +60,7 @@ export default function CommandCenter() {
         </div>
 
         {/* Cockpit: ~65% map */}
-        <section className="relative grid min-h-[70vh] lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="relative grid min-h-[70vh] lg:grid-cols-[minmax(0,1fr)_340px] orbit-ocean-accent">
           <div className="relative min-h-[50vh] lg:min-h-[70vh]">
             <LazyOrbitMap
               network={network}
@@ -70,6 +71,7 @@ export default function CommandCenter() {
               selection={selection}
               showParticles
             />
+            <MapExplanation variant="disruption" />
 
             <div className="pointer-events-none absolute left-3 top-3 z-10 right-3 flex flex-wrap gap-2 sm:left-4 sm:top-4 sm:right-auto sm:max-w-xl">
               <motion.div
@@ -183,8 +185,7 @@ export default function CommandCenter() {
           <CommandResponse record={record} solved={solved} />
           <CommandActions record={record} />
           <footer className="border-t border-orbit-border pt-4 pb-8 text-xs text-orbit-ink-faint">
-            Illustrative synthetic dataset — not operational data. Deterministic constrained
-            strategy scoring; no trained model, no external calls.
+            Illustrative synthetic dataset — not operational data.
           </footer>
         </div>
       </div>

@@ -28,6 +28,8 @@ export interface RouteFeatureProps {
   status: string;
   color: string;
   lineWidth: number;
+  freightUsdBbl: number;
+  warRiskPct: number;
 }
 
 function emptyFC<T extends GeoJSON.Geometry>(): FeatureCollection<T> {
@@ -87,8 +89,9 @@ export function buildNetworkGeoJSON(
         destName: dest.name,
         status: route.status,
         color: colors[state],
-        // Keep as number; MapLibre line-width must coerce via to-number in paint.
         lineWidth,
+        freightUsdBbl: route.freightUsdBbl,
+        warRiskPct: route.warRiskPct,
       },
       geometry: { type: 'LineString', coordinates: coords },
     });
@@ -154,6 +157,7 @@ export function buildNetworkGeoJSON(
   for (const h of network.storageHubs) {
     const c = STORAGE_COORDS[h.id];
     if (!c) continue;
+    const usableInventory = Math.max(0, h.currentKbbl - h.minOperatingKbbl);
     storageFeatures.push({
       type: 'Feature',
       properties: {
@@ -163,6 +167,8 @@ export function buildNetworkGeoJSON(
         facilityId: h.facilityId,
         currentKbbl: h.currentKbbl,
         capacityKbbl: h.capacityKbbl,
+        usableInventoryKbbl: usableInventory,
+        minOperatingKbbl: h.minOperatingKbbl,
       },
       geometry: { type: 'Point', coordinates: [c.lng, c.lat] },
     });

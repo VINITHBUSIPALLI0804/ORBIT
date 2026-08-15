@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { SolvedState } from '@/types/orbit';
 
-const labelClass = 'font-mono text-[9px] uppercase tracking-[0.14em] text-orbit-ink-faint';
+const labelClass = 'text-[9px] text-orbit-ink-faint';
 
 export default function CommandTransitGap({ solved }: { solved: SolvedState }) {
   const {
@@ -20,11 +20,11 @@ export default function CommandTransitGap({ solved }: { solved: SolvedState }) {
       <div className="flex items-center justify-between border-b border-orbit-border pb-3">
         <h2
           id="command-transit-gap-heading"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-orbit-amber"
+          className="text-[11px] font-semibold text-orbit-amber"
         >
           TRANSIT GAP SUMMARY
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+        <span className="text-[10px] text-orbit-ink-faint">
           Arrival Timeline
         </span>
       </div>
@@ -34,18 +34,18 @@ export default function CommandTransitGap({ solved }: { solved: SolvedState }) {
           <dt className={labelClass}>Disrupted Flow Arrival</dt>
           <dd className="mt-1 font-mono text-2xl font-light tabular-nums text-orbit-ink">
             {disruptedTransitDays.toFixed(1)}
-            <span className="ml-1 text-xs uppercase text-orbit-ink-faint">days</span>
+            <span className="ml-1 text-xs text-orbit-ink-faint">days</span>
           </dd>
           <p className="mt-1 text-[10px] text-orbit-ink-faint">Hormuz passage in transit</p>
         </div>
 
         <div className="border border-orbit-amber/40 bg-orbit-amber/5 p-3 rounded-xs">
-          <dt className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-orbit-amber">
+          <dt className="text-[9px] font-semibold text-orbit-amber">
             The Transit Gap
           </dt>
           <dd className="mt-1 font-mono text-2xl font-normal tabular-nums text-orbit-amber">
             {transitGapDays.toFixed(1)}
-            <span className="ml-1 text-xs uppercase text-orbit-amber/80">days</span>
+            <span className="ml-1 text-xs text-orbit-amber/80">days</span>
           </dd>
           <p className="mt-1 text-[10px] text-orbit-amber/80">Buffer required from tanks</p>
         </div>
@@ -54,7 +54,7 @@ export default function CommandTransitGap({ solved }: { solved: SolvedState }) {
           <dt className={labelClass}>Replacement Flow Arrival</dt>
           <dd className="mt-1 font-mono text-2xl font-light tabular-nums text-orbit-ink">
             {replacementTransitDays.toFixed(1)}
-            <span className="ml-1 text-xs uppercase text-orbit-ink-faint">days</span>
+            <span className="ml-1 text-xs text-orbit-ink-faint">days</span>
           </dd>
           <p className="mt-1 text-[10px] text-orbit-ink-faint">Alternative sea routes</p>
         </div>
@@ -78,7 +78,7 @@ export default function CommandTransitGap({ solved }: { solved: SolvedState }) {
         </p>
         <Link
           href="/simulate"
-          className="inline-flex items-center self-start border border-orbit-border-strong px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink hover:border-orbit-amber hover:text-orbit-amber transition-colors"
+          className="inline-flex items-center self-start border border-orbit-border-strong px-3 py-1.5 text-[10px] text-orbit-ink hover:border-orbit-amber hover:text-orbit-amber transition-colors"
         >
           Explore in Scenario Lab →
         </Link>

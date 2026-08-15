@@ -81,11 +81,10 @@ export default function HomeThesis() {
           <footer className="space-y-2 border-t border-orbit-border pt-6 pb-12 text-xs text-orbit-ink-faint">
             <p className="max-w-3xl leading-relaxed">
               Illustrative synthetic dataset — not operational data. Geography uses real coastlines
-              and coordinates; volumes, inventories, prices, slate envelopes and contracts describe
-              no actual company. Deterministic constrained strategy scoring; no trained model, no
-              external calls.
+              and coordinates; volumes, inventories, prices, and contracts describe
+              no actual company.
             </p>
-            <div className="flex flex-wrap gap-4 pt-2 font-mono text-[10px] uppercase tracking-[0.12em]">
+            <div className="flex flex-wrap gap-4 pt-2 text-[10px]">
               <Link href="/command" className="hover:text-orbit-amber">
                 Command
               </Link>
@@ -102,7 +101,7 @@ export default function HomeThesis() {
                 Ledger
               </Link>
               <Link href="/dev" className="hover:text-orbit-amber">
-                Verification (/dev)
+                Verification
               </Link>
             </div>
           </footer>

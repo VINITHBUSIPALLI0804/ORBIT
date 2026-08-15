@@ -37,10 +37,10 @@ const toDate = (iso: string): string => {
 
 function ResultCell({ row }: { row: HistoryRow }) {
   return (
-    <div className="font-mono text-xs tabular-nums text-orbit-ink">
+    <div className="text-xs tabular-nums text-orbit-ink">
       Day {Math.round(row.projectedDtfb)}
       {row.realisedDtfb !== null && (
-        <span className="text-orbit-ink-faint"> → Day {Math.round(row.realisedDtfb)}</span>
+        <span className="text-orbit-ink-faint"> to Day {Math.round(row.realisedDtfb)}</span>
       )}
     </div>
   );
@@ -52,12 +52,12 @@ export default function DecisionHistory({ rows }: { rows: HistoryRow[] }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-orbit-border pb-3">
         <h2
           id="decision-history-heading"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-ink-faint"
+          className="text-sm font-semibold text-orbit-ink-faint"
         >
-          HISTORICAL CONTINUITY DECISION REGISTER
+          Decision history
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-          {rows.length} Recorded Entries
+        <span className="text-[10px] text-orbit-ink-faint">
+          {rows.length} records
         </span>
       </div>
 
@@ -66,11 +66,11 @@ export default function DecisionHistory({ rows }: { rows: HistoryRow[] }) {
         <table className="orbit-table table-fixed text-left">
           <thead>
             <tr>
-              <th scope="col" className="w-[16%]">Date · Record ID</th>
+              <th scope="col" className="w-[16%]">Date</th>
               <th scope="col" className="w-[18%]">Scenario</th>
-              <th scope="col" className="w-[20%]">Authorized Strategy</th>
+              <th scope="col" className="w-[20%]">Strategy</th>
               <th scope="col" className="w-[12%]">Status</th>
-              <th scope="col" className="w-[14%]">Projected → Realised</th>
+              <th scope="col" className="w-[14%]">Projected breach</th>
               <th scope="col" className="w-[20%]">Rationale</th>
             </tr>
           </thead>
@@ -78,18 +78,17 @@ export default function DecisionHistory({ rows }: { rows: HistoryRow[] }) {
             {rows.map((row) => (
               <tr key={row.id} className="transition-colors hover:bg-orbit-panel-raised/50 align-top">
                 <td className="px-4 py-3">
-                  <div className="font-mono text-[10px] uppercase text-orbit-ink-faint">{toDate(row.timestamp)}</div>
-                  <div className="mt-0.5 font-mono text-[11px] text-orbit-ink-dim">{row.id}</div>
+                  <div className="text-[10px] text-orbit-ink-faint">{toDate(row.timestamp)}</div>
                   {row.isPrototype && (
-                    <span className="mt-1 inline-block border border-orbit-amber/50 bg-orbit-amber/10 px-1.5 py-0.2 font-mono text-[8px] uppercase tracking-[0.1em] text-orbit-amber rounded-xs">
-                      THIS SESSION
+                    <span className="mt-1 inline-block border border-orbit-amber/50 bg-orbit-amber/10 px-1.5 py-0.2 text-[8px] text-orbit-amber rounded-xs">
+                      This session
                     </span>
                   )}
                 </td>
                 <td className="px-4 py-3 text-orbit-ink-dim">{row.scenarioLabel}</td>
                 <td className="px-4 py-3 font-medium text-orbit-ink">{row.strategyName}</td>
                 <td className="px-4 py-3">
-                  <span className={`inline-block border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.1em] rounded-xs ${statusBadge(row.decision)}`}>
+                  <span className={`inline-block border px-2 py-0.5 text-[9px] font-semibold rounded-xs ${statusBadge(row.decision)}`}>
                     {row.decision}
                   </span>
                 </td>
@@ -112,30 +111,30 @@ export default function DecisionHistory({ rows }: { rows: HistoryRow[] }) {
         {rows.map((row) => (
           <li key={row.id} className="border border-orbit-border bg-orbit-panel p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-                {toDate(row.timestamp)} · {row.id}
+              <span className="text-[10px] text-orbit-ink-faint">
+                {toDate(row.timestamp)}
               </span>
               {row.isPrototype && (
-                <span className="border border-orbit-amber/40 bg-orbit-amber/10 px-1.5 py-0.2 font-mono text-[8px] uppercase tracking-[0.1em] text-orbit-amber">
-                  THIS SESSION
+                <span className="border border-orbit-amber/40 bg-orbit-amber/10 px-1.5 py-0.2 text-[8px] text-orbit-amber">
+                  This session
                 </span>
               )}
             </div>
             <p className="mt-2 text-sm font-semibold text-orbit-ink">{row.strategyName}</p>
             <p className="mt-0.5 text-xs text-orbit-ink-dim">{row.scenarioLabel}</p>
             <div className="mt-2 flex items-center justify-between border-t border-orbit-border/60 pt-2">
-              <span className={`font-mono text-[10px] uppercase font-semibold ${statusClass(row.decision)}`}>
+              <span className={`text-[10px] font-semibold ${statusClass(row.decision)}`}>
                 {row.decision}
               </span>
               <ResultCell row={row} />
             </div>
-            <p className="mt-2 text-xs text-orbit-ink-dim italic">&ldquo;{row.rationale}&rdquo;</p>
+            <p className="mt-2 text-xs text-orbit-ink-dim italic">{row.rationale}</p>
           </li>
         ))}
       </ul>
 
-      <p className="mt-3 text-[10px] font-mono leading-relaxed text-orbit-ink-faint">
-        Historical realised values represent illustrative synthetic evaluation data from baseline scenarios.
+      <p className="mt-3 text-[10px] leading-relaxed text-orbit-ink-faint">
+        Historical values represent illustrative synthetic evaluation data from baseline scenarios.
       </p>
     </section>
   );

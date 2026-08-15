@@ -25,16 +25,13 @@ export default function ScenarioSelector({
           id="scenario-hero-heading"
           className="text-xl sm:text-2xl font-medium tracking-tight text-orbit-ink"
         >
-          Disruption Duration Envelope
+          Disruption duration
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-          Select Horizon
-        </span>
       </div>
 
       <div className="space-y-2">
-        <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-orbit-ink-faint">
-          CORRIDOR CLOSURE PERIOD
+        <span className="block text-[10px] text-orbit-ink-faint">
+          Closure period
         </span>
         <div
           role="radiogroup"
@@ -51,7 +48,7 @@ export default function ScenarioSelector({
                 aria-checked={active}
                 onClick={() => onSelect(s.id)}
                 className={[
-                  'border px-4 py-3.5 font-mono text-xs sm:text-sm font-semibold uppercase tracking-[0.1em] rounded-xs cursor-pointer',
+                  'border px-4 py-3.5 text-xs sm:text-sm font-semibold rounded-xs cursor-pointer',
                   'transition-all duration-150',
                   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber',
                   active
@@ -59,14 +56,14 @@ export default function ScenarioSelector({
                     : 'border-orbit-border bg-orbit-bg text-orbit-ink-dim hover:border-orbit-border-strong hover:text-orbit-ink',
                 ].join(' ')}
               >
-                {s.durationDays} DAYS
+                {s.durationDays} days
               </button>
             );
           })}
         </div>
       </div>
 
-      <p className="mt-2 text-xs sm:text-sm text-orbit-ink-dim font-mono">
+      <p className="mt-2 text-xs sm:text-sm text-orbit-ink-dim">
         {STATEMENTS[selected.id] ?? selected.label}
       </p>
     </section>

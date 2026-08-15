@@ -3,10 +3,6 @@ export interface TimelineStage {
   detail: string;
 }
 
-/**
- * Physical cascade timeline:
- * Hormuz Disruption → Arrivals Delay → Transit Gap → Inventory Bridge → First Breach → Volume Shortfall.
- */
 export default function ConsequenceTimeline({ stages }: { stages: TimelineStage[] }) {
   return (
     <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:gap-3">
@@ -17,16 +13,16 @@ export default function ConsequenceTimeline({ stages }: { stages: TimelineStage[
         >
           <div>
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] font-semibold text-orbit-amber bg-orbit-amber/10 border border-orbit-amber/30 px-1.5 py-0.5 rounded-xs">
-                0{i + 1}
+              <span className="text-[10px] font-semibold text-orbit-amber bg-orbit-amber/10 border border-orbit-amber/30 px-1.5 py-0.5 rounded-xs">
+                {i + 1}
               </span>
               {i < stages.length - 1 && (
-                <span className="hidden font-mono text-xs text-orbit-ink-faint lg:inline" aria-hidden="true">
-                  →
+                <span className="hidden text-xs text-orbit-ink-faint lg:inline" aria-hidden="true">
+                  to
                 </span>
               )}
             </div>
-            <h4 className="mt-3 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-orbit-ink">
+            <h4 className="mt-3 text-xs font-semibold text-orbit-ink">
               {stage.label}
             </h4>
             <p className="mt-1.5 text-xs leading-relaxed text-orbit-ink-dim">

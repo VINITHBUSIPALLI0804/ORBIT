@@ -51,24 +51,21 @@ export default function ExposureMatrix({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="exposure-matrix-heading"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-ink-faint"
+          className="text-sm font-semibold text-orbit-ink-faint"
         >
-          COMPREHENSIVE EXPOSURE MATRIX
+          Exposure matrix
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-          Refineries × Feedstock Grades
-        </span>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-4 font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-dim">
+      <div className="mt-3 flex flex-wrap gap-4 text-[10px] text-orbit-ink-dim">
         <span className="flex items-center gap-1.5">
-          <span className="text-orbit-red font-bold">●</span> Disrupted (Hormuz route)
+          <span className="text-orbit-red font-bold">●</span> Disrupted (Hormuz)
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="text-orbit-green font-bold">○</span> Active (Outside corridor)
+          <span className="text-orbit-green font-bold">○</span> Active (outside corridor)
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="text-orbit-amber font-bold">×</span> Incompatible (Slate blocked)
+          <span className="text-orbit-amber font-bold">×</span> Incompatible
         </span>
         <span className="flex items-center gap-1.5">
           <span className="text-orbit-ink-faint">—</span> No allocation
@@ -78,7 +75,7 @@ export default function ExposureMatrix({
       <div className="mt-4 overflow-x-auto border border-orbit-border bg-orbit-panel">
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b border-orbit-border bg-orbit-panel-raised font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+            <tr className="border-b border-orbit-border bg-orbit-panel-raised text-[9px] text-orbit-ink-faint">
               <th scope="col" className="sticky left-0 bg-orbit-panel-raised px-4 py-2.5 text-left font-semibold">
                 Facility
               </th>
@@ -90,7 +87,7 @@ export default function ExposureMatrix({
                 </th>
               ))}
             </tr>
-            <tr className="border-b border-orbit-border bg-orbit-bg/50 font-mono text-[8px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+            <tr className="border-b border-orbit-border bg-orbit-bg/50 text-[8px] text-orbit-ink-faint">
               <th scope="col" className="sticky left-0 bg-orbit-bg/50 px-4 py-1 text-left font-normal" />
               {suppliers.map((s, i) => (
                 <th key={s.id} scope="col" className="px-3 py-1 text-center font-normal">
@@ -117,7 +114,7 @@ export default function ExposureMatrix({
                   return (
                     <td
                       key={s.id}
-                      className={`px-3 py-3 text-center font-mono text-base ${CELL_CLASS[c]}`}
+                      className={`px-3 py-3 text-center text-base ${CELL_CLASS[c]}`}
                       aria-label={`${f.name} / ${s.grade}: ${c}`}
                     >
                       {CELL_MARK[c]}

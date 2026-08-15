@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { LedgerEntry, StrategyTemplate } from '@/types/orbit';
 import network, { baselineScenario } from '@/data/network';
@@ -40,15 +40,30 @@ const resolveSeededRow = (
   approver: entry.approver,
 });
 
-/**
- * Continuity Ledger — "What did we decide?"
- *
- * The authoritative accountability layer:
- * what was decided, why, under which assumptions, and projected vs realised outcomes.
- */
+interface DbDecision {
+  id: string;
+  createdAt: string;
+  scenarioLabel: string;
+  strategyName: string;
+  status: string;
+  actionCount: number | null;
+  projectedBreach: number | null;
+  rationale: string;
+  frozenAssumptions: string[] | unknown;
+  actionsSnapshot: unknown[];
+}
+
 export default function ContinuityLedger() {
   const solved = useMemo(() => solve(network, baselineScenario), []);
   const record = useDecisionRecord();
+  const [dbDecisions, setDbDecisions] = useState<DbDecision[]>([]);
+
+  useEffect(() => {
+    fetch('/api/decisions')
+      .then((res) => (res.ok ? res.json() : { decisions: [] }))
+      .then((data) => setDbDecisions(data.decisions ?? []))
+      .catch(() => setDbDecisions([]));
+  }, []);
 
   const setRationale = useCallback(
     (rationale: string) => {
@@ -70,23 +85,43 @@ export default function ContinuityLedger() {
     [],
   );
 
-  const historyRows: HistoryRow[] = useMemo(() => {
-    if (!record) return seededRows;
-    return [
-      {
-        id: record.id,
-        timestamp: record.createdAt,
-        scenarioLabel: record.scenario.label,
-        strategyName: record.proposed.strategyName,
-        decision: record.status,
-        projectedDtfb: record.proposed.dtfb ?? 0,
+  const dbRows: HistoryRow[] = useMemo(
+    () =>
+      dbDecisions.map((d) => ({
+        id: d.id,
+        timestamp: d.createdAt,
+        scenarioLabel: d.scenarioLabel,
+        strategyName: d.strategyName,
+        decision: d.status as HistoryRow['decision'],
+        projectedDtfb: d.projectedBreach ?? 0,
         realisedDtfb: null,
-        rationale: record.rationale.trim() || '—',
-        isPrototype: true,
-      },
-      ...seededRows,
-    ];
-  }, [record, seededRows]);
+        rationale: d.rationale || '—',
+        isPrototype: false,
+        actionCount: d.actionCount,
+        assumptionCount: Array.isArray(d.frozenAssumptions) ? d.frozenAssumptions.length : 0,
+        approver: null,
+      })),
+    [dbDecisions],
+  );
+
+  const historyRows: HistoryRow[] = useMemo(() => {
+    const sessionRow = record
+      ? [
+          {
+            id: record.id,
+            timestamp: record.createdAt,
+            scenarioLabel: record.scenario.label,
+            strategyName: record.proposed.strategyName,
+            decision: record.status,
+            projectedDtfb: record.proposed.dtfb ?? 0,
+            realisedDtfb: null,
+            rationale: record.rationale.trim() || '—',
+            isPrototype: true,
+          },
+        ]
+      : [];
+    return [...sessionRow, ...dbRows, ...seededRows];
+  }, [record, dbRows, seededRows]);
 
   const snapshotView: SnapshotView | null = useMemo(() => {
     if (record) {
@@ -103,7 +138,7 @@ export default function ContinuityLedger() {
         approver: null,
       };
     }
-    const latest = seededRows[0];
+    const latest = historyRows[0];
     if (!latest) return null;
     return {
       source: 'seeded',
@@ -117,7 +152,7 @@ export default function ContinuityLedger() {
       rationale: latest.rationale,
       approver: latest.approver ?? null,
     };
-  }, [record, seededRows]);
+  }, [record, historyRows]);
 
   const lifecycleStatus: LifecycleStatus = record
     ? record.status === 'approved' || record.status === 'rejected'
@@ -138,17 +173,14 @@ export default function ContinuityLedger() {
       scenarioContext="Audit Registry"
     >
       <div className="space-y-12 sm:space-y-16">
-        {/* MASTHEAD HEADER */}
         <LedgerHeader
           scenario={baselineScenario}
           solved={solved}
           decisionStatus={decisionStatus}
         />
 
-        {/* DECISION LIFECYCLE PROGRESSION */}
         <DecisionLifecycle status={lifecycleStatus} amended={record?.amended ?? false} />
 
-        {/* CURRENT SESSION FROZEN RECORD OR EMPTY CTA */}
         {record ? (
           <DecisionRecordPanel
             record={record}
@@ -165,31 +197,31 @@ export default function ContinuityLedger() {
               <div>
                 <h2
                   id="ledger-empty-heading"
-                  className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-orbit-amber"
+                  className="text-sm font-semibold text-orbit-amber"
                 >
-                  NO DECISION RECORDED IN THIS SESSION
+                  No decision recorded in this session
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm text-orbit-ink-dim">
-                  Review recommendations in the Decision Engine, optionally amend actions, and record approval.
+                  Review recommendations in the Decision Engine, optionally modify actions, and record your approval.
                 </p>
               </div>
               <Link
                 href="/decide"
-                className="inline-flex items-center justify-center border border-orbit-amber bg-orbit-amber px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--orbit-bg)] hover:opacity-90 transition-opacity shrink-0"
+                className="inline-flex items-center justify-center border border-orbit-amber bg-orbit-amber px-5 py-2.5 text-xs font-semibold text-[var(--orbit-bg)] hover:opacity-90 transition-opacity shrink-0"
               >
-                Go to Decision Engine →
+                Go to Decision Engine
               </Link>
             </div>
 
             <ol className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
               {[
-                { step: '01', title: 'Review Strategy', desc: 'Inspect ranked response at /decide' },
-                { step: '02', title: 'Amend or Approve', desc: 'Selectively remove actions or authorize' },
-                { step: '03', title: 'Immutable Audit', desc: 'Decision freezes here as audit trail' },
+                { step: '1', title: 'Review strategy', desc: 'Inspect the recommended response in Decision Engine' },
+                { step: '2', title: 'Modify or approve', desc: 'Remove specific actions or authorize the plan' },
+                { step: '3', title: 'Record decision', desc: 'Your decision is saved as an auditable record' },
               ].map((s) => (
                 <li key={s.step} className="border border-orbit-border/60 bg-orbit-bg/50 p-4 rounded-xs">
-                  <span className="font-mono text-[10px] font-bold text-orbit-amber">{s.step}</span>
-                  <p className="mt-1 font-mono text-xs font-semibold uppercase text-orbit-ink">{s.title}</p>
+                  <span className="text-[10px] font-bold text-orbit-amber">{s.step}</span>
+                  <p className="mt-1 text-xs font-medium text-orbit-ink">{s.title}</p>
                   <p className="mt-1 text-xs text-orbit-ink-dim">{s.desc}</p>
                 </li>
               ))}
@@ -197,22 +229,18 @@ export default function ContinuityLedger() {
           </section>
         )}
 
-        {/* DECISION SNAPSHOT CARD */}
         {snapshotView && <DecisionSnapshot view={snapshotView} />}
 
-        {/* DECISION HISTORY REGISTER TABLE */}
         <DecisionHistory rows={historyRows} />
 
-        {/* REVIEW EXITS */}
         <ReviewLinks hasApproved={record?.status === 'approved'} />
 
-        {/* DATA HONESTY FOOTER */}
         <footer className="border-t border-orbit-border pt-6 text-xs text-orbit-ink-faint space-y-1">
           <p>
             Analysis is temporary. Decisions are accountable. The human operator authorizes every action.
           </p>
           <p>
-            Illustrative synthetic dataset — not operational data. Prototype decision records live in client session state only.
+            Illustrative synthetic dataset — not operational data.
           </p>
         </footer>
       </div>

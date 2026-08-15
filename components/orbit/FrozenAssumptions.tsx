@@ -8,11 +8,11 @@ export default function FrozenAssumptions({
       <div className="flex items-center justify-between border-b border-orbit-border pb-2">
         <h3
           id="assumptions-heading"
-          className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-orbit-ink-faint"
+          className="text-[10px] font-semibold text-orbit-ink-faint"
         >
           FROZEN PHYSICAL ASSUMPTIONS AT TIME OF DECISION ({assumptions.length})
         </h3>
-        <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+        <span className="text-[9px] text-orbit-ink-faint">
           Audit Reference
         </span>
       </div>

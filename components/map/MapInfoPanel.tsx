@@ -24,25 +24,25 @@ export default function MapInfoPanel({
       <aside
         className={`border border-orbit-border bg-orbit-glass p-4 backdrop-blur-md ${className ?? ''}`}
       >
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint">
+        <p className="text-xs font-medium text-orbit-ink-faint">
           Network inspector
         </p>
         <p className="mt-2 text-sm text-orbit-ink-dim">
-          Select a route, port, supplier, or facility on the map. Metrics come from the live solve.
+          Select a route, port, supplier, or facility on the map to see details.
         </p>
-        <dl className="mt-4 grid grid-cols-2 gap-3 font-mono text-[11px]">
+        <dl className="mt-4 grid grid-cols-2 gap-3 text-[11px]">
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">DTFB</dt>
+            <dt className="text-orbit-ink-faint">Days to first breach</dt>
             <dd className="mt-0.5 text-orbit-amber tabular-nums">
               {solved.daysToFirstBreach !== null
-                ? `${Math.round(solved.daysToFirstBreach)}d`
+                ? `${Math.round(solved.daysToFirstBreach)} days`
                 : '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">Transit gap</dt>
+            <dt className="text-orbit-ink-faint">Transit gap</dt>
             <dd className="mt-0.5 text-orbit-ink tabular-nums">
-              {solved.transitGap.transitGapDays.toFixed(1)}d
+              {solved.transitGap.transitGapDays.toFixed(1)} days
             </dd>
           </div>
         </dl>
@@ -63,39 +63,48 @@ export default function MapInfoPanel({
     body = (
       <>
         <p className="text-sm font-medium text-orbit-ink">
-          {String(props.originName)} → {String(props.destName)}
+          {String(props.originName)} to {String(props.destName)}
         </p>
-        <dl className="mt-3 grid grid-cols-2 gap-3 font-mono text-[11px]">
+        <dl className="mt-3 grid grid-cols-2 gap-3 text-[11px]">
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">State</dt>
-            <dd className="mt-0.5 uppercase text-orbit-amber">{String(props.state)}</dd>
+            <dt className="text-orbit-ink-faint">Status</dt>
+            <dd className="mt-0.5 text-orbit-amber capitalize">{String(props.state)}</dd>
           </div>
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">Corridor</dt>
+            <dt className="text-orbit-ink-faint">Corridor</dt>
             <dd className="mt-0.5 text-orbit-ink">
               {route ? corridorLabel(route.corridor) : String(props.corridor)}
             </dd>
           </div>
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">Transit</dt>
-            <dd className="mt-0.5 tabular-nums">{Number(props.transitDays)}d</dd>
+            <dt className="text-orbit-ink-faint">Transit time</dt>
+            <dd className="mt-0.5 tabular-nums">{Number(props.transitDays)} days</dd>
           </div>
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">Volume</dt>
+            <dt className="text-orbit-ink-faint">Volume</dt>
             <dd className="mt-0.5 tabular-nums">{formatKbd(Number(props.volumeKbd) || 0)}</dd>
           </div>
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">Capacity</dt>
+            <dt className="text-orbit-ink-faint">Capacity</dt>
             <dd className="mt-0.5 tabular-nums">{formatKbd(Number(props.capacityKbd) || 0)}</dd>
           </div>
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">Status</dt>
-            <dd className="mt-0.5 uppercase text-orbit-ink-dim">{String(props.status)}</dd>
+            <dt className="text-orbit-ink-faint">Route status</dt>
+            <dd className="mt-0.5 capitalize text-orbit-ink-dim">{String(props.status)}</dd>
           </div>
         </dl>
         {suppliers.length > 0 && (
-          <p className="mt-3 text-xs text-orbit-ink-dim">Grades: {suppliers.join(', ')}</p>
+          <p className="mt-3 text-xs text-orbit-ink-dim">Crude grades: {suppliers.join(', ')}</p>
         )}
+        <p className="mt-3 text-xs leading-relaxed text-orbit-ink-dim">
+          {String(props.state) === 'disrupted'
+            ? 'This route is currently unavailable due to the Hormuz disruption.'
+            : String(props.state) === 'replacement'
+              ? 'This route serves as an alternative supply path during the disruption.'
+              : String(props.state) === 'blocked'
+                ? 'This route cannot be used due to crude compatibility constraints.'
+                : 'This route is actively carrying crude supply.'}
+        </p>
       </>
     );
   } else if (kind === 'facility') {
@@ -103,35 +112,40 @@ export default function MapInfoPanel({
     body = (
       <>
         <p className="text-sm font-medium text-orbit-ink">{String(props.name)}</p>
-        <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+        <p className="mt-1 text-[10px] text-orbit-ink-faint">
           {String(props.location)} · {String(props.criticality)}
         </p>
-        <dl className="mt-3 grid grid-cols-2 gap-3 font-mono text-[11px]">
+        <dl className="mt-3 grid grid-cols-2 gap-3 text-[11px]">
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">Breach</dt>
+            <dt className="text-orbit-ink-faint">First breach</dt>
             <dd className="mt-0.5 tabular-nums text-orbit-red">
               {state?.breachDay !== null && state?.breachDay !== undefined
                 ? `Day ${Math.round(state.breachDay)}`
-                : 'None'}
+                : 'None projected'}
             </dd>
           </div>
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">Coverage</dt>
+            <dt className="text-orbit-ink-faint">Supply coverage</dt>
             <dd className="mt-0.5 tabular-nums">
               {state ? formatPct(state.coveragePct) : '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">Cover</dt>
+            <dt className="text-orbit-ink-faint">Days of cover</dt>
             <dd className="mt-0.5 tabular-nums">
-              {state ? `${state.daysOfCover.toFixed(1)}d` : '—'}
+              {state ? `${state.daysOfCover.toFixed(1)} days` : '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">At risk</dt>
-            <dd className="mt-0.5">{state?.atRisk ? 'YES' : 'NO'}</dd>
+            <dt className="text-orbit-ink-faint">At risk</dt>
+            <dd className="mt-0.5">{state?.atRisk ? 'Yes' : 'No'}</dd>
           </div>
         </dl>
+        {state?.atRisk && (
+          <p className="mt-3 text-xs leading-relaxed text-orbit-ink-dim">
+            This facility is projected to cross its minimum operating threshold within the scenario horizon.
+          </p>
+        )}
       </>
     );
   } else if (kind === 'supplier') {
@@ -141,21 +155,21 @@ export default function MapInfoPanel({
         <p className="mt-1 text-xs text-orbit-ink-dim">
           {String(props.grade)} · {String(props.country)}
         </p>
-        <dl className="mt-3 grid grid-cols-2 gap-3 font-mono text-[11px]">
+        <dl className="mt-3 grid grid-cols-2 gap-3 text-[11px]">
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">Nominal</dt>
+            <dt className="text-orbit-ink-faint">Available supply</dt>
             <dd className="mt-0.5 tabular-nums">{formatKbd(Number(props.volumeKbd) || 0)}</dd>
           </div>
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">Corridor</dt>
-            <dd className="mt-0.5 uppercase">{String(props.corridor)}</dd>
+            <dt className="text-orbit-ink-faint">Corridor</dt>
+            <dd className="mt-0.5 capitalize">{String(props.corridor)}</dd>
           </div>
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">API</dt>
+            <dt className="text-orbit-ink-faint">API gravity</dt>
             <dd className="mt-0.5 tabular-nums">{Number(props.api).toFixed(1)}°</dd>
           </div>
           <div>
-            <dt className="text-orbit-ink-faint uppercase tracking-[0.1em]">Sulphur</dt>
+            <dt className="text-orbit-ink-faint">Sulphur content</dt>
             <dd className="mt-0.5 tabular-nums">{Number(props.sulphur).toFixed(2)}%</dd>
           </div>
         </dl>
@@ -166,8 +180,8 @@ export default function MapInfoPanel({
       <>
         <p className="text-sm font-medium text-orbit-ink">Strait of Hormuz</p>
         <p className="mt-2 text-xs leading-relaxed text-orbit-ink-dim">
-          Corridor {solved.scenario.durationDays > 0 ? 'DISRUPTED' : 'OPEN'} for the active{' '}
-          {solved.scenario.durationDays}-day scenario. Transit gap{' '}
+          Corridor {solved.scenario.durationDays > 0 ? 'unavailable' : 'open'} for the active{' '}
+          {solved.scenario.durationDays}-day scenario. Transit gap:{' '}
           {solved.transitGap.transitGapDays.toFixed(1)} days.
         </p>
       </>
@@ -176,7 +190,7 @@ export default function MapInfoPanel({
     body = (
       <>
         <p className="text-sm font-medium text-orbit-ink">{String(props.name ?? id)}</p>
-        <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+        <p className="mt-2 text-[10px] text-orbit-ink-faint capitalize">
           {kind}
         </p>
       </>
@@ -188,14 +202,14 @@ export default function MapInfoPanel({
       className={`border border-orbit-border bg-orbit-glass p-4 backdrop-blur-md ${className ?? ''}`}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-amber">
+        <p className="text-xs font-medium text-orbit-amber capitalize">
           {kind}
         </p>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint hover:text-orbit-ink"
+            className="text-[10px] text-orbit-ink-faint hover:text-orbit-ink"
           >
             Close
           </button>

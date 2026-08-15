@@ -35,11 +35,11 @@ export default function TransitGapBreakdown({ transitGap }: { transitGap: Transi
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="transit-gap-heading"
-          className="font-mono text-[11px] uppercase tracking-[0.2em] text-orbit-ink-faint"
+          className="text-[11px] text-orbit-ink-faint"
         >
           SIGNATURE DIFFERENTIATOR · THE TRANSIT GAP
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+        <span className="text-[10px] text-orbit-ink-faint">
           Physical arrival differential
         </span>
       </div>
@@ -58,7 +58,7 @@ export default function TransitGapBreakdown({ transitGap }: { transitGap: Transi
               m.highlight ? 'bg-orbit-panel-raised border-t-2 border-t-orbit-amber' : 'bg-orbit-panel'
             }`}
           >
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint">
+            <p className="text-[10px] text-orbit-ink-faint">
               {m.label}
             </p>
             <p className="mt-0.5 text-xs text-orbit-ink-dim">{m.sub}</p>
@@ -70,7 +70,7 @@ export default function TransitGapBreakdown({ transitGap }: { transitGap: Transi
               >
                 {m.value}
               </span>
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-orbit-ink-dim">
+              <span className="text-xs text-orbit-ink-dim">
                 {m.unit}
               </span>
             </div>

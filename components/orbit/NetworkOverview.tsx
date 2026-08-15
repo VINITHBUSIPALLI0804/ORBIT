@@ -23,10 +23,10 @@ function LaneDot({ corridor }: { corridor: Corridor }) {
 function LayerHeader({ step, title, detail }: { step: string; title: string; detail: string }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-orbit-border pb-2">
-      <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-orbit-ink">
+      <h3 className="text-xs font-semibold text-orbit-ink">
         <span className="text-orbit-amber">{step}</span> {title}
       </h3>
-      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+      <span className="text-[10px] text-orbit-ink-faint">
         {detail}
       </span>
     </div>
@@ -37,7 +37,7 @@ function LayerLink({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-3 py-2" aria-hidden="true">
       <span className="h-px w-8 shrink-0 bg-orbit-border-strong" />
-      <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-orbit-ink-faint">
+      <span className="text-[9px] text-orbit-ink-faint">
         ↓ {label}
       </span>
       <span className="h-px flex-1 bg-orbit-border-strong" />
@@ -70,7 +70,7 @@ function Node({
           {title}
         </span>
       </div>
-      <p className="mt-1 font-mono text-[10px] uppercase leading-relaxed tracking-[0.06em] text-orbit-ink-dim">
+      <p className="mt-1 text-[10px] leading-relaxed text-orbit-ink-dim">
         {meta}
       </p>
     </li>
@@ -120,11 +120,11 @@ export default function NetworkOverview({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="network-overview-heading"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-ink-faint"
+          className="text-[11px] font-semibold text-orbit-ink-faint"
         >
           PHYSICAL TOPOLOGY NETWORK
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+        <span className="text-[10px] text-orbit-ink-faint">
           End-to-End Material Balance
         </span>
       </div>

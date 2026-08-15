@@ -1,27 +1,17 @@
 import type { SolvedState } from '@/types/orbit';
 
-/**
- * Command Center masthead: operational question ("WHERE ARE WE?"),
- * scenario context, and live status badge.
- */
 export default function CommandHeader({ solved }: { solved: SolvedState }) {
   const breached = solved.daysToFirstBreach !== null;
 
   return (
     <section className="flex flex-col gap-4 border-b border-orbit-border pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <div className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-orbit-amber" aria-hidden="true" />
-          <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-orbit-ink-faint">
-            OPERATIONAL COMMAND CENTER · STAGE 01
-          </p>
-        </div>
-        <h1 className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight text-orbit-ink">
-          Where are we?
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-orbit-ink">
+          Command Center
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-orbit-ink-dim max-w-2xl">
           Hormuz closure active. {solved.scenario.durationDays}-day disruption window modeled across all import routes,
-          refinery storage caverns, and contracted demand commitments.
+          refinery storage, and contracted demand.
         </p>
       </div>
 
@@ -41,8 +31,8 @@ export default function CommandHeader({ solved }: { solved: SolvedState }) {
           ].join(' ')}
           aria-hidden="true"
         />
-        <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em]">
-          NETWORK STATUS · {breached ? 'AT RISK (BREACH DETECTED)' : 'WITHIN RESILIENCE WINDOW'}
+        <span className="text-xs font-semibold">
+          {breached ? 'Breach detected' : 'Within resilience window'}
         </span>
       </div>
     </section>

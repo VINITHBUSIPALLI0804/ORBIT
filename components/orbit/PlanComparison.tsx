@@ -33,13 +33,13 @@ function PlanMetrics({ plan, heading }: { plan: LedgerPlanSnapshot; heading: str
 
   return (
     <div className="border border-orbit-border bg-orbit-panel p-4 sm:p-5">
-      <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-orbit-ink-faint border-b border-orbit-border pb-2">
+      <h3 className="text-[10px] font-semibold text-orbit-ink-faint border-b border-orbit-border pb-2">
         {heading}
       </h3>
       <dl className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {metrics.map((m) => (
           <div key={m.label} className="border border-orbit-border/60 bg-orbit-bg/50 p-2.5 rounded-xs">
-            <dt className="font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+            <dt className="text-[9px] text-orbit-ink-faint">
               {m.label}
             </dt>
             <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-orbit-ink">
@@ -49,7 +49,7 @@ function PlanMetrics({ plan, heading }: { plan: LedgerPlanSnapshot; heading: str
         ))}
       </dl>
       {plan.confidenceNote && (
-        <p className="mt-3 text-[10px] text-orbit-ink-faint font-mono">{plan.confidenceNote}</p>
+        <p className="mt-3 text-[10px] text-orbit-ink-faint">{plan.confidenceNote}</p>
       )}
     </div>
   );
@@ -78,11 +78,11 @@ export default function PlanComparison({
       <div className="flex items-center justify-between">
         <h2
           id="plan-comparison-heading"
-          className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-orbit-ink-faint"
+          className="text-[10px] font-semibold text-orbit-ink-faint"
         >
           ORIGINAL SYSTEM PLAN VS AUTHORIZED AMENDMENT
         </h2>
-        <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-amber">
+        <span className="text-[9px] text-orbit-amber">
           Side-by-Side Audit
         </span>
       </div>
@@ -93,7 +93,7 @@ export default function PlanComparison({
       </div>
 
       <div className="border-l-3 border-orbit-amber bg-orbit-panel-raised p-4 sm:p-5">
-        <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-orbit-amber">
+        <h3 className="text-[10px] font-semibold text-orbit-amber">
           AMENDMENT TRADE-OFF DELTA
         </h3>
         <p className="mt-1.5 text-xs sm:text-sm text-orbit-ink leading-relaxed">

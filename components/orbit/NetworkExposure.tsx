@@ -9,6 +9,8 @@ import { sum } from '@/lib/calculations';
 import OrbitShell from '@/components/orbit/OrbitShell';
 import LazyOrbitMap, { type MapSelection } from '@/components/map/LazyOrbitMap';
 import MapInfoPanel from '@/components/map/MapInfoPanel';
+import MapLegend, { MapLegendBadge } from '@/components/map/MapLegend';
+import MapExplanation from '@/components/map/MapExplanation';
 import HormuzDependency from '@/components/orbit/HormuzDependency';
 import SlateConstraint from '@/components/orbit/SlateConstraint';
 import InventoryExposure from '@/components/orbit/InventoryExposure';
@@ -130,10 +132,7 @@ export default function NetworkExposure() {
       <div className="-mx-4 -mt-8 space-y-8 sm:-mx-6 sm:-mt-10 lg:-mx-8">
         <header className="space-y-4 border-b border-orbit-border px-4 py-5 sm:px-6 lg:px-8">
           <div>
-            <p className="text-xs font-medium tracking-wide text-orbit-ink-faint">
-              Network exposure
-            </p>
-            <h1 className="mt-1 font-display text-3xl text-orbit-ink sm:text-4xl">
+            <h1 className="font-display text-3xl text-orbit-ink sm:text-4xl">
               How exposed is the network?
             </h1>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-orbit-ink-dim">
@@ -152,13 +151,13 @@ export default function NetworkExposure() {
             } if no additional response is approved.`}
             suggests="Use the map to inspect disrupted (red), replacement (amber), and blocked (gray) routes, then continue to Scenario and Decision."
           />
-          <p className="flex flex-wrap items-center gap-2 text-xs text-orbit-ink-dim">
-            <span>Map legend: green active · red disrupted · amber replacement · gray blocked</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-orbit-ink-dim">
+            <span>Map legend: green = active, red = disrupted, amber = replacement, gray = blocked</span>
             <ExplainTip metric="transitGap" />
-          </p>
+          </div>
         </header>
 
-        <section className="relative grid min-h-[72vh] lg:grid-cols-[minmax(0,1fr)_320px]">
+        <section className="relative grid min-h-[72vh] lg:grid-cols-[minmax(0,1fr)_320px] orbit-ocean-accent">
           <div className="relative min-h-[52vh] lg:min-h-[72vh]">
             <LazyOrbitMap
               network={network}
@@ -180,14 +179,14 @@ export default function NetworkExposure() {
                   ['all', 'All'],
                   ['disrupted', 'Disrupted'],
                   ['replacement', 'Replacement'],
-                  ['blocked', 'Blocked'],
+                  ['blocked', 'Incompatible'],
                 ] as const
               ).map(([id, label]) => (
                 <button
                   key={id}
                   type="button"
                   onClick={() => setFilter(id)}
-                  className={`border px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] backdrop-blur-md ${
+                  className={`border px-2.5 py-1 text-[9px] backdrop-blur-md ${
                     filter === id
                       ? 'border-orbit-amber bg-orbit-amber-soft text-orbit-amber'
                       : 'border-orbit-border bg-orbit-glass text-orbit-ink-dim'
@@ -199,11 +198,13 @@ export default function NetworkExposure() {
               <button
                 type="button"
                 onClick={() => setPanelOpen((o) => !o)}
-                className="border border-orbit-border bg-orbit-glass px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-dim backdrop-blur-md lg:hidden"
+                className="border border-orbit-border bg-orbit-glass px-2.5 py-1 text-[9px] text-orbit-ink-dim backdrop-blur-md lg:hidden"
               >
                 {panelOpen ? 'Hide panel' : 'Inspector'}
               </button>
             </div>
+            <MapLegendBadge />
+            <MapExplanation variant="network" />
           </div>
 
           <aside
@@ -212,12 +213,12 @@ export default function NetworkExposure() {
             }`}
           >
             <div className="flex items-center justify-between border-b border-orbit-border px-3 py-2">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-amber">
+              <p className="text-xs font-medium text-orbit-amber">
                 Inspector
               </p>
               <button
                 type="button"
-                className="font-mono text-[9px] uppercase text-orbit-ink-faint lg:hidden"
+                className="text-[10px] text-orbit-ink-faint lg:hidden"
                 onClick={() => setPanelOpen(false)}
               >
                 Hide
@@ -231,8 +232,7 @@ export default function NetworkExposure() {
                 onClose={() => setSelection(null)}
               />
               <div className="border border-orbit-border p-3 text-xs text-orbit-ink-dim">
-                Select a node to highlight connected shipping lanes. GREEN active · RED disrupted ·
-                AMBER replacement · GRAY blocked.
+                Click any element on the map to see details. Connected shipping lanes will be highlighted. Use the filter buttons above to view specific route types.
               </div>
             </div>
           </aside>
@@ -278,22 +278,21 @@ export default function NetworkExposure() {
 
           <section className="flex flex-col gap-4 border border-orbit-border bg-orbit-panel p-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-orbit-amber">
+              <p className="text-xs font-medium text-orbit-amber">
                 Next step
               </p>
               <h2 className="mt-1 text-lg text-orbit-ink">Stress-test across disruption durations</h2>
             </div>
             <Link
               href="/simulate"
-              className="border border-orbit-amber bg-orbit-amber px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--orbit-bg)]"
+              className="border border-orbit-amber bg-orbit-amber px-6 py-3 text-xs font-semibold text-[var(--orbit-bg)]"
             >
-              Scenario Lab →
+              Scenario Lab
             </Link>
           </section>
 
           <footer className="text-xs text-orbit-ink-faint">
-            Illustrative synthetic dataset — not operational data. Deterministic constrained
-            strategy scoring; no trained model, no external calls.
+            Illustrative synthetic dataset — not operational data.
           </footer>
         </div>
       </div>

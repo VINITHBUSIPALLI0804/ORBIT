@@ -19,19 +19,19 @@ export default function ActionPlan({
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-orbit-border pb-3">
         <h2
           id="action-plan-heading"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-ink-faint"
+          className="text-sm font-semibold text-orbit-ink-faint"
         >
-          AUTHORIZED ACTION PLAN ({actions.length} ACTIONS)
+          Action plan ({actions.length} actions)
         </h2>
         {editable && (
           <p
-            className={`font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${
+            className={`text-[10px] font-semibold ${
               removedCount > 0 ? 'text-orbit-amber' : 'text-orbit-ink-dim'
             }`}
           >
             {removedCount > 0
-              ? `AMENDED PLAN · ${actions.length} ACTIVE · ${removedCount} REMOVED`
-              : 'AMEND MODE ACTIVE — SELECT ACTIONS TO REMOVE'}
+              ? `Amended plan: ${actions.length} active, ${removedCount} removed`
+              : 'Select actions to remove'}
           </p>
         )}
       </div>

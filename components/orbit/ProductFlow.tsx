@@ -47,11 +47,11 @@ export default function ProductFlow() {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="product-flow-heading"
-          className="font-mono text-[11px] uppercase tracking-[0.2em] text-orbit-ink-faint"
+          className="text-[11px] text-orbit-ink-faint"
         >
           DECISION INTELLIGENCE ARCHITECTURE
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+        <span className="text-[10px] text-orbit-ink-faint">
           Five connected operational stages
         </span>
       </div>
@@ -65,14 +65,14 @@ export default function ProductFlow() {
           >
             <div>
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-bold tracking-[0.2em] text-orbit-amber">
+                <span className="text-[11px] font-bold text-orbit-amber">
                   {step.n}
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-ink-faint group-hover:text-orbit-amber transition-colors">
+                <span className="text-[10px] text-orbit-ink-faint group-hover:text-orbit-amber transition-colors">
                   {step.href} →
                 </span>
               </div>
-              <p className="mt-3 font-mono text-sm font-semibold uppercase tracking-[0.14em] text-orbit-ink group-hover:text-orbit-amber transition-colors">
+              <p className="mt-3 text-sm font-semibold text-orbit-ink group-hover:text-orbit-amber transition-colors">
                 {step.label}
               </p>
               <p className="mt-1 text-xs font-medium text-orbit-amber/90">

@@ -446,3 +446,62 @@ body {
     animation: none !important;
   }
 }
+
+/* Ocean gradient accents — visible depth on key sections */
+.orbit-ocean-accent {
+  position: relative;
+  overflow: hidden;
+}
+
+.orbit-ocean-accent::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -10%, rgba(20, 70, 130, 0.35), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 85% 110%, rgba(30, 90, 150, 0.25), transparent 50%),
+    radial-gradient(ellipse 50% 30% at 50% 50%, rgba(15, 50, 100, 0.12), transparent 60%);
+}
+
+html[data-theme="light"] .orbit-ocean-accent::before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -10%, rgba(80, 150, 220, 0.15), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 85% 110%, rgba(60, 130, 200, 0.1), transparent 50%),
+    radial-gradient(ellipse 50% 30% at 50% 50%, rgba(100, 170, 230, 0.06), transparent 60%);
+}
+
+.orbit-ocean-glow {
+  background:
+    radial-gradient(ellipse 80% 60% at 30% -10%, rgba(20, 70, 130, 0.3), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 70% 110%, rgba(30, 90, 150, 0.2), transparent 50%),
+    radial-gradient(ellipse 50% 35% at 50% 50%, rgba(15, 50, 100, 0.1), transparent 60%);
+}
+
+html[data-theme="light"] .orbit-ocean-glow {
+  background:
+    radial-gradient(ellipse 80% 60% at 30% -10%, rgba(80, 150, 220, 0.12), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 70% 110%, rgba(60, 130, 200, 0.08), transparent 50%),
+    radial-gradient(ellipse 50% 35% at 50% 50%, rgba(100, 170, 230, 0.04), transparent 60%);
+}
+
+.orbit-ocean-border {
+  border-image: linear-gradient(
+    180deg,
+    rgba(20, 70, 130, 0.5) 0%,
+    rgba(30, 90, 150, 0.3) 50%,
+    rgba(20, 70, 130, 0.4) 100%
+  ) 1;
+}
+
+html[data-theme="light"] .orbit-ocean-border {
+  border-image: linear-gradient(
+    180deg,
+    rgba(80, 150, 220, 0.3) 0%,
+    rgba(60, 130, 200, 0.15) 50%,
+    rgba(80, 150, 220, 0.2) 100%
+  ) 1;
+}

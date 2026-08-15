@@ -32,7 +32,7 @@ function SliderField({
   return (
     <label className="block border border-orbit-border/60 bg-orbit-bg/50 p-4 rounded-xs">
       <span className="flex items-baseline justify-between gap-2">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-orbit-ink-dim">
+        <span className="text-[10px] font-semibold text-orbit-ink-dim">
           {label}
         </span>
         <span className="whitespace-nowrap font-mono text-xs font-medium tabular-nums text-orbit-amber">
@@ -80,7 +80,7 @@ export default function StressControls({
           className="flex flex-1 items-center justify-between gap-3 text-left cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
         >
           <div>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-orbit-ink">
+            <span className="text-[11px] font-semibold text-orbit-ink">
               SECONDARY STRESS VARIABLES
             </span>
             <p className="text-xs text-orbit-ink-dim mt-0.5">
@@ -101,7 +101,7 @@ export default function StressControls({
           <button
             type="button"
             onClick={onReset}
-            className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-orbit-amber underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer"
+            className="shrink-0 text-[10px] font-semibold text-orbit-amber underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer"
           >
             Reset to Scenario Defaults
           </button>

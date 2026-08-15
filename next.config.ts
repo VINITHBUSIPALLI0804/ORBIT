@@ -1,11 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["192.168.1.8"],
   async headers() {
     return [
       {
-        // MapLibre's worker JSON loader is happier with application/json than
-        // application/geo+json for local FeatureCollections.
         source: "/geo/:path*.geojson",
         headers: [
           { key: "Content-Type", value: "application/json; charset=utf-8" },

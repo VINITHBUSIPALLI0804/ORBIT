@@ -45,7 +45,7 @@ function EnvelopeBar({
         fontSize="8"
         fontFamily="var(--font-orbit-mono)"
       >
-        {apiGravity.toFixed(1)}°
+        {apiGravity.toFixed(1)}
       </text>
     </svg>
   );
@@ -81,11 +81,11 @@ export default function SlateConstraint({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2
             id="slate-constraint-heading"
-            className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-amber"
+            className="text-[11px] font-semibold text-orbit-amber"
           >
-            Slate compatibility
+            Crude compatibility
           </h2>
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+          <span className="text-[10px] text-orbit-ink-faint">
             Not every barrel can replace every barrel
           </span>
         </div>
@@ -105,11 +105,13 @@ export default function SlateConstraint({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="text-xs font-medium text-orbit-ink sm:text-sm">
-                  {r.grade} <span className="text-orbit-ink-faint">→</span>{' '}
+                  {r.grade} <span className="text-orbit-ink-faint">to</span>{' '}
                   <span className="font-semibold text-orbit-red">{r.facilityName}</span>
                 </p>
               </div>
-              <span className="orbit-badge orbit-badge-red">Blocked</span>
+              <span className="text-[9px] font-semibold text-orbit-red border border-orbit-red/40 bg-orbit-red/10 px-2 py-0.5 rounded-xs">
+                Blocked
+              </span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-orbit-ink-dim">{r.reason}</p>
             {r.apiGravity !== undefined && r.envelope && (
@@ -119,9 +121,9 @@ export default function SlateConstraint({
                   apiMin={r.envelope.apiMin}
                   apiMax={r.envelope.apiMax}
                 />
-                <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-orbit-ink-faint">
-                  {r.apiGravity.toFixed(1)}° API · {r.sulphurPct?.toFixed(2)}% S against envelope{' '}
-                  {r.envelope.apiMin}–{r.envelope.apiMax}° / ≤{r.envelope.sulphurMax.toFixed(2)}% S
+                <p className="mt-1 text-[9px] text-orbit-ink-faint">
+                  {r.apiGravity.toFixed(1)} API, {r.sulphurPct?.toFixed(2)}% S against envelope{' '}
+                  {r.envelope.apiMin} to {r.envelope.apiMax} API, max {r.envelope.sulphurMax.toFixed(2)}% S
                 </p>
               </>
             )}
@@ -131,21 +133,21 @@ export default function SlateConstraint({
 
       <div className="grid grid-cols-2 gap-px overflow-hidden border-t border-orbit-border bg-orbit-border">
         <div className="bg-orbit-panel p-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-            Blocked on slate
+          <p className="text-[10px] text-orbit-ink-faint">
+            Blocked on compatibility
           </p>
-          <p className="mt-2 font-display text-3xl tabular-nums text-orbit-red">
+          <p className="mt-2 text-3xl tabular-nums text-orbit-red">
             {blockedKbd.toLocaleString()}
-            <span className="ml-1 font-mono text-xs">kbd</span>
+            <span className="ml-1 text-xs">kbd</span>
           </p>
         </div>
         <div className="bg-orbit-panel p-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+          <p className="text-[10px] text-orbit-ink-faint">
             Admissible replacement
           </p>
-          <p className="mt-2 font-display text-3xl tabular-nums text-orbit-green">
+          <p className="mt-2 text-3xl tabular-nums text-orbit-green">
             {admissibleKbd.toLocaleString()}
-            <span className="ml-1 font-mono text-xs">kbd</span>
+            <span className="ml-1 text-xs">kbd</span>
           </p>
         </div>
       </div>

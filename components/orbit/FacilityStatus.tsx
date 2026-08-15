@@ -31,7 +31,7 @@ const conditionMeta: Record<Condition, { label: string; className: string; dot: 
 
 const day = (d: number | null): string => (d === null ? '—' : `Day ${Math.round(d)}`);
 
-const labelClass = 'font-mono text-[9px] uppercase tracking-[0.14em] text-orbit-ink-faint';
+const labelClass = 'text-[9px] text-orbit-ink-faint';
 const valueClass = 'mt-0.5 font-mono text-xs tabular-nums text-orbit-ink';
 
 export default function FacilityStatus({ solved }: { solved: SolvedState }) {
@@ -43,17 +43,17 @@ export default function FacilityStatus({ solved }: { solved: SolvedState }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-orbit-border pb-3">
         <h2
           id="facility-status-heading"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-orbit-ink-faint"
+          className="text-[11px] font-semibold text-orbit-ink-faint"
         >
           FACILITY OPERATIONAL STATUS
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+        <span className="text-[10px] text-orbit-ink-faint">
           {solved.facilityStates.length} Refineries Monitored
         </span>
       </div>
 
       {/* Desktop column header */}
-      <div className="mt-4 hidden grid-cols-[minmax(0,1.8fr)_repeat(6,minmax(0,0.8fr))_minmax(0,1fr)] items-center gap-x-3 border-b border-orbit-border pb-2 font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint md:grid">
+      <div className="mt-4 hidden grid-cols-[minmax(0,1.8fr)_repeat(6,minmax(0,0.8fr))_minmax(0,1fr)] items-center gap-x-3 border-b border-orbit-border pb-2 text-[9px] text-orbit-ink-faint md:grid">
         <span>Facility</span>
         <span className="text-right">Required</span>
         <span className="text-right">Minimum</span>
@@ -74,13 +74,13 @@ export default function FacilityStatus({ solved }: { solved: SolvedState }) {
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-sm font-medium text-orbit-ink">{f.name}</p>
-                    <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+                    <span className="text-[9px] text-orbit-ink-faint">
                       {f.criticality}
                     </span>
                   </div>
                   <span
                     className={[
-                      'flex shrink-0 items-center gap-1.5 rounded-sm border px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em]',
+                      'flex shrink-0 items-center gap-1.5 rounded-sm border px-2 py-1 text-[10px] font-semibold',
                       meta.className,
                     ].join(' ')}
                   >
@@ -122,7 +122,7 @@ export default function FacilityStatus({ solved }: { solved: SolvedState }) {
               <div className="hidden grid-cols-[minmax(0,1.8fr)_repeat(6,minmax(0,0.8fr))_minmax(0,1fr)] items-center gap-x-3 text-xs tabular-nums text-orbit-ink md:grid">
                 <div>
                   <span className="text-sm font-medium text-orbit-ink block">{f.name}</span>
-                  <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-orbit-ink-faint">
+                    <span className="text-[9px] text-orbit-ink-faint">
                     {f.criticality}
                   </span>
                 </div>
@@ -137,7 +137,7 @@ export default function FacilityStatus({ solved }: { solved: SolvedState }) {
                 <div className="flex justify-end">
                   <span
                     className={[
-                      'inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em]',
+                      'inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[9px] font-semibold',
                       meta.className,
                     ].join(' ')}
                   >
@@ -151,7 +151,7 @@ export default function FacilityStatus({ solved }: { solved: SolvedState }) {
         })}
       </ul>
 
-      <p className="mt-3 border-t border-orbit-border pt-3 font-mono text-[10px] leading-relaxed text-orbit-ink-faint">
+      <p className="mt-3 border-t border-orbit-border pt-3 text-[10px] leading-relaxed text-orbit-ink-faint">
         STABLE = meets full plan · CURTAILING = below plan, above min · BREACHED = throughput falls below minimum.
       </p>
     </section>

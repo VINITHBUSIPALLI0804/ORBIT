@@ -1,12 +1,12 @@
 const BTN = {
   primary:
-    'border border-orbit-amber bg-orbit-amber px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--orbit-bg)] hover:opacity-90 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer',
+    'border border-orbit-amber bg-orbit-amber px-6 py-3 text-xs font-semibold text-[var(--orbit-bg)] hover:opacity-90 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer',
   secondary:
-    'border border-orbit-border-strong px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.14em] text-orbit-ink hover:border-orbit-amber hover:text-orbit-amber transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer',
+    'border border-orbit-border-strong px-5 py-3 text-xs font-medium text-orbit-ink hover:border-orbit-amber hover:text-orbit-amber transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer',
   reject:
-    'border border-orbit-red/50 bg-orbit-red/10 px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-orbit-red hover:bg-orbit-red/20 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-red cursor-pointer',
+    'border border-orbit-red/50 bg-orbit-red/10 px-5 py-3 text-xs font-semibold text-orbit-red hover:bg-orbit-red/20 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-red cursor-pointer',
   ghost:
-    'px-4 py-3 font-mono text-xs uppercase tracking-[0.14em] text-orbit-ink-faint hover:text-orbit-ink transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer',
+    'px-4 py-3 text-xs text-orbit-ink-faint hover:text-orbit-ink transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer',
 } as const;
 
 export default function AmendControls({
@@ -31,19 +31,19 @@ export default function AmendControls({
       <section aria-label="Decision controls" className="border-t border-orbit-border pt-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-orbit-border bg-orbit-panel p-5 sm:p-6">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-orbit-ink-faint">
-              OPERATIONAL AUTHORIZATION
+            <p className="text-[10px] font-medium text-orbit-ink-faint">
+              Authorization
             </p>
             <p className="text-xs sm:text-sm text-orbit-ink-dim mt-0.5">
-              Amend to selectively remove actions and re-solve, or directly authorize/reject this response.
+              Modify to selectively remove actions and re-solve, or directly approve or reject this response.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button type="button" onClick={onEnterAmend} className={BTN.secondary}>
-              Amend Plan
+              Modify plan
             </button>
             <button type="button" onClick={onApprove} className={BTN.primary}>
-              Approve Response →
+              Approve
             </button>
             <button type="button" onClick={onReject} className={BTN.reject}>
               Reject
@@ -58,13 +58,13 @@ export default function AmendControls({
     <section aria-label="Decision controls" className="border-t border-orbit-border pt-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-orbit-amber/50 bg-orbit-amber-soft p-5 sm:p-6">
         <div>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-orbit-amber">
-            AMEND & RE-SOLVE MODE
+          <p className="text-[10px] font-semibold text-orbit-amber">
+            Modify and re-solve
           </p>
           <p className="text-xs sm:text-sm text-orbit-ink-dim mt-0.5">
             {removedCount > 0
               ? `${removedCount} action(s) removed. Numbers reflect real-time solver re-evaluation.`
-              : 'Click "Remove Action" above on any step you wish to exclude.'}
+              : 'Click "Remove" on any action you wish to exclude.'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -74,10 +74,10 @@ export default function AmendControls({
             disabled={removedCount === 0}
             className={`${BTN.secondary} disabled:cursor-not-allowed disabled:opacity-40`}
           >
-            Reset Amendments
+            Reset changes
           </button>
           <button type="button" onClick={onApprove} className={BTN.primary}>
-            {removedCount > 0 ? 'Approve Amended Response →' : 'Approve Response →'}
+            {removedCount > 0 ? 'Approve modified response' : 'Approve'}
           </button>
           <button type="button" onClick={onReject} className={BTN.reject}>
             Reject

@@ -18,7 +18,7 @@ export default function BreachMetric({
         <div>
           <h2
             id="dtfb-heading"
-            className="font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-amber"
+            className="text-[10px] sm:text-[11px] font-semibold text-orbit-amber"
           >
             SIMULATED DAYS TO FIRST BREACH
           </h2>
@@ -28,7 +28,7 @@ export default function BreachMetric({
               <span className="text-7xl sm:text-8xl lg:text-9xl font-light tracking-tight text-orbit-ink tabular-nums">
                 {Math.round(daysToFirstBreach)}
               </span>
-              <span className="font-mono text-base sm:text-lg uppercase tracking-[0.16em] text-orbit-ink-dim">
+              <span className="text-base sm:text-lg text-orbit-ink-dim">
                 DAYS
               </span>
             </div>
@@ -40,7 +40,7 @@ export default function BreachMetric({
 
           <div className="mt-3 flex items-center gap-2">
             <span className={`h-1.5 w-1.5 rounded-full ${breached ? 'bg-orbit-red' : 'bg-orbit-green'}`} aria-hidden="true" />
-            <p className="font-mono text-xs uppercase tracking-[0.08em] text-orbit-ink">
+            <p className="text-xs text-orbit-ink">
               {bindingConstraint}
             </p>
           </div>
@@ -61,7 +61,7 @@ export default function BreachMetric({
           />
           <span
             className={[
-              'font-mono text-xs font-semibold uppercase tracking-[0.14em]',
+              'text-xs font-semibold',
               breached ? 'text-orbit-red' : 'text-orbit-green',
             ].join(' ')}
           >

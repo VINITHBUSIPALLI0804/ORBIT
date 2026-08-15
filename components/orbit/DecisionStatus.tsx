@@ -38,17 +38,17 @@ export default function DecisionStatus({
           />
           <h2
             id="decision-status-heading"
-            className={`font-mono text-sm font-semibold uppercase tracking-[0.18em] ${
+            className={`text-sm font-semibold ${
               approved ? 'text-orbit-green' : 'text-orbit-red'
             }`}
           >
-            {approved ? 'RESPONSE AUTHORIZED · LEDGER FROZEN' : 'RESPONSE REJECTED · RECORDED'}
+            {approved ? 'Response authorized' : 'Response rejected'}
           </h2>
         </div>
         <span
           className={`orbit-badge ${approved ? 'orbit-badge-green' : 'orbit-badge-red'} text-[11px]`}
         >
-          {approved ? 'APPROVED' : 'REJECTED'}
+          {approved ? 'Approved' : 'Rejected'}
         </span>
       </div>
 
@@ -57,27 +57,27 @@ export default function DecisionStatus({
 
         <dl className="mt-6 grid grid-cols-1 gap-px overflow-hidden border border-orbit-border bg-orbit-border sm:grid-cols-3">
           <div className="bg-orbit-panel-raised p-4">
-            <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+            <dt className="text-[9px] text-orbit-ink-faint">
               Authorized actions
             </dt>
-            <dd className="mt-1 font-mono text-2xl font-semibold tabular-nums text-orbit-ink">
+            <dd className="mt-1 text-2xl font-semibold tabular-nums text-orbit-ink">
               {actionCount}
             </dd>
           </div>
           <div className="bg-orbit-panel-raised p-4">
-            <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+            <dt className="text-[9px] text-orbit-ink-faint">
               Amended
             </dt>
-            <dd className="mt-1 font-mono text-2xl font-semibold text-orbit-ink">
-              {amended ? 'YES' : 'NO'}
+            <dd className="mt-1 text-2xl font-semibold text-orbit-ink">
+              {amended ? 'Yes' : 'No'}
             </dd>
           </div>
           <div className="bg-orbit-panel-raised p-4">
-            <dt className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+            <dt className="text-[9px] text-orbit-ink-faint">
               Projected first breach
             </dt>
             <dd
-              className={`mt-1 font-mono text-2xl font-semibold tabular-nums ${
+              className={`mt-1 text-2xl font-semibold tabular-nums ${
                 approved ? 'text-orbit-green' : 'text-orbit-ink-dim'
               }`}
             >
@@ -87,17 +87,16 @@ export default function DecisionStatus({
         </dl>
 
         <p className="mt-4 text-xs leading-relaxed text-orbit-ink-faint">
-          Prototype decision record frozen in client session state. Continuity Ledger holds the
-          audit trail.
+          Decision recorded in session state. The Ledger holds the audit trail.
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
           <button
             type="button"
             onClick={onResume}
-            className="cursor-pointer border border-orbit-border-strong px-4 py-2.5 font-mono text-xs uppercase tracking-[0.12em] text-orbit-ink transition-colors hover:border-orbit-amber hover:text-orbit-amber"
+            className="cursor-pointer border border-orbit-border-strong px-4 py-2.5 text-xs text-orbit-ink transition-colors hover:border-orbit-amber hover:text-orbit-amber"
           >
-            ← Modify / Re-open Review
+            Modify review
           </button>
         </div>
       </div>

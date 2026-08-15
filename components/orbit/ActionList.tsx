@@ -37,7 +37,7 @@ export default function ActionList({
                 <p className="text-xs sm:text-sm font-medium leading-relaxed text-orbit-ink">
                   {action.description}
                 </p>
-                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[9px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[9px] text-orbit-ink-faint">
                   <span className="text-orbit-ink-dim">{TYPE_LABELS[action.type]}</span>
                   <span>·</span>
                   <span className="text-orbit-ink font-semibold">{volume}</span>

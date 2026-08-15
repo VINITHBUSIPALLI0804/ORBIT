@@ -22,6 +22,32 @@ function useChartTheme() {
   };
 }
 
+function ChartHeader({
+  title,
+  subtitle,
+  explanation,
+}: {
+  title: string;
+  subtitle?: string;
+  explanation?: string;
+}) {
+  return (
+    <div className="border-b border-orbit-border px-4 py-3">
+      <h3 className="text-sm font-semibold text-orbit-amber">
+        {title}
+      </h3>
+      {subtitle && (
+        <p className="text-xs text-orbit-ink-dim">{subtitle}</p>
+      )}
+      {explanation && (
+        <p className="mt-1 text-[10px] leading-relaxed text-orbit-ink-faint">
+          {explanation}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function InventoryEChart({
   facility,
   height = 260,
@@ -77,19 +103,18 @@ export function InventoryEChart({
   if (!facility) {
     return (
       <div className="border border-orbit-border bg-orbit-panel p-4 text-sm text-orbit-ink-dim">
-        No inventory series.
+        No inventory data available.
       </div>
     );
   }
 
   return (
     <div className="border border-orbit-border bg-orbit-panel">
-      <div className="border-b border-orbit-border px-4 py-3">
-        <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-orbit-amber">
-          Inventory depletion
-        </h3>
-        <p className="text-xs text-orbit-ink-dim">{facility.name} · solver series</p>
-      </div>
+      <ChartHeader
+        title="Inventory depletion"
+        subtitle={facility.name}
+        explanation="Usable crude inventory drawn down daily. The dashed red line marks the minimum operating threshold — crossing it triggers the first physical breach."
+      />
       <ReactECharts
         key={t.dark ? 'dark' : 'light'}
         option={option}
@@ -139,7 +164,7 @@ export function ScenarioCompareEChart({
       ],
       series: [
         {
-          name: 'DTFB',
+          name: 'First breach (days)',
           type: 'bar',
           data: rows.map((r) => ({
             value: r.dtfb ?? 0,
@@ -147,13 +172,13 @@ export function ScenarioCompareEChart({
           })),
         },
         {
-          name: 'Coverage %',
+          name: 'Supply coverage %',
           type: 'line',
           data: rows.map((r) => r.coverage),
           itemStyle: { color: t.green },
         },
         {
-          name: 'Cost $M',
+          name: 'Response cost $M',
           type: 'line',
           yAxisIndex: 1,
           data: rows.map((r) => r.cost / 1e6),
@@ -167,11 +192,10 @@ export function ScenarioCompareEChart({
 
   return (
     <div className="border border-orbit-border bg-orbit-panel">
-      <div className="border-b border-orbit-border px-4 py-3">
-        <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-orbit-amber">
-          Scenario comparison
-        </h3>
-      </div>
+      <ChartHeader
+        title="Scenario comparison"
+        explanation="How first breach day, supply coverage, and response cost change across disruption durations. The active scenario is highlighted."
+      />
       <ReactECharts
         key={t.dark ? 'dark' : 'light'}
         option={option}
@@ -197,7 +221,7 @@ export function StrategyFrontierEChart({
       grid: { left: 48, right: 24, top: 24, bottom: 40 },
       tooltip: {
         formatter: (p: { data: { name: string; value: number[] } }) =>
-          `${p.data.name}<br/>Cost $${(p.data.value[0] / 1e6).toFixed(1)}M · +${p.data.value[1]}d`,
+          `${p.data.name}<br/>Cost $${(p.data.value[0] / 1e6).toFixed(1)}M · +${p.data.value[1]} days`,
       },
       xAxis: {
         name: 'Incremental cost ($)',
@@ -235,11 +259,10 @@ export function StrategyFrontierEChart({
 
   return (
     <div className="border border-orbit-border bg-orbit-panel">
-      <div className="border-b border-orbit-border px-4 py-3">
-        <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-orbit-amber">
-          Strategy · cost vs continuity
-        </h3>
-      </div>
+      <ChartHeader
+        title="Strategy: cost vs continuity"
+        explanation="Each point represents a response strategy. The cheapest strategy is not necessarily the most resilient. ORBIT compares continuity gained against incremental cost."
+      />
       <ReactECharts
         key={t.dark ? 'dark' : 'light'}
         option={option}
@@ -284,13 +307,16 @@ export function ConcentrationEChart({
     [items, t],
   );
 
+  const explanation = title.toLowerCase().includes('supplier')
+    ? 'A concentrated supplier base means one disruption can remove a larger share of available supply.'
+    : 'Heavy reliance on one corridor creates structural exposure. Diversification improves resilience.';
+
   return (
     <div className="border border-orbit-border bg-orbit-panel">
-      <div className="border-b border-orbit-border px-4 py-3">
-        <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-orbit-amber">
-          {title}
-        </h3>
-      </div>
+      <ChartHeader
+        title={title}
+        explanation={explanation}
+      />
       <ReactECharts
         key={t.dark ? 'dark' : 'light'}
         option={option}

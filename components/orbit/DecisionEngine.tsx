@@ -168,7 +168,26 @@ export default function DecisionEngine() {
   const approve = useCallback(() => {
     if (!source) return;
     const amended = removedCount > 0 && amendedResult !== null;
-    saveDecision(freezeDecision('approved', source, scenario, solved, amended, amendedResult));
+    const record = freezeDecision('approved', source, scenario, solved, amended, amendedResult);
+    saveDecision(record);
+
+    // Persist to Prisma database
+    fetch('/api/decisions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status: 'approved',
+        amended,
+        scenarioLabel: scenario.label,
+        strategyName: source.strategyName,
+        actionCount: amended ? amendedResult.actions.length : source.actions.length,
+        projectedBreach: amended ? amendedResult.dtfb : source.resultingDtfb,
+        rationale: record.rationale,
+        frozenAssumptions: record.frozenAssumptions,
+        actions: source.actions.map((a) => ({ id: a.id, type: a.type, description: a.description })),
+      }),
+    }).catch(() => {});
+
     setRecord({
       outcome: 'approved',
       amended,
@@ -182,7 +201,26 @@ export default function DecisionEngine() {
   const reject = useCallback(() => {
     if (!source) return;
     const amended = removedCount > 0;
-    saveDecision(freezeDecision('rejected', source, scenario, solved, amended, amendedResult));
+    const record = freezeDecision('rejected', source, scenario, solved, amended, amendedResult);
+    saveDecision(record);
+
+    // Persist to Prisma database
+    fetch('/api/decisions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status: 'rejected',
+        amended,
+        scenarioLabel: scenario.label,
+        strategyName: source.strategyName,
+        actionCount: removedCount > 0 && amendedResult ? amendedResult.actions.length : source.actions.length,
+        projectedBreach: null,
+        rationale: record.rationale,
+        frozenAssumptions: record.frozenAssumptions,
+        actions: source.actions.map((a) => ({ id: a.id, type: a.type, description: a.description })),
+      }),
+    }).catch(() => {});
+
     setRecord({
       outcome: 'rejected',
       amended: removedCount > 0,
@@ -208,51 +246,31 @@ export default function DecisionEngine() {
       scenarioContext="Baseline · 90-Day Closure"
     >
       <div className="space-y-12 sm:space-y-16">
-        {/* MASTHEAD HEADER */}
         <header className="border-b border-orbit-border pb-6">
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-orbit-amber" aria-hidden="true" />
-            <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-orbit-ink-faint">
-              RESPONSE AUTHORIZATION · STAGE 04
-            </p>
-          </div>
-          <h1 className="mt-1 font-display text-3xl tracking-tight text-orbit-ink sm:text-4xl lg:text-5xl">
-            What should we do?
+          <h1 className="font-display text-3xl tracking-tight text-orbit-ink sm:text-4xl lg:text-5xl">
+            Review response
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-orbit-ink-dim max-w-3xl">
-            Evaluate ORBIT&apos;s recommended response. Selectively amend specific actions to observe the
-            re-solved physical consequences, then approve or reject the plan for execution.
+            Evaluate ORBIT&apos;s recommended response. You can modify specific actions to see how
+            the physical consequences change, then approve or reject the plan.
           </p>
 
-          {/* Action sequence spine */}
-          <ol className="mt-6 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
-            {(
-              [
-                { key: 'recommend', label: 'Recommend', on: true },
-                { key: 'amend', label: 'Amend', on: mode === 'amend' || removedCount > 0 },
-                {
-                  key: 'resolve',
-                  label: 'Re-solve',
-                  on: mode === 'amend' && removedCount > 0,
-                },
-                {
-                  key: 'decide',
-                  label: 'Approve / Reject',
-                  on: mode === 'approved' || mode === 'rejected',
-                },
-              ] as const
-            ).map((step, idx) => (
-              <li key={step.key} className="flex items-center gap-2">
+          <ol className="mt-5 flex flex-wrap items-center gap-3 text-xs text-orbit-ink-faint">
+            {[
+              { label: 'Review', on: true },
+              { label: 'Amend', on: mode === 'amend' || removedCount > 0 },
+              { label: 'Re-solve', on: mode === 'amend' && removedCount > 0 },
+              { label: 'Decide', on: mode === 'approved' || mode === 'rejected' },
+            ].map((step, idx) => (
+              <li key={step.label} className="flex items-center gap-3">
                 {idx > 0 && (
-                  <span className="text-orbit-border-strong" aria-hidden="true">
-                    →
-                  </span>
+                  <span className="text-orbit-border-strong" aria-hidden="true" />
                 )}
                 <span
-                  className={`border px-2.5 py-1 transition-colors ${
+                  className={`px-2 py-0.5 transition-colors ${
                     step.on
-                      ? 'border-orbit-amber bg-orbit-amber-soft text-orbit-amber'
-                      : 'border-orbit-border text-orbit-ink-faint'
+                      ? 'text-orbit-amber font-medium'
+                      : ''
                   }`}
                 >
                   {step.label}
@@ -276,9 +294,9 @@ export default function DecisionEngine() {
               <div className="flex justify-end">
                 <Link
                   href="/ledger"
-                  className="border border-orbit-amber bg-orbit-amber px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-orbit-bg hover:bg-orbit-amber/90 transition-colors"
+                  className="border border-orbit-amber bg-orbit-amber px-6 py-3 text-xs font-semibold text-[var(--orbit-bg)] hover:bg-orbit-amber/90 transition-colors"
                 >
-                  View in Continuity Ledger (Stage 05) →
+                  View in Ledger
                 </Link>
               </div>
             </div>
@@ -317,12 +335,12 @@ export default function DecisionEngine() {
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-orbit-amber">
-                        ORBIT re-solving consequences
+                      <p className="text-sm font-medium text-orbit-amber">
+                        Recalculating consequences
                       </p>
                       <p className="mt-0.5 text-xs text-orbit-ink-dim">
-                        {removedCount} action{removedCount === 1 ? '' : 's'} removed · comparing
-                        amended plan against original {source.strategyName} metrics.
+                        {removedCount} action{removedCount === 1 ? '' : 's'} removed. Comparing
+                        your modified plan against the original recommendation.
                       </p>
                     </div>
                   </div>
@@ -361,11 +379,8 @@ export default function DecisionEngine() {
           </>
         )}
 
-        {/* DATA HONESTY FOOTER */}
         <footer className="border-t border-orbit-border pt-6 text-xs text-orbit-ink-faint">
-          Recommend · Amend · Re-solve · Decide — the human operator authorizes every action.
-          Illustrative synthetic dataset — not operational data.
-          Deterministic constrained strategy scoring; no trained model, no external calls.
+          The human operator authorizes every action. Illustrative synthetic dataset — not operational data.
         </footer>
       </div>
     </OrbitShell>

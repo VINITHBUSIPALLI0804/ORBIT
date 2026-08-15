@@ -86,11 +86,11 @@ export default function DecisionComparison({
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-orbit-border px-5 py-4 sm:px-6">
         <h2
           id="comparison-heading"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-amber"
+          className="text-sm font-semibold text-orbit-amber"
         >
-          Re-solved consequence of amendment
+          Consequence of your amendment
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+        <span className="text-[10px] text-orbit-ink-faint">
           Original vs amended
         </span>
       </div>
@@ -98,38 +98,38 @@ export default function DecisionComparison({
       {/* Visual delta strip */}
       <div className="grid grid-cols-2 gap-px border-b border-orbit-border bg-orbit-border sm:grid-cols-4">
         <div className="bg-orbit-panel p-4">
-          <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-            DTFB original
+          <p className="text-[9px] text-orbit-ink-faint">
+            First breach (original)
           </p>
           <p className="mt-1 font-display text-2xl tabular-nums text-orbit-ink">
             {original.dtfb !== null ? Math.round(original.dtfb) : '—'}
           </p>
         </div>
         <div className="bg-orbit-amber-soft p-4">
-          <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-amber">
-            DTFB amended
+          <p className="text-[9px] text-orbit-amber">
+            First breach (amended)
           </p>
           <p className="mt-1 font-display text-2xl tabular-nums text-orbit-amber">
             {amended.dtfb !== null ? Math.round(amended.dtfb) : '—'}
           </p>
         </div>
         <div className="bg-orbit-panel p-4">
-          <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-            Continuity Δ
+          <p className="text-[9px] text-orbit-ink-faint">
+            Continuity change
           </p>
           <p
-            className={`mt-1 font-mono text-2xl tabular-nums ${
+            className={`mt-1 text-2xl tabular-nums ${
               daysDelta < 0 ? 'text-orbit-red' : 'text-orbit-green'
             }`}
           >
-            {daysDelta > 0 ? `+${daysDelta}` : daysDelta}d
+            {daysDelta > 0 ? `+${daysDelta}` : daysDelta} days
           </p>
         </div>
         <div className="bg-orbit-panel p-4">
-          <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-            Cost Δ
+          <p className="text-[9px] text-orbit-ink-faint">
+            Cost change
           </p>
-          <p className="mt-1 font-mono text-xl tabular-nums text-orbit-ink">
+          <p className="mt-1 text-xl tabular-nums text-orbit-ink">
             {formatUsdM(costDeltaUsd)}
           </p>
         </div>
@@ -154,7 +154,7 @@ export default function DecisionComparison({
           <tbody>
             {rows.map((r) => (
               <tr key={r.label}>
-                <td className="font-mono text-[10px] uppercase tracking-[0.08em] text-orbit-ink-dim">
+                <td className="text-[10px] text-orbit-ink-dim">
                   {r.label}
                 </td>
                 <td className="num text-orbit-ink-dim">{r.original}</td>
@@ -173,10 +173,10 @@ export default function DecisionComparison({
           role="note"
           className="border-t border-orbit-border border-l-2 border-l-orbit-amber bg-orbit-panel-raised p-4 sm:p-5"
         >
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-orbit-amber">
-            Executive trade-off
+          <p className="text-[10px] font-semibold text-orbit-amber">
+            Trade-off
           </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-orbit-ink">{tradeOff.join(' · ')}</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-orbit-ink">{tradeOff.join('. ')}.</p>
         </div>
       )}
     </section>

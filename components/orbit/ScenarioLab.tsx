@@ -143,14 +143,14 @@ export default function ScenarioLab() {
     >
       <div className="-mx-4 -mt-8 space-y-8 sm:-mx-6 sm:-mt-10 lg:-mx-8">
         <header className="border-b border-orbit-border px-4 py-5 sm:px-6 lg:px-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-orbit-ink-faint">
-            Stress testing · Stage 03
+          <h1 className="font-display text-3xl text-orbit-ink sm:text-4xl">Stress-test scenarios</h1>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-orbit-ink-dim">
+            What happens if the Strait of Hormuz is unavailable? Adjust disruption duration and market conditions to see how the network responds.
           </p>
-          <h1 className="mt-1 font-display text-3xl text-orbit-ink sm:text-4xl">What happens?</h1>
         </header>
 
         {/* Live map — stable instance; scenario changes update overlays/camera only */}
-        <section className="relative min-h-[48vh] border-b border-orbit-border lg:min-h-[56vh]">
+        <section className="relative min-h-[48vh] border-b border-orbit-border lg:min-h-[56vh] orbit-ocean-accent">
           <div className="absolute inset-0">
             <LazyOrbitMap
               network={network}
@@ -171,20 +171,18 @@ export default function ScenarioLab() {
               />
               <div className="mt-3 flex flex-wrap gap-2">
                 <span className="orbit-badge orbit-badge-amber">
-                  DTFB{' '}
-                  {solved.daysToFirstBreach !== null
-                    ? Math.round(solved.daysToFirstBreach)
+                  First breach: {solved.daysToFirstBreach !== null
+                    ? `${Math.round(solved.daysToFirstBreach)} days`
                     : '—'}
-                  d
                 </span>
                 <span className="orbit-badge orbit-badge-red">
-                  Gap {solved.transitGap.transitGapDays.toFixed(1)}d
+                  Transit gap: {solved.transitGap.transitGapDays.toFixed(1)} days
                 </span>
                 <span className="orbit-badge orbit-badge-green">
-                  Cov {solved.supplyCoveragePct.toFixed(1)}%
+                  Supply coverage: {solved.supplyCoveragePct.toFixed(1)}%
                 </span>
                 <span className="orbit-badge">
-                  Cost {formatUsdM(solved.incrementalCostUsd)}
+                  Response cost: {formatUsdM(solved.incrementalCostUsd)}
                 </span>
               </div>
             </div>
@@ -214,7 +212,7 @@ export default function ScenarioLab() {
                 volumeShortfallKbd={solved.volumeShortfallKbd}
                 incrementalCostUsd={solved.incrementalCostUsd}
                 oci={solved.oci}
-                ociLabel="OCI CONTINUITY SCORE"
+                ociLabel="Operational Continuity Index"
                 atRiskCount={atRiskFacilities.length}
                 totalFacilities={solved.facilityStates.length}
                 atRiskNames={atRiskFacilities.map((f) => f.name)}
@@ -245,22 +243,21 @@ export default function ScenarioLab() {
 
           <section className="flex flex-col gap-4 border border-orbit-border bg-orbit-panel p-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-orbit-amber">
+              <p className="text-xs font-medium text-orbit-amber">
                 Next step
               </p>
-              <h2 className="mt-1 text-lg text-orbit-ink">Amend and authorize in Decision Engine</h2>
+              <h2 className="mt-1 text-lg text-orbit-ink">Review and authorize in Decision Engine</h2>
             </div>
             <Link
               href="/decide"
-              className="border border-orbit-amber bg-orbit-amber px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--orbit-bg)]"
+              className="border border-orbit-amber bg-orbit-amber px-6 py-3 text-xs font-semibold text-[var(--orbit-bg)]"
             >
-              Decision Engine →
+              Decision Engine
             </Link>
           </section>
 
           <footer className="text-xs text-orbit-ink-faint">
-            Illustrative synthetic dataset — not operational data. Deterministic constrained
-            strategy scoring; no trained model, no external calls.
+            Illustrative synthetic dataset — not operational data.
           </footer>
         </div>
       </div>

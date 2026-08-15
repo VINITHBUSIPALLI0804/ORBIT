@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String?
+  hashedPassword String
+  role           UserRole  @default(analyst)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  sessions       Session[]
+  decisions      Decision[]
+  scenarioRuns   ScenarioRun[]
+  mapInteractions MapInteraction[]
+  pageViews      PageView[]
+  auditLogs      AuditLog[]
+}
+
+enum UserRole {
+  operator
+  analyst
+  admin
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model Decision {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status            String
+  amended           Boolean  @default(false)
+  scenarioLabel     String
+  strategyName      String
+  actionCount       Int
+  projectedBreach   Float?
+  rationale         String   @db.Text
+  frozenAssumptions Json
+  actionsSnapshot   Json
+  createdAt         DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model ScenarioRun {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scenarioId      String
+  scenarioLabel   String
+  durationDays    Int
+  freightIndex    Float?
+  warRiskPct      Float?
+  altSupplierPct  Float?
+  demandDeltaPct  Float?
+  ociScore        Float?
+  daysToBreach    Float?
+  coveragePct     Float?
+  shortfallKbd    Float?
+  routeCount      Int?
+  facilityCount   Int?
+  createdAt       DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model MapInteraction {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action      String
+  entityType  String
+  entityId    String?
+  entityName  String?
+  details     Json
+  page        String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([action])
+}
+
+model PageView {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  page      String
+  referrer  String?
+  duration  Int?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([page])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  before    Json
+  after     Json
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([action])
+  @@index([entity])
+}

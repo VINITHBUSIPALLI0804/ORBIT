@@ -3,13 +3,9 @@ import { formatUsdM } from '@/components/orbit/format';
 import type { SolvedState } from '@/types/orbit';
 import type { PrototypeDecisionRecord } from '@/lib/decisionVault';
 
-const labelClass = 'font-mono text-[9px] uppercase tracking-[0.14em] text-orbit-ink-faint';
-const valueClass = 'mt-0.5 font-mono text-base tabular-nums text-orbit-ink';
+const labelClass = 'text-[10px] text-orbit-ink-faint';
+const valueClass = 'mt-0.5 text-base tabular-nums text-orbit-ink';
 
-/**
- * Current response & decision state.
- * Clear separation between unapproved recommendation and approved frozen decisions.
- */
 export default function CommandResponse({
   record,
   solved,
@@ -24,10 +20,10 @@ export default function CommandResponse({
   const proposed = record?.proposed ?? null;
 
   const statusChips: Array<{ key: string; label: string; active: boolean; tone: string }> = [
-    { key: 'recommended', label: 'RECOMMENDED', active: true, tone: 'border-orbit-amber/50 bg-orbit-amber/10 text-orbit-amber' },
-    { key: 'amended', label: 'AMENDED', active: amended, tone: 'border-orbit-amber/50 bg-orbit-amber/10 text-orbit-amber' },
-    { key: 'approved', label: 'APPROVED', active: approved, tone: 'border-orbit-green/50 bg-orbit-green/10 text-orbit-green' },
-    { key: 'rejected', label: 'REJECTED', active: rejected, tone: 'border-orbit-red/50 bg-orbit-red/10 text-orbit-red' },
+    { key: 'recommended', label: 'Recommended', active: true, tone: 'border-orbit-amber/50 bg-orbit-amber/10 text-orbit-amber' },
+    { key: 'amended', label: 'Amended', active: amended, tone: 'border-orbit-amber/50 bg-orbit-amber/10 text-orbit-amber' },
+    { key: 'approved', label: 'Approved', active: approved, tone: 'border-orbit-green/50 bg-orbit-green/10 text-orbit-green' },
+    { key: 'rejected', label: 'Rejected', active: rejected, tone: 'border-orbit-red/50 bg-orbit-red/10 text-orbit-red' },
   ];
 
   return (
@@ -39,13 +35,10 @@ export default function CommandResponse({
         <div>
           <h2
             id="current-response-heading"
-            className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-orbit-ink-faint"
+            className="text-sm font-semibold text-orbit-ink-faint"
           >
-            CURRENT STRATEGY RESPONSE
+            Current response
           </h2>
-          <span className="font-mono text-[10px] text-orbit-ink-dim">
-            Operational Decision State
-          </span>
         </div>
 
         <ul className="flex flex-wrap gap-1.5" aria-label="Decision lifecycle state">
@@ -53,7 +46,7 @@ export default function CommandResponse({
             <li
               key={c.key}
               className={[
-                'rounded-xs border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em]',
+                'rounded-xs border px-2 py-0.5 text-[9px] font-semibold',
                 c.active ? c.tone : 'border-orbit-border text-orbit-ink-faint/60 bg-orbit-bg/40',
               ].join(' ')}
             >
@@ -67,39 +60,39 @@ export default function CommandResponse({
         <div className="mt-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-orbit-green">
-                RESPONSE APPROVED FOR EXECUTION {amended ? '(AMENDED)' : ''}
+              <span className="text-[10px] font-semibold text-orbit-green">
+                Approved for execution {amended ? '(amended)' : ''}
               </span>
-              <p className="mt-1 font-mono text-xl sm:text-2xl font-semibold uppercase tracking-[0.06em] text-orbit-ink">
+              <p className="mt-1 text-xl sm:text-2xl font-semibold text-orbit-ink">
                 {proposed.strategyName}
               </p>
             </div>
-            <span className="font-mono text-xs text-orbit-ink-faint">
-              {proposed.actions.length} Authorized Actions
+            <span className="text-xs text-orbit-ink-faint">
+              {proposed.actions.length} authorized actions
             </span>
           </div>
 
           <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 border-t border-orbit-border pt-4">
             <div className="border border-orbit-border/60 bg-orbit-bg/50 p-3 rounded-xs">
-              <dt className={labelClass}>Projected DTFB</dt>
+              <dt className={labelClass}>Projected first breach</dt>
               <dd className={`${valueClass} text-orbit-green font-semibold`}>
                 {proposed.dtfb !== null ? `Day ${Math.round(proposed.dtfb)}` : '—'}
               </dd>
             </div>
             <div className="border border-orbit-border/60 bg-orbit-bg/50 p-3 rounded-xs">
-              <dt className={labelClass}>Supply Coverage</dt>
+              <dt className={labelClass}>Supply coverage</dt>
               <dd className={valueClass}>
                 {proposed.coveragePct !== null ? `${proposed.coveragePct.toFixed(1)}%` : '—'}
               </dd>
             </div>
             <div className="border border-orbit-border/60 bg-orbit-bg/50 p-3 rounded-xs">
-              <dt className={labelClass}>Incremental Cost</dt>
+              <dt className={labelClass}>Incremental cost</dt>
               <dd className={valueClass}>
                 {proposed.incrementalCostUsd !== null ? formatUsdM(proposed.incrementalCostUsd) : '—'}
               </dd>
             </div>
             <div className="border border-orbit-border/60 bg-orbit-bg/50 p-3 rounded-xs">
-              <dt className={labelClass}>Continuity Gain</dt>
+              <dt className={labelClass}>Continuity gain</dt>
               <dd className={`${valueClass} text-orbit-green`}>
                 {proposed.daysGained !== null ? `+${Math.round(proposed.daysGained)} days` : '—'}
               </dd>
@@ -109,13 +102,13 @@ export default function CommandResponse({
           <div className="mt-5 flex flex-wrap gap-3 border-t border-orbit-border pt-4">
             <Link
               href="/ledger"
-              className="border border-orbit-green bg-orbit-green px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-orbit-bg hover:bg-orbit-green/90 transition-colors"
+              className="border border-orbit-green bg-orbit-green px-5 py-2.5 text-xs font-semibold text-orbit-bg hover:bg-orbit-green/90 transition-colors"
             >
-              Inspect Frozen Ledger Record →
+              View in Ledger
             </Link>
             <Link
               href="/decide"
-              className="border border-orbit-border-strong px-4 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-orbit-ink hover:border-orbit-amber hover:text-orbit-amber transition-colors"
+              className="border border-orbit-border-strong px-4 py-2.5 text-xs text-orbit-ink hover:border-orbit-amber hover:text-orbit-amber transition-colors"
             >
               Re-open in Decision Engine
             </Link>
@@ -125,22 +118,22 @@ export default function CommandResponse({
         <div className="mt-5">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-orbit-red" aria-hidden="true" />
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-orbit-red">
-              NO RESPONSE APPROVED YET
+            <span className="text-xs font-semibold text-orbit-red">
+              No response approved yet
             </span>
           </div>
 
           {top && (
             <div className="mt-3 border border-orbit-border/60 bg-orbit-bg/50 p-4 rounded-xs">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-orbit-amber">
-                  ORBIT RECOMMENDED CANDIDATE
+                <span className="text-[10px] font-medium text-orbit-amber">
+                  ORBIT recommended
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+                <span className="text-[10px] text-orbit-ink-faint">
                   Confidence: {top.confidenceLabel}
                 </span>
               </div>
-              <p className="mt-1 font-mono text-lg font-semibold uppercase tracking-[0.06em] text-orbit-ink">
+              <p className="mt-1 text-lg font-semibold text-orbit-ink">
                 {top.strategyName}
               </p>
               <p className="mt-1 text-xs text-orbit-ink-dim max-w-xl">
@@ -152,9 +145,9 @@ export default function CommandResponse({
           <div className="mt-5 flex flex-wrap gap-3 border-t border-orbit-border pt-4">
             <Link
               href="/decide"
-              className="border border-orbit-amber bg-orbit-amber px-6 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-orbit-bg hover:bg-orbit-amber/90 transition-colors"
+              className="border border-orbit-amber bg-orbit-amber px-6 py-2.5 text-xs font-semibold text-orbit-bg hover:bg-orbit-amber/90 transition-colors"
             >
-              Review & Amend Response →
+              Review response
             </Link>
           </div>
         </div>

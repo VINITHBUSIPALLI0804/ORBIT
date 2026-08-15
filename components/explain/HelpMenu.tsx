@@ -3,8 +3,7 @@
 import Link from 'next/link';
 
 /**
- * Persistent Help entry — Phase 1 shell affordance.
- * Full Help Center content lands in a later phase.
+ * Persistent Help entry in the application shell.
  */
 export default function HelpMenu() {
   return (

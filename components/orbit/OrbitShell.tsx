@@ -1,9 +1,5 @@
 'use client';
 
-/**
- * Unified ORBIT application shell — calm navigation, no decorative arrows.
- */
-
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import ThemeToggle from '@/components/theme/ThemeToggle';
@@ -12,15 +8,14 @@ import HelpMenu from '@/components/explain/HelpMenu';
 export interface NavItem {
   href: string;
   label: string;
-  sublabel?: string;
 }
 
 const PRIMARY_NAV: NavItem[] = [
-  { href: '/command', label: 'Command', sublabel: 'What is happening now?' },
-  { href: '/network', label: 'Network', sublabel: 'Why are we exposed?' },
-  { href: '/simulate', label: 'Scenario', sublabel: 'What happens if we stress it?' },
-  { href: '/decide', label: 'Decision', sublabel: 'What should we approve?' },
-  { href: '/ledger', label: 'Ledger', sublabel: 'What was decided?' },
+  { href: '/command', label: 'Command' },
+  { href: '/network', label: 'Network' },
+  { href: '/simulate', label: 'Scenario' },
+  { href: '/decide', label: 'Decision' },
+  { href: '/ledger', label: 'Ledger' },
 ];
 
 export default function OrbitShell({
@@ -59,7 +54,7 @@ export default function OrbitShell({
                 <span className="absolute inset-0 rounded-full border border-orbit-amber/50" />
                 <span className="h-1.5 w-1.5 rounded-full bg-orbit-amber" />
               </span>
-              <span className="text-sm font-semibold tracking-[0.08em] text-orbit-ink">ORBIT</span>
+              <span className="text-sm font-semibold tracking-wide text-orbit-ink">ORBIT</span>
             </Link>
             <span className="hidden h-4 w-px bg-orbit-border-strong sm:block" aria-hidden="true" />
             <Link
@@ -85,7 +80,6 @@ export default function OrbitShell({
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  title={item.sublabel}
                   className={`relative whitespace-nowrap px-2.5 py-1.5 text-xs transition-colors sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orbit-amber ${
                     active
                       ? 'text-orbit-ink'
@@ -112,6 +106,18 @@ export default function OrbitShell({
             )}
             <HelpMenu />
             <ThemeToggle />
+            <Link
+              href="/logs"
+              className="text-xs text-orbit-ink-faint hover:text-orbit-ink transition-colors"
+            >
+              Logs
+            </Link>
+            <Link
+              href="/profile"
+              className="text-xs text-orbit-ink-faint hover:text-orbit-ink transition-colors"
+            >
+              Profile
+            </Link>
             <div
               role="status"
               className="flex items-center gap-2 rounded-sm border border-orbit-red/35 bg-orbit-red-soft px-2 py-1"

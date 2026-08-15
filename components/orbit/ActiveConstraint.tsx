@@ -1,6 +1,6 @@
 import type { SolvedState } from '@/types/orbit';
 
-const labelClass = 'font-mono text-[9px] uppercase tracking-[0.14em] text-orbit-ink-faint';
+const labelClass = 'text-[9px] text-orbit-ink-faint';
 const valueClass = 'mt-0.5 font-mono text-sm tabular-nums text-orbit-ink';
 
 /**
@@ -19,11 +19,11 @@ export default function ActiveConstraint({ solved }: { solved: SolvedState }) {
       <div className="flex items-center justify-between border-b border-orbit-border pb-3">
         <h2
           id="active-constraint-heading"
-          className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-orbit-red"
+          className="text-[11px] font-semibold text-orbit-red"
         >
           ACTIVE BINDING BOTTLENECK
         </h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+        <span className="text-[10px] text-orbit-ink-faint">
           First System Failure
         </span>
       </div>
@@ -31,7 +31,7 @@ export default function ActiveConstraint({ solved }: { solved: SolvedState }) {
       {facility ? (
         <>
           <div className="mt-4">
-            <p className="font-mono text-base font-semibold uppercase tracking-[0.08em] text-orbit-red">
+            <p className="text-base font-semibold text-orbit-red">
               {solved.bindingConstraint}
             </p>
             <p className="mt-1 text-xs sm:text-sm text-orbit-ink-dim">
@@ -72,7 +72,7 @@ export default function ActiveConstraint({ solved }: { solved: SolvedState }) {
           </dl>
         </>
       ) : (
-        <p className="mt-4 font-mono text-sm uppercase text-orbit-green">
+        <p className="mt-4 text-sm text-orbit-green">
           No facility breach detected within the {solved.horizonDays}-day horizon.
         </p>
       )}
