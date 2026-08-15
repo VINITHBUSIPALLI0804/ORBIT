@@ -13,6 +13,7 @@ export default function ConsequenceMetrics({
   volumeShortfallKbd,
   incrementalCostUsd,
   oci,
+  ociLabel = 'OCI',
   atRiskCount,
   totalFacilities,
   atRiskNames,
@@ -21,6 +22,7 @@ export default function ConsequenceMetrics({
   volumeShortfallKbd: number;
   incrementalCostUsd: number;
   oci: number;
+  ociLabel?: string;
   atRiskCount: number;
   totalFacilities: number;
   atRiskNames: string[];
@@ -29,7 +31,7 @@ export default function ConsequenceMetrics({
     { label: 'Supply coverage', value: `${supplyCoveragePct.toFixed(1)}%` },
     { label: 'Volume shortfall', value: `${volumeShortfallKbd.toFixed(1)} kbd` },
     { label: 'Incremental cost', value: formatUsdM(incrementalCostUsd) },
-    { label: 'OCI', value: oci.toFixed(1), hint: '/ 100' },
+    { label: ociLabel, value: oci.toFixed(1), hint: '/ 100' },
   ];
 
   return (

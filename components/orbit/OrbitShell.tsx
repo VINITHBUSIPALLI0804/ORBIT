@@ -29,7 +29,7 @@ export default function OrbitShell({
               {title}
             </span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             {links.map((link) => (
               <Link
                 key={link.href}

@@ -59,8 +59,10 @@ export default function HomeThesis() {
   const NAV = [
     { href: '/', label: 'Thesis' },
     { href: '/network', label: 'Network' },
+    { href: '/command', label: 'Command Center' },
     { href: '/simulate', label: 'Scenario Lab' },
     { href: '/decide', label: 'Decision Engine' },
+    { href: '/ledger', label: 'Continuity Ledger' },
   ];
 
   const navLinkClass =

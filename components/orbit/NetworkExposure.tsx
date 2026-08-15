@@ -91,8 +91,10 @@ export default function NetworkExposure() {
     <OrbitShell
       title="Network & Exposure"
       links={[
+        { href: '/command', label: 'Command Center' },
         { href: '/simulate', label: 'Scenario Lab' },
         { href: '/decide', label: 'Decision Engine' },
+        { href: '/ledger', label: 'Continuity Ledger' },
       ]}
     >
       <div className="space-y-12 sm:space-y-16">

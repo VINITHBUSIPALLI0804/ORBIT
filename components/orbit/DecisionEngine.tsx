@@ -1,12 +1,17 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import type { Scenario } from '@/types/orbit';
+import type { Recommendation, Scenario, SolvedState } from '@/types/orbit';
 import network, { baselineScenario } from '@/data/network';
 import { evaluateStrategy, solve } from '@/lib/solve';
-import { evaluateAmendedStrategy } from '@/lib/amend';
+import { evaluateAmendedStrategy, type AmendedPlanResult } from '@/lib/amend';
 import { round, sum } from '@/lib/calculations';
 import type { SimResult } from '@/lib/simulate';
+import {
+  saveDecision,
+  type LedgerPlanSnapshot,
+  type PrototypeDecisionRecord,
+} from '@/lib/decisionVault';
 
 import OrbitShell from '@/components/orbit/OrbitShell';
 import DecisionContext from '@/components/orbit/DecisionContext';
@@ -35,6 +40,77 @@ interface DecisionRecord {
   actionCount: number;
   projectedFirstBreach: number | null;
 }
+
+const ASSUMPTION_DISCLAIMER = 'synthetic dataset';
+
+/** The frozen record handed to /ledger at decision time. Client state only. */
+const freezeDecision = (
+  status: 'approved' | 'rejected',
+  source: Recommendation,
+  scenario: Scenario,
+  solved: SolvedState,
+  amended: boolean,
+  amendedResult: AmendedPlanResult | null,
+): PrototypeDecisionRecord => {
+  const stamp = Date.now();
+  const { original, proposed } = buildPlans(source, amended, amendedResult);
+  return {
+    kind: 'prototype',
+    id: `lg-${stamp}`,
+    createdAt: new Date(stamp).toISOString(),
+    status,
+    amended,
+    scenario,
+    original,
+    proposed,
+    frozenAssumptions: solved.assumptions.filter(
+      (a) => !a.toLowerCase().includes(ASSUMPTION_DISCLAIMER),
+    ),
+    rationale: '',
+  };
+};
+
+/**
+ * Freeze the plans for the ledger: the untouched source recommendation and the
+ * plan as submitted. Amended numbers are the solver's own — amendedResult — and
+ * an amended plan carries no confidence label by design.
+ */
+const buildPlans = (
+  source: Recommendation,
+  amended: boolean,
+  amendedResult: AmendedPlanResult | null,
+): { original: LedgerPlanSnapshot; proposed: LedgerPlanSnapshot } => {
+  const original: LedgerPlanSnapshot = {
+    strategyName: source.strategyName,
+    recommendationId: source.id,
+    actions: source.actions,
+    actionResults: source.actionResults,
+    dtfb: source.resultingDtfb,
+    coveragePct: source.resultingCoveragePct,
+    incrementalCostUsd: source.incrementalCostUsd,
+    daysGained: source.daysGained,
+    confidenceLabel: source.confidenceLabel,
+    reversibility: source.reversibility,
+    confidenceNote: null,
+  };
+  if (!amended || !amendedResult) return { original, proposed: original };
+  return {
+    original,
+    proposed: {
+      strategyName: source.strategyName,
+      recommendationId: amendedResult.id,
+      actions: amendedResult.actions,
+      actionResults: amendedResult.actionResults,
+      dtfb: amendedResult.dtfb,
+      coveragePct: amendedResult.coveragePct,
+      incrementalCostUsd: amendedResult.incrementalCostUsd,
+      daysGained: amendedResult.daysGained,
+      confidenceLabel: null,
+      reversibility: null,
+      confidenceNote: amendedResult.confidenceNote,
+    },
+  };
+};
 
 /**
  * The Decision Engine. The interaction is the product:
@@ -107,6 +183,7 @@ export default function DecisionEngine() {
   const approve = useCallback(() => {
     if (!source) return;
     const amended = removedCount > 0 && amendedResult !== null;
+    saveDecision(freezeDecision('approved', source, scenario, solved, amended, amendedResult));
     setRecord({
       outcome: 'approved',
       amended,
@@ -115,10 +192,12 @@ export default function DecisionEngine() {
       projectedFirstBreach: amended ? amendedResult.dtfb : source.resultingDtfb,
     });
     setMode('approved');
-  }, [source, removedCount, amendedResult]);
+  }, [source, removedCount, amendedResult, scenario, solved]);
 
   const reject = useCallback(() => {
     if (!source) return;
+    const amended = removedCount > 0;
+    saveDecision(freezeDecision('rejected', source, scenario, solved, amended, amendedResult));
     setRecord({
       outcome: 'rejected',
       amended: removedCount > 0,
@@ -128,7 +207,7 @@ export default function DecisionEngine() {
       projectedFirstBreach: null,
     });
     setMode('rejected');
-  }, [source, removedCount, amendedResult]);
+  }, [source, removedCount, amendedResult, scenario, solved]);
 
   const resume = useCallback(() => {
     setRecord(null);
@@ -142,8 +221,10 @@ export default function DecisionEngine() {
     <OrbitShell
       title="Decision Engine"
       links={[
-        { href: '/simulate', label: 'Scenario Lab' },
         { href: '/network', label: 'Network & Exposure' },
+        { href: '/command', label: 'Command Center' },
+        { href: '/simulate', label: 'Scenario Lab' },
+        { href: '/ledger', label: 'Continuity Ledger' },
       ]}
     >
       <div className="space-y-12 sm:space-y-16">
