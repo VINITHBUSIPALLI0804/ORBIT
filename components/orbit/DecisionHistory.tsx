@@ -62,16 +62,16 @@ export default function DecisionHistory({ rows }: { rows: HistoryRow[] }) {
       </div>
 
       {/* Desktop register table */}
-      <div className="mt-4 hidden overflow-hidden border border-orbit-border md:block bg-orbit-panel">
-        <table className="w-full table-fixed border-collapse text-left text-xs">
+      <div className="mt-4 hidden overflow-hidden border border-orbit-border bg-orbit-panel md:block">
+        <table className="orbit-table table-fixed text-left">
           <thead>
-            <tr className="border-b border-orbit-border bg-orbit-panel-raised font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-              <th scope="col" className="w-[16%] px-4 py-3 font-normal">Date · Record ID</th>
-              <th scope="col" className="w-[18%] px-4 py-3 font-normal">Scenario</th>
-              <th scope="col" className="w-[20%] px-4 py-3 font-normal">Authorized Strategy</th>
-              <th scope="col" className="w-[12%] px-4 py-3 font-normal">Status</th>
-              <th scope="col" className="w-[14%] px-4 py-3 font-normal">Projected → Realised</th>
-              <th scope="col" className="w-[20%] px-4 py-3 font-normal">Rationale</th>
+            <tr>
+              <th scope="col" className="w-[16%]">Date · Record ID</th>
+              <th scope="col" className="w-[18%]">Scenario</th>
+              <th scope="col" className="w-[20%]">Authorized Strategy</th>
+              <th scope="col" className="w-[12%]">Status</th>
+              <th scope="col" className="w-[14%]">Projected → Realised</th>
+              <th scope="col" className="w-[20%]">Rationale</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-orbit-border/60">

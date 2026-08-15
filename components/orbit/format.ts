@@ -1,10 +1,6 @@
 /**
- * ORBIT Scenario Lab — presentation-only formatting helpers.
- *
- * These format numbers that already come out of `solve()`. They never
- * compute, round for business purposes, or invent a figure — that is the
- * solver's job. `round()` in lib/calculations.ts has already set precision;
- * `toFixed` here only normalises trailing zeros for display.
+ * ORBIT presentation-only formatting helpers.
+ * Numbers come from `solve()` — these never invent business figures.
  */
 
 export const formatUsdM = (usd: number): string => {
@@ -13,10 +9,23 @@ export const formatUsdM = (usd: number): string => {
   return `${sign}$${Math.abs(millions).toFixed(1)}M`;
 };
 
+/** Compact unit for dense tables */
 export const formatKbd = (kbd: number): string => `${kbd.toFixed(1)} kbd`;
+
+/** Human-readable daily volume */
+export const formatKbdHuman = (kbd: number): string =>
+  `${kbd.toFixed(1)} thousand barrels/day`;
+
+export const formatKbblHuman = (kbbl: number): string =>
+  `${kbbl.toFixed(0)} thousand barrels`;
 
 export const formatPct = (pct: number): string => `${pct.toFixed(1)}%`;
 
-export const formatDaysLabel = (days: number): string => `${days.toFixed(1)} days`;
+export const formatDaysLabel = (days: number): string =>
+  days === 1 ? '1 day' : `${days.toFixed(1)} days`;
 
-export const formatSignedDays = (days: number): string => (days > 0 ? `+${days}` : `${days}`);
+export const formatDaysWhole = (days: number): string =>
+  days === 1 ? '1 day' : `${Math.round(days)} days`;
+
+export const formatSignedDays = (days: number): string =>
+  days > 0 ? `+${days}` : `${days}`;

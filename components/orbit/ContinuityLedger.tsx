@@ -175,7 +175,7 @@ export default function ContinuityLedger() {
               </div>
               <Link
                 href="/decide"
-                className="inline-flex items-center justify-center border border-orbit-amber bg-orbit-amber px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-orbit-bg hover:bg-orbit-amber/90 transition-colors shrink-0"
+                className="inline-flex items-center justify-center border border-orbit-amber bg-orbit-amber px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--orbit-bg)] hover:opacity-90 transition-opacity shrink-0"
               >
                 Go to Decision Engine →
               </Link>

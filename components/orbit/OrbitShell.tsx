@@ -1,16 +1,13 @@
 'use client';
 
 /**
- * Unified ORBIT Navigation & Application Shell
- *
- * Sequence: COMMAND → NETWORK → SCENARIO → DECIDE → LEDGER
- *
- * Sits at the intersection of high-stakes energy operations, financial
- * terminal, and editorial data product.
+ * Unified ORBIT application shell — calm navigation, no decorative arrows.
  */
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import ThemeToggle from '@/components/theme/ThemeToggle';
+import HelpMenu from '@/components/explain/HelpMenu';
 
 export interface NavItem {
   href: string;
@@ -19,20 +16,22 @@ export interface NavItem {
 }
 
 const PRIMARY_NAV: NavItem[] = [
-  { href: '/command', label: 'COMMAND', sublabel: 'Where are we?' },
-  { href: '/network', label: 'NETWORK', sublabel: 'Why exposed?' },
-  { href: '/simulate', label: 'SCENARIO', sublabel: 'What happens?' },
-  { href: '/decide', label: 'DECIDE', sublabel: 'What to do?' },
-  { href: '/ledger', label: 'LEDGER', sublabel: 'What decided?' },
+  { href: '/command', label: 'Command', sublabel: 'What is happening now?' },
+  { href: '/network', label: 'Network', sublabel: 'Why are we exposed?' },
+  { href: '/simulate', label: 'Scenario', sublabel: 'What happens if we stress it?' },
+  { href: '/decide', label: 'Decision', sublabel: 'What should we approve?' },
+  { href: '/ledger', label: 'Ledger', sublabel: 'What was decided?' },
 ];
 
 export default function OrbitShell({
   scenarioContext,
   children,
+  atmosphere = true,
 }: {
   title?: string;
   scenarioContext?: string;
   children: React.ReactNode;
+  atmosphere?: boolean;
 }) {
   const pathname = usePathname();
 
@@ -43,93 +42,92 @@ export default function OrbitShell({
   };
 
   return (
-    <div className="min-h-screen bg-orbit-bg text-orbit-ink selection:bg-orbit-amber selection:text-orbit-bg">
-      {/* GLOBAL TOP NAVIGATION */}
-      <header className="sticky top-0 z-30 border-b border-orbit-border bg-orbit-bg/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
-          {/* Brand & Page Identity */}
+    <div
+      className={`min-h-screen text-orbit-ink selection:bg-orbit-amber selection:text-orbit-bg ${
+        atmosphere ? 'orbit-atmosphere' : 'bg-orbit-bg'
+      }`}
+    >
+      <header className="sticky top-0 z-40 border-b border-orbit-border orbit-glass">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 shrink-0">
             <Link
               href="/"
-              className="flex items-center gap-2 font-mono text-xs font-bold tracking-[0.25em] text-orbit-ink transition-colors hover:text-orbit-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
-              title="ORBIT — Thesis / Home"
+              className="flex items-center gap-2.5 transition-colors hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber"
+              title="ORBIT overview"
             >
-              <span className="inline-block h-2 w-2 bg-orbit-amber" aria-hidden="true" />
-              ORBIT
+              <span className="relative flex h-5 w-5 items-center justify-center" aria-hidden="true">
+                <span className="absolute inset-0 rounded-full border border-orbit-amber/50" />
+                <span className="h-1.5 w-1.5 rounded-full bg-orbit-amber" />
+              </span>
+              <span className="text-sm font-semibold tracking-[0.08em] text-orbit-ink">ORBIT</span>
             </Link>
-            <span className="h-4 w-px bg-orbit-border-strong" aria-hidden="true" />
+            <span className="hidden h-4 w-px bg-orbit-border-strong sm:block" aria-hidden="true" />
             <Link
               href="/"
-              className={`hidden font-mono text-[10px] uppercase tracking-[0.16em] sm:inline-block transition-colors ${
-                pathname === '/' ? 'text-orbit-amber' : 'text-orbit-ink-faint hover:text-orbit-ink-dim'
+              className={`hidden text-xs sm:inline-block transition-colors ${
+                pathname === '/'
+                  ? 'text-orbit-amber'
+                  : 'text-orbit-ink-faint hover:text-orbit-ink-dim'
               }`}
             >
-              THESIS
+              Overview
             </Link>
           </div>
 
-          {/* Core Decision Journey Navigation */}
           <nav
-            aria-label="Core decision journey"
-            className="flex items-center overflow-x-auto py-1 scrollbar-none gap-1 sm:gap-2"
+            aria-label="Primary"
+            className="flex flex-1 items-center justify-center gap-1 overflow-x-auto py-1 scrollbar-none"
           >
-            {PRIMARY_NAV.map((item, idx) => {
+            {PRIMARY_NAV.map((item) => {
               const active = isCurrent(item.href);
               return (
-                <div key={item.href} className="flex items-center">
-                  {idx > 0 && (
-                    <span
-                      className="mx-1 hidden font-mono text-[9px] text-orbit-border-strong md:inline-block select-none"
-                      aria-hidden="true"
-                    >
-                      →
-                    </span>
-                  )}
-                  <Link
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    className={`group relative whitespace-nowrap px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-all rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orbit-amber ${
-                      active
-                        ? 'bg-orbit-panel text-orbit-amber font-semibold shadow-xs'
-                        : 'text-orbit-ink-dim hover:bg-orbit-panel/60 hover:text-orbit-ink'
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  title={item.sublabel}
+                  className={`relative whitespace-nowrap px-2.5 py-1.5 text-xs transition-colors sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orbit-amber ${
+                    active
+                      ? 'text-orbit-ink'
+                      : 'text-orbit-ink-dim hover:text-orbit-ink'
+                  }`}
+                >
+                  {item.label}
+                  <span
+                    className={`absolute bottom-0 left-2 right-2 h-px transition-colors ${
+                      active ? 'bg-orbit-amber' : 'bg-transparent'
                     }`}
-                  >
-                    <span>{item.label}</span>
-                    {active && (
-                      <span
-                        className="absolute bottom-0 left-2.5 right-2.5 h-[2px] bg-orbit-amber"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </Link>
-                </div>
+                    aria-hidden="true"
+                  />
+                </Link>
               );
             })}
           </nav>
 
-          {/* Operational Status Badges */}
           <div className="flex items-center gap-2 shrink-0">
             {scenarioContext && (
-              <span className="hidden font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint xl:inline-block">
+              <span className="hidden text-xs text-orbit-ink-faint 2xl:inline-block">
                 {scenarioContext}
               </span>
             )}
+            <HelpMenu />
+            <ThemeToggle />
             <div
               role="status"
-              className="flex items-center gap-2 rounded-sm border border-orbit-red/40 bg-orbit-red/10 px-2.5 py-1"
-              title="Corridor Status: Hormuz Closed"
+              className="flex items-center gap-2 rounded-sm border border-orbit-red/35 bg-orbit-red-soft px-2 py-1"
+              title="Hormuz corridor unavailable in the baseline scenario"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-orbit-red animate-pulse" aria-hidden="true" />
-              <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-orbit-red">
-                HORMUZ · DISRUPTED
-              </span>
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-orbit-red"
+                aria-hidden="true"
+              />
+              <span className="hidden text-[11px] text-orbit-red sm:inline">Hormuz disrupted</span>
             </div>
           </div>
         </div>
       </header>
 
-      {/* MAIN VIEWPORT */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         {children}
       </main>
     </div>

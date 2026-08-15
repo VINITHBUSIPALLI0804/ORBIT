@@ -1,6 +1,6 @@
 const BTN = {
   primary:
-    'border border-orbit-amber bg-orbit-amber px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-orbit-bg hover:bg-orbit-amber/90 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer',
+    'border border-orbit-amber bg-orbit-amber px-6 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--orbit-bg)] hover:opacity-90 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer',
   secondary:
     'border border-orbit-border-strong px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.14em] text-orbit-ink hover:border-orbit-amber hover:text-orbit-amber transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer',
   reject:
@@ -56,7 +56,7 @@ export default function AmendControls({
 
   return (
     <section aria-label="Decision controls" className="border-t border-orbit-border pt-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-orbit-amber/50 bg-orbit-amber/5 p-5 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-orbit-amber/50 bg-orbit-amber-soft p-5 sm:p-6">
         <div>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-orbit-amber">
             AMEND & RE-SOLVE MODE

@@ -1,57 +1,149 @@
 @import "tailwindcss";
 
 /*
- * ORBIT — High-Stakes Energy Continuity Decision Intelligence
- * Global Design System Tokens
- * 
- * Palette: Obsidian dark foundation, warm bone white ink, cool slate metadata,
- * warm amber accent, and restrained red/green for physical failure/stability.
+ * ORBIT Visual Experience 2.0
+ * Dark: energy operations terminal (obsidian / navy / amber)
+ * Light: premium editorial data product (warm paper / graphite / amber)
  */
 
 :root {
+  /* Pre-boot fallback (boot script sets data-theme before paint). */
+  color-scheme: dark;
   --background: #07090e;
   --foreground: #f0ece1;
 
-  --font-geist-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-    Roboto, Helvetica, Arial, sans-serif;
-  --font-geist-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo,
-    Consolas, "Liberation Mono", monospace;
-
-  /* Surfaces */
   --orbit-bg: #07090e;
+  --orbit-bg-elevated: #0a0e16;
   --orbit-panel: #0e121b;
   --orbit-panel-raised: #131824;
   --orbit-panel-subtle: #0a0d14;
+  --orbit-glass: rgba(14, 18, 27, 0.72);
 
-  /* Hairline Borders */
   --orbit-border: #1c2333;
   --orbit-border-subtle: #141926;
   --orbit-border-strong: #2b354c;
 
-  /* Typography / Inks */
   --orbit-ink: #f0ece1;
   --orbit-ink-dim: #9aa2b1;
   --orbit-ink-faint: #636c7e;
 
-  /* Accents & States */
   --orbit-amber: #e5a138;
   --orbit-amber-muted: #b87b20;
+  --orbit-amber-soft: rgba(229, 161, 56, 0.14);
   --orbit-red: #e05252;
   --orbit-red-muted: #9e3636;
+  --orbit-red-soft: rgba(224, 82, 82, 0.12);
   --orbit-green: #4eaa7a;
   --orbit-green-muted: #337351;
+  --orbit-green-soft: rgba(78, 170, 122, 0.12);
+
+  --orbit-route-active: #4eaa7a;
+  --orbit-route-disrupted: #e05252;
+  --orbit-route-replacement: #e5a138;
+  --orbit-route-blocked: #636c7e;
+  --orbit-map-land: #2a405c;
+  --orbit-map-water: #0a1628;
+  --orbit-map-grid: rgba(99, 108, 126, 0.18);
+  --orbit-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+  --orbit-glow-amber: 0 0 40px rgba(229, 161, 56, 0.08);
+}
+
+/* Higher specificity than :root so Light always wins when selected */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #07090e;
+  --foreground: #f0ece1;
+
+  --orbit-bg: #07090e;
+  --orbit-bg-elevated: #0a0e16;
+  --orbit-panel: #0e121b;
+  --orbit-panel-raised: #131824;
+  --orbit-panel-subtle: #0a0d14;
+  --orbit-glass: rgba(14, 18, 27, 0.72);
+
+  --orbit-border: #1c2333;
+  --orbit-border-subtle: #141926;
+  --orbit-border-strong: #2b354c;
+
+  --orbit-ink: #f0ece1;
+  --orbit-ink-dim: #9aa2b1;
+  --orbit-ink-faint: #636c7e;
+
+  --orbit-amber: #e5a138;
+  --orbit-amber-muted: #b87b20;
+  --orbit-amber-soft: rgba(229, 161, 56, 0.14);
+  --orbit-red: #e05252;
+  --orbit-red-muted: #9e3636;
+  --orbit-red-soft: rgba(224, 82, 82, 0.12);
+  --orbit-green: #4eaa7a;
+  --orbit-green-muted: #337351;
+  --orbit-green-soft: rgba(78, 170, 122, 0.12);
+
+  --orbit-route-active: #4eaa7a;
+  --orbit-route-disrupted: #e05252;
+  --orbit-route-replacement: #e5a138;
+  --orbit-route-blocked: #636c7e;
+  --orbit-map-land: #2a405c;
+  --orbit-map-water: #0a1628;
+  --orbit-map-grid: rgba(99, 108, 126, 0.18);
+  --orbit-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+  --orbit-glow-amber: 0 0 40px rgba(229, 161, 56, 0.08);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --background: #f4f0e6;
+  --foreground: #1a1d24;
+
+  --orbit-bg: #f4f0e6;
+  --orbit-bg-elevated: #faf7f0;
+  --orbit-panel: #faf7f0;
+  --orbit-panel-raised: #ffffff;
+  --orbit-panel-subtle: #ebe6da;
+  --orbit-glass: rgba(250, 247, 240, 0.82);
+
+  --orbit-border: #d9d2c3;
+  --orbit-border-subtle: #e8e2d4;
+  --orbit-border-strong: #b8af9c;
+
+  --orbit-ink: #1a1d24;
+  --orbit-ink-dim: #5c6474;
+  --orbit-ink-faint: #8a91a0;
+
+  --orbit-amber: #c4841d;
+  --orbit-amber-muted: #a06b16;
+  --orbit-amber-soft: rgba(196, 132, 29, 0.12);
+  --orbit-red: #c43c3c;
+  --orbit-red-muted: #9a2e2e;
+  --orbit-red-soft: rgba(196, 60, 60, 0.1);
+  --orbit-green: #2f8a5b;
+  --orbit-green-muted: #246b47;
+  --orbit-green-soft: rgba(47, 138, 91, 0.1);
+
+  --orbit-route-active: #2f8a5b;
+  --orbit-route-disrupted: #c43c3c;
+  --orbit-route-replacement: #c4841d;
+  --orbit-route-blocked: #8a91a0;
+  --orbit-map-land: #e2d6c2;
+  --orbit-map-water: #c9dceb;
+  --orbit-map-grid: rgba(90, 100, 116, 0.16);
+  --orbit-shadow: 0 20px 40px rgba(26, 29, 36, 0.08);
+  --orbit-glow-amber: 0 0 36px rgba(196, 132, 29, 0.1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-orbit-sans);
+  --font-display: var(--font-orbit-display);
+  --font-mono: var(--font-orbit-mono);
 
   --color-orbit-bg: var(--orbit-bg);
+  --color-orbit-bg-elevated: var(--orbit-bg-elevated);
   --color-orbit-panel: var(--orbit-panel);
   --color-orbit-panel-raised: var(--orbit-panel-raised);
   --color-orbit-panel-subtle: var(--orbit-panel-subtle);
+  --color-orbit-glass: var(--orbit-glass);
   --color-orbit-border: var(--orbit-border);
   --color-orbit-border-subtle: var(--orbit-border-subtle);
   --color-orbit-border-strong: var(--orbit-border-strong);
@@ -60,29 +152,204 @@
   --color-orbit-ink-faint: var(--orbit-ink-faint);
   --color-orbit-amber: var(--orbit-amber);
   --color-orbit-amber-muted: var(--orbit-amber-muted);
+  --color-orbit-amber-soft: var(--orbit-amber-soft);
   --color-orbit-red: var(--orbit-red);
   --color-orbit-red-muted: var(--orbit-red-muted);
+  --color-orbit-red-soft: var(--orbit-red-soft);
   --color-orbit-green: var(--orbit-green);
   --color-orbit-green-muted: var(--orbit-green-muted);
+  --color-orbit-green-soft: var(--orbit-green-soft);
+  --color-orbit-route-active: var(--orbit-route-active);
+  --color-orbit-route-disrupted: var(--orbit-route-disrupted);
+  --color-orbit-route-replacement: var(--orbit-route-replacement);
+  --color-orbit-route-blocked: var(--orbit-route-blocked);
+  --color-orbit-map-land: var(--orbit-map-land);
+  --color-orbit-map-water: var(--orbit-map-water);
+  --color-orbit-map-grid: var(--orbit-map-grid);
 }
 
 html {
   background-color: var(--orbit-bg);
   color: var(--orbit-ink);
-  color-scheme: dark;
 }
 
 body {
   background-color: var(--orbit-bg);
   color: var(--orbit-ink);
-  font-family: var(--font-geist-sans);
-  /* Operational metrics are read as instrument dials, not prose */
+  font-family: var(--font-orbit-sans), ui-sans-serif, system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Operational tabular scrollbars */
+.font-display {
+  font-family: var(--font-orbit-display), ui-serif, Georgia, serif;
+}
+
+.font-mono {
+  font-family: var(--font-orbit-mono), ui-monospace, monospace;
+}
+
+/* Atmosphere */
+.orbit-atmosphere {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, var(--orbit-amber-soft), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(78, 170, 122, 0.04), transparent 50%),
+    var(--orbit-bg);
+}
+
+[data-theme="light"] .orbit-atmosphere {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgba(196, 132, 29, 0.08), transparent 55%),
+    radial-gradient(ellipse 50% 35% at 90% 10%, rgba(47, 138, 91, 0.05), transparent 50%),
+    linear-gradient(180deg, #f7f3ea 0%, var(--orbit-bg) 40%);
+}
+
+.orbit-panel-depth {
+  background: var(--orbit-panel);
+  border: 1px solid var(--orbit-border);
+  box-shadow: var(--orbit-shadow);
+}
+
+.orbit-glass {
+  background: var(--orbit-glass);
+  border: 1px solid var(--orbit-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Premium operational tables */
+.orbit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.orbit-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--orbit-panel-raised);
+  border-bottom: 1px solid var(--orbit-border-strong);
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+  font-family: var(--font-orbit-mono), monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--orbit-ink-faint);
+}
+
+.orbit-table tbody td {
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--orbit-border-subtle);
+  font-size: 0.8125rem;
+  color: var(--orbit-ink);
+  vertical-align: middle;
+}
+
+.orbit-table tbody tr {
+  transition: background-color 160ms ease;
+}
+
+.orbit-table tbody tr:hover {
+  background: var(--orbit-panel-raised);
+}
+
+.orbit-table .num {
+  text-align: right;
+  font-family: var(--font-orbit-mono), monospace;
+}
+
+/* Status badges */
+.orbit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--orbit-border);
+  font-family: var(--font-orbit-mono), monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.orbit-badge-amber {
+  border-color: color-mix(in srgb, var(--orbit-amber) 45%, transparent);
+  background: var(--orbit-amber-soft);
+  color: var(--orbit-amber);
+}
+
+.orbit-badge-red {
+  border-color: color-mix(in srgb, var(--orbit-red) 45%, transparent);
+  background: var(--orbit-red-soft);
+  color: var(--orbit-red);
+}
+
+.orbit-badge-green {
+  border-color: color-mix(in srgb, var(--orbit-green) 45%, transparent);
+  background: var(--orbit-green-soft);
+  color: var(--orbit-green);
+}
+
+/* Motion */
+@keyframes orbit-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes orbit-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes orbit-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes orbit-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes orbit-resolve-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbit-animate-fade-up {
+  animation: orbit-fade-up 0.55s ease-out both;
+}
+
+.orbit-route-flow {
+  stroke-dasharray: 6 6;
+  animation: orbit-dash 1.2s linear infinite;
+}
+
+.orbit-resolve-spinner {
+  animation: orbit-resolve-spin 0.8s linear infinite;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -101,12 +368,81 @@ body {
   background: var(--orbit-ink-faint);
 }
 
-/* Reduced motion preference */
+/* MapLibre overrides — fit ORBIT theme chrome.
+ * MapLibre sets `.maplibregl-map { position: relative }`, which overrides
+ * Tailwind `absolute inset-0` on the map container and collapses height to 0.
+ * Always size the map node via an explicit full-size wrapper instead.
+ */
+.maplibregl-map {
+  font: inherit;
+  width: 100%;
+  height: 100%;
+}
+
+.maplibregl-ctrl-group {
+  background: var(--orbit-panel) !important;
+  border: 1px solid var(--orbit-border) !important;
+  box-shadow: none !important;
+}
+
+.maplibregl-ctrl-group button {
+  background-color: transparent !important;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--orbit-border) !important;
+}
+
+.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon,
+.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon,
+.maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon {
+  filter: var(--orbit-map-ctrl-filter, invert(0.85));
+}
+
+/* HTML geography labels (no remote glyph CDN) */
+.orbit-geo-label {
+  font-family: var(--font-orbit-mono), ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--orbit-ink-dim);
+  text-shadow:
+    0 0 4px var(--orbit-bg),
+    0 1px 2px var(--orbit-bg),
+    0 -1px 2px var(--orbit-bg);
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0.85;
+  user-select: none;
+}
+
+[data-theme="light"] .orbit-geo-label {
+  color: #5c6474;
+  text-shadow:
+    0 0 4px #f4f0e6,
+    0 1px 2px rgba(244, 240, 230, 0.9);
+}
+
+[data-theme="light"] {
+  --orbit-map-ctrl-filter: invert(0.15);
+}
+
+[data-theme="dark"] {
+  --orbit-map-ctrl-filter: invert(0.85);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
+  *,
+  ::before,
+  ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .orbit-route-flow {
+    animation: none !important;
   }
 }

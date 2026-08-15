@@ -27,33 +27,42 @@ export default function DecisionComparison({
   const costDeltaUsd = amended.costUsd - original.costUsd;
   const preserved = removed[0]?.description;
 
-  const rows: Array<{ label: string; original: string; amended: string; highlight?: boolean }> = [
+  const rows: Array<{
+    label: string;
+    original: string;
+    amended: string;
+    delta?: string;
+    highlight?: boolean;
+  }> = [
     {
-      label: 'PROJECTED FIRST BREACH',
+      label: 'Projected first breach',
       original: dtfbLabel(original.dtfb),
       amended: dtfbLabel(amended.dtfb),
       highlight: true,
     },
     {
-      label: 'CONTINUITY EXTENSION',
+      label: 'Continuity extension',
       original: signedDays(original.daysGained),
       amended: signedDays(amended.daysGained),
+      delta: daysDelta === 0 ? '0' : daysDelta > 0 ? `+${daysDelta}d` : `${daysDelta}d`,
       highlight: true,
     },
     {
-      label: 'SUPPLY COVERAGE',
+      label: 'Supply coverage',
       original: `${original.coveragePct.toFixed(1)}%`,
       amended: `${amended.coveragePct.toFixed(1)}%`,
+      delta: `${(amended.coveragePct - original.coveragePct).toFixed(1)} pp`,
     },
     {
-      label: 'VOLUME SHORTFALL',
+      label: 'Volume shortfall',
       original: `${original.shortfallKbd.toFixed(1)} kbd`,
       amended: `${amended.shortfallKbd.toFixed(1)} kbd`,
     },
     {
-      label: 'INCREMENTAL COST',
+      label: 'Incremental cost',
       original: formatUsdM(original.costUsd),
       amended: formatUsdM(amended.costUsd),
+      delta: formatUsdM(costDeltaUsd),
     },
   ];
 
@@ -70,40 +79,89 @@ export default function DecisionComparison({
   if (costDeltaUsd < 0) tradeOff.push(`Reduces programme spend by ${formatUsdM(Math.abs(costDeltaUsd))}`);
 
   return (
-    <section aria-labelledby="comparison-heading" className="border-t border-orbit-border pt-10">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-orbit-border pb-3">
+    <section
+      aria-labelledby="comparison-heading"
+      className="border border-orbit-border bg-orbit-panel orbit-animate-fade-up"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-orbit-border px-5 py-4 sm:px-6">
         <h2
           id="comparison-heading"
           className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-orbit-amber"
         >
-          RE-SOLVED CONSEQUENCE OF AMENDMENT
+          Re-solved consequence of amendment
         </h2>
         <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-orbit-ink-faint">
-          Deterministic Re-Evaluation
+          Original vs amended
         </span>
       </div>
 
-      <div className="mt-4 overflow-x-auto border border-orbit-border bg-orbit-panel">
-        <table className="w-full min-w-[480px] text-xs">
+      {/* Visual delta strip */}
+      <div className="grid grid-cols-2 gap-px border-b border-orbit-border bg-orbit-border sm:grid-cols-4">
+        <div className="bg-orbit-panel p-4">
+          <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+            DTFB original
+          </p>
+          <p className="mt-1 font-display text-2xl tabular-nums text-orbit-ink">
+            {original.dtfb !== null ? Math.round(original.dtfb) : '—'}
+          </p>
+        </div>
+        <div className="bg-orbit-amber-soft p-4">
+          <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-amber">
+            DTFB amended
+          </p>
+          <p className="mt-1 font-display text-2xl tabular-nums text-orbit-amber">
+            {amended.dtfb !== null ? Math.round(amended.dtfb) : '—'}
+          </p>
+        </div>
+        <div className="bg-orbit-panel p-4">
+          <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+            Continuity Δ
+          </p>
+          <p
+            className={`mt-1 font-mono text-2xl tabular-nums ${
+              daysDelta < 0 ? 'text-orbit-red' : 'text-orbit-green'
+            }`}
+          >
+            {daysDelta > 0 ? `+${daysDelta}` : daysDelta}d
+          </p>
+        </div>
+        <div className="bg-orbit-panel p-4">
+          <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
+            Cost Δ
+          </p>
+          <p className="mt-1 font-mono text-xl tabular-nums text-orbit-ink">
+            {formatUsdM(costDeltaUsd)}
+          </p>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="orbit-table min-w-[520px]">
           <thead>
-            <tr className="border-b border-orbit-border bg-orbit-panel-raised font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-faint">
-              <th scope="col" className="px-4 py-3 text-left font-normal">Metric</th>
-              <th scope="col" className="px-4 py-3 text-right font-normal">Original System Plan</th>
-              <th scope="col" className="px-4 py-3 text-right font-semibold text-orbit-amber">Amended Custom Plan</th>
+            <tr>
+              <th scope="col">Metric</th>
+              <th scope="col" className="num">
+                Original
+              </th>
+              <th scope="col" className="num">
+                Amended
+              </th>
+              <th scope="col" className="num">
+                Delta
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-orbit-border/60">
+          <tbody>
             {rows.map((r) => (
-              <tr key={r.label} className="transition-colors hover:bg-orbit-panel-raised/50">
-                <td className="px-4 py-3 font-mono text-[10px] uppercase tracking-[0.08em] text-orbit-ink-dim">
+              <tr key={r.label}>
+                <td className="font-mono text-[10px] uppercase tracking-[0.08em] text-orbit-ink-dim">
                   {r.label}
                 </td>
-                <td className="px-4 py-3 text-right font-mono tabular-nums text-orbit-ink">
-                  {r.original}
-                </td>
-                <td className={`px-4 py-3 text-right font-mono tabular-nums font-semibold ${r.highlight ? 'text-orbit-amber' : 'text-orbit-ink'}`}>
+                <td className="num text-orbit-ink-dim">{r.original}</td>
+                <td className={`num font-semibold ${r.highlight ? 'text-orbit-amber' : 'text-orbit-ink'}`}>
                   {r.amended}
                 </td>
+                <td className="num text-orbit-ink-faint">{r.delta ?? '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -111,13 +169,14 @@ export default function DecisionComparison({
       </div>
 
       {tradeOff.length > 0 && (
-        <div role="note" className="mt-4 border-l-3 border-orbit-amber bg-orbit-panel-raised p-4 sm:p-5">
+        <div
+          role="note"
+          className="border-t border-orbit-border border-l-2 border-l-orbit-amber bg-orbit-panel-raised p-4 sm:p-5"
+        >
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-orbit-amber">
-            EXECUTIVE TRADE-OFF EVALUATION
+            Executive trade-off
           </p>
-          <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-orbit-ink">
-            {tradeOff.join(' · ')}
-          </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-orbit-ink">{tradeOff.join(' · ')}</p>
         </div>
       )}
     </section>

@@ -216,13 +216,50 @@ export default function DecisionEngine() {
               RESPONSE AUTHORIZATION · STAGE 04
             </p>
           </div>
-          <h1 className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight text-orbit-ink">
+          <h1 className="mt-1 font-display text-3xl tracking-tight text-orbit-ink sm:text-4xl lg:text-5xl">
             What should we do?
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-orbit-ink-dim max-w-3xl">
             Evaluate ORBIT&apos;s recommended response. Selectively amend specific actions to observe the
             re-solved physical consequences, then approve or reject the plan for execution.
           </p>
+
+          {/* Action sequence spine */}
+          <ol className="mt-6 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
+            {(
+              [
+                { key: 'recommend', label: 'Recommend', on: true },
+                { key: 'amend', label: 'Amend', on: mode === 'amend' || removedCount > 0 },
+                {
+                  key: 'resolve',
+                  label: 'Re-solve',
+                  on: mode === 'amend' && removedCount > 0,
+                },
+                {
+                  key: 'decide',
+                  label: 'Approve / Reject',
+                  on: mode === 'approved' || mode === 'rejected',
+                },
+              ] as const
+            ).map((step, idx) => (
+              <li key={step.key} className="flex items-center gap-2">
+                {idx > 0 && (
+                  <span className="text-orbit-border-strong" aria-hidden="true">
+                    →
+                  </span>
+                )}
+                <span
+                  className={`border px-2.5 py-1 transition-colors ${
+                    step.on
+                      ? 'border-orbit-amber bg-orbit-amber-soft text-orbit-amber'
+                      : 'border-orbit-border text-orbit-ink-faint'
+                  }`}
+                >
+                  {step.label}
+                </span>
+              </li>
+            ))}
+          </ol>
         </header>
 
         {terminal ? (
@@ -268,6 +305,28 @@ export default function DecisionEngine() {
                   removedCount={removedCount}
                   onRemove={removeAction}
                 />
+
+                {/* Visible recalculation cue when amending */}
+                {mode === 'amend' && removedCount > 0 && (
+                  <div
+                    role="status"
+                    className="flex items-center gap-3 border border-orbit-amber/40 bg-orbit-amber-soft px-4 py-3"
+                  >
+                    <span
+                      className="inline-block h-4 w-4 rounded-full border-2 border-orbit-amber border-t-transparent orbit-resolve-spinner"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-orbit-amber">
+                        ORBIT re-solving consequences
+                      </p>
+                      <p className="mt-0.5 text-xs text-orbit-ink-dim">
+                        {removedCount} action{removedCount === 1 ? '' : 's'} removed · comparing
+                        amended plan against original {source.strategyName} metrics.
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 {/* 4. RE-SOLVED TRADE-OFF COMPARISON */}
                 {mode === 'amend' && amendedResult && originalComparison && (

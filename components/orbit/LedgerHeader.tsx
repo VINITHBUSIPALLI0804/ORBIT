@@ -22,9 +22,9 @@ export default function LedgerHeader({
           ACCOUNTABILITY & AUDIT TRAIL · STAGE 05
         </p>
       </div>
-      <h1 className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight text-orbit-ink">
-        What did we decide?
-      </h1>
+          <h1 className="mt-1 font-display text-3xl tracking-tight text-orbit-ink sm:text-4xl lg:text-5xl">
+            What did we decide?
+          </h1>
       <p className="mt-2 text-sm leading-relaxed text-orbit-ink-dim max-w-3xl">
         Official record of authorized continuity responses, frozen physical assumptions,
         projected failure dates, and recorded executive rationale.

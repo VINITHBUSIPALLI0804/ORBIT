@@ -31,7 +31,7 @@ export default function CommandPrimary({ solved }: { solved: SolvedState }) {
           </p>
           {breached ? (
             <div className="mt-1 flex items-baseline gap-3">
-              <span className="text-7xl sm:text-8xl lg:text-9xl font-light tracking-tight tabular-nums text-orbit-ink">
+              <span className="text-7xl sm:text-8xl lg:text-9xl font-display tracking-tight tabular-nums text-orbit-ink">
                 {Math.round(solved.daysToFirstBreach!)}
               </span>
               <span className="font-mono text-lg uppercase tracking-[0.16em] text-orbit-ink-dim">
