@@ -119,7 +119,12 @@ export default function ScenarioLab() {
   ];
 
   return (
-    <OrbitShell>
+    <OrbitShell
+      links={[
+        { href: '/network', label: 'Network & Exposure' },
+        { href: '/decide', label: 'Decision Engine' },
+      ]}
+    >
       <div className="space-y-12 sm:space-y-16">
         <header className="space-y-1.5 border-b border-orbit-border pb-6">
           <h1 className="font-mono text-sm font-semibold uppercase tracking-[0.18em] text-orbit-ink">
