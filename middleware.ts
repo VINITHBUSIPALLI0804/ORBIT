@@ -5,34 +5,33 @@ const PUBLIC_PATHS = [
   '/',
   '/login',
   '/register',
-
-  // ORBIT pages
   '/video',
-  '/command',
-  '/network',
-  '/simulate',
-  '/maplibre',
-  '/decide',
-  '/ledger',
-  '/help',
-
-  // Authentication
   '/api/auth',
-
-  // Static assets
   '/_next',
   '/favicon.ico',
   '/geo',
   '/maplibre',
+  '/images',
+  '/icons',
   '/logo.webp',
   '/logo.png',
+  '/explanation.mp4',
 ];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Always allow public pages and static assets
+  if (pathname === '/explanation.mp4') {
+    return NextResponse.next();
+  }
+
   if (
+    pathname === '/favicon.ico' ||
+    pathname.startsWith('/images/') ||
+    pathname.startsWith('/icons/') ||
+    pathname.startsWith('/_next/') ||
+    pathname.startsWith('/geo/') ||
+    pathname.startsWith('/maplibre/') ||
     PUBLIC_PATHS.some(
       (path) => pathname === path || pathname.startsWith(path + '/')
     )
@@ -44,10 +43,7 @@ export function middleware(request: NextRequest) {
 
   if (!sessionToken) {
     if (pathname.startsWith('/api/')) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const loginUrl = new URL('/login', request.url);
@@ -61,6 +57,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next|favicon.ico|maplibre/).*)',
+    '/((?!_next|favicon.ico|images/|icons/|geo/|maplibre/|.*\\.(?:ico|png|jpg|jpeg|gif|svg|webp|mp4|webm|ogg|mp3|wav|woff|woff2|ttf|otf|css|js|map)).*)',
   ],
 };
