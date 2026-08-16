@@ -2,39 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import OrbitShell from '@/components/orbit/OrbitShell';
 import { METRICS } from '@/lib/explain/metrics';
+import Walkthrough from '@/components/explain/Walkthrough';
 
 export const metadata: Metadata = {
   title: 'ORBIT · Help Center',
   description: 'Plain-English explanations of ORBIT concepts, metrics, and workflow.',
 };
-
-const WORKFLOW = [
-  {
-    step: 1,
-    title: 'Network',
-    description: 'See the physical supply network: suppliers, routes, ports, storage, and refineries. Understand where the dependency sits.',
-  },
-  {
-    step: 2,
-    title: 'Command Center',
-    description: 'Read the current operating picture: how many days until the first facility breaches its minimum threshold, and what is at risk.',
-  },
-  {
-    step: 3,
-    title: 'Scenario',
-    description: 'Stress-test disruption length and market conditions. See how continuity and cost change across different durations.',
-  },
-  {
-    step: 4,
-    title: 'Decision',
-    description: 'Review ORBIT\'s recommended response. Modify specific actions to see how the consequences change, then approve or reject.',
-  },
-  {
-    step: 5,
-    title: 'Ledger',
-    description: 'The auditable record of what was decided, why, and under which assumptions.',
-  },
-];
 
 const GLOSSARY = [
   {
@@ -111,6 +84,7 @@ export default function HelpPage() {
 
   return (
     <OrbitShell title="Help Center" atmosphere={false}>
+      <Walkthrough />
       <div className="mx-auto max-w-3xl space-y-12">
         <header className="space-y-3">
           <h1 className="font-display text-3xl text-orbit-ink sm:text-4xl">Help Center</h1>
@@ -139,6 +113,20 @@ export default function HelpPage() {
             <p className="text-sm leading-relaxed text-orbit-ink-dim">
               At every step, ORBIT provides analysis. The human operator makes the decision.
             </p>
+            <p className="text-sm leading-relaxed text-orbit-ink-dim">
+              <strong>The Hormuz problem:</strong> The Strait of Hormuz handles ~20% of global oil flow. A closure forces cargo
+              onto longer routes (Cape of Good Hope, Red Sea), creating a transit gap of days to weeks. Working inventory
+              must bridge this gap until replacement cargo arrives. If inventory is insufficient, refineries breach their
+              minimum operating thresholds.
+            </p>
+            <p className="text-sm leading-relaxed text-orbit-ink-dim">
+              <strong>How ORBIT converts disruption into a decision:</strong> ORBIT models the physical supply chain
+              (suppliers → routes → ports → storage → refineries → demand), calculates day-by-day inventory drawdown
+              under disruption, identifies the first facility to breach its minimum operating threshold (Days Until First Breach),
+              evaluates response strategies (reroutes, inventory releases, grade substitutions), and presents a ranked
+              recommendation. The human operator reviews, optionally amends, re-solves, and decides — creating an auditable
+              record in the Continuity Ledger.
+            </p>
           </div>
         </section>
 
@@ -151,18 +139,123 @@ export default function HelpPage() {
           </p>
         </section>
 
+        {/* Core Terms */}
+        <section className="space-y-4">
+          <h2 className="text-lg font-semibold text-orbit-ink">Core Terms</h2>
+          <p className="text-sm text-orbit-ink-dim">
+            Primary labels use full terms. Abbreviations are shown as secondary metadata.
+          </p>
+          <div className="space-y-3">
+            {[
+              {
+                term: 'Days Until First Breach (DTFB)',
+                definition: 'The projected number of days until usable crude inventory at a binding facility falls below its minimum sustainable operating requirement.',
+                why: 'This is the earliest physical continuity failure under the current disruption and response plan.',
+              },
+              {
+                term: 'Transit Gap',
+                definition: 'The number of days between the last disrupted cargo arrival and the first viable replacement cargo arrival.',
+                why: 'Inventory must physically cover this window. If it cannot, facilities risk crossing minimum run thresholds.',
+              },
+              {
+                term: 'Inventory Bridge',
+                definition: 'The physical buffer of working crude inventory that covers the transit gap between disrupted and replacement cargo arrivals.',
+                why: 'This is the only physical buffer that can span the arrival differential until new cargoes land.',
+              },
+              {
+                term: 'Replacement Supply',
+                definition: 'Crude cargoes sourced from alternative corridors (e.g., Cape of Good Hope, Red Sea, Pipeline) when the primary corridor is disrupted.',
+                why: 'Replacement supply has longer transit times, creating the transit gap that inventory must bridge.',
+              },
+              {
+                term: 'Refinery Run Rate',
+                definition: 'The daily crude processing rate of a refinery, bounded by a minimum sustainable operating threshold and a nameplate maximum.',
+                why: 'When inventory falls below the minimum run rate, the refinery must curtail or shut down units.',
+              },
+              {
+                term: 'Shortfall',
+                definition: 'The daily crude volume (thousand barrels per day) that remains unmet after disruption and any selected response.',
+                why: 'Shortfall drives inventory drawdown and eventual facility risk.',
+              },
+              {
+                term: 'Coverage',
+                definition: 'The percentage of planned crude demand that remains fulfilled under the current scenario and response.',
+                why: 'Shows how much of the system\'s planned supply still works after disruption and mitigation.',
+              },
+              {
+                term: 'Cost',
+                definition: 'The incremental response cost — estimated additional USD cost of mitigation actions such as reroutes and inventory release relative to doing nothing.',
+                why: 'Continuity gains must be weighed against cost. The operator decides if the cost is justified.',
+              },
+              {
+                term: 'Operational Continuity Index (OCI)',
+                definition: 'A 0–100 composite resilience score from supply diversity, route diversity, and inventory cover.',
+                why: 'It gives leaders a single continuity signal without hiding the underlying drivers. Compare before/after a response.',
+              },
+              {
+                term: 'Supplier Concentration (HHI)',
+                definition: 'Herfindahl–Hirschman Index of supplier volume shares. Higher means more dependency on fewer suppliers.',
+                why: 'A concentrated supplier base means one disruption can remove a large share of available supply.',
+              },
+              {
+                term: 'Route Concentration (HHI)',
+                definition: 'Concentration index of route/corridor volume shares. Heavy reliance on one corridor creates structural exposure.',
+                why: 'A concentrated corridor base (e.g., Hormuz) means one disruption can sever most supply.',
+              },
+              {
+                term: 'Slate Compatibility',
+                definition: 'Whether a crude grade fits a refinery\'s operating envelope (API gravity, sulphur content). A cheaper or nearer cargo is useless if the refinery cannot run it.',
+                why: 'Metallurgical constraints block incompatible supplier–facility pairs, reducing effective replacement supply.',
+              },
+              {
+                term: 'Metallurgical Constraint',
+                definition: 'Physical property limits (API gravity range, max sulphur) that define which crude grades a refinery can process.',
+                why: 'These hard physical bounds determine which replacement grades are actually usable at each facility.',
+              },
+              {
+                term: 'Binding Constraint',
+                definition: 'The specific facility and limitation (inventory, slate, throughput) that drives the first breach in the current solve.',
+                why: 'Identifies exactly where and why continuity fails first, focusing the response where it matters most.',
+              },
+            ].map((item, idx) => (
+              <article key={idx} className="border border-orbit-border bg-orbit-panel p-4">
+                <h3 className="text-sm font-medium text-orbit-ink">{item.term}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-orbit-ink-dim">{item.definition}</p>
+                <p className="mt-2 text-sm leading-relaxed text-orbit-ink-dim">
+                  <span className="font-medium text-orbit-ink">Why it matters: </span>
+                  {item.why}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
         {/* Workflow */}
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold text-orbit-ink">The ORBIT workflow</h2>
+          <h2 className="text-lg font-semibold text-orbit-ink">The ORBIT Workflow</h2>
+          <p className="text-sm text-orbit-ink-dim">
+            A linear chain from disruption to auditable decision:
+          </p>
           <ol className="space-y-3">
-            {WORKFLOW.map((step) => (
+            {[
+              { step: 1, title: 'Disruption', desc: 'A corridor (e.g., Hormuz) becomes unavailable for a defined duration.' },
+              { step: 2, title: 'Network Impact', desc: 'Routes through the disrupted corridor are severed. Active supply is cut.' },
+              { step: 3, title: 'Exposure', desc: 'Facilities losing supply begin drawing down inventory. First breach is projected.' },
+              { step: 4, title: 'Scenario', desc: 'The operator adjusts disruption duration, market conditions, and replacement availability.' },
+              { step: 5, title: 'Consequence', desc: 'ORBIT re-solves: DTFB, transit gap, coverage, shortfall, cost, and affected facilities update.' },
+              { step: 6, title: 'Recommendation', desc: 'ORBIT ranks strategies by continuity gain per incremental cost. Top strategy is presented.' },
+              { step: 7, title: 'Amend', desc: 'The operator may remove specific actions (reroutes, releases, substitutions) from the plan.' },
+              { step: 8, title: 'Re-solve', desc: 'ORBIT recalculates physical consequences of the amended plan (DTFB, coverage, cost update).' },
+              { step: 9, title: 'Human Decision', desc: 'The operator Approves (authorizes execution) or Rejects (sends back for alternatives).' },
+              { step: 10, title: 'Continuity Ledger', desc: 'The decision — original plan, amendments, rationale, frozen assumptions, timestamp — is frozen in the Ledger.' },
+            ].map((step) => (
               <li key={step.step} className="flex gap-4 border border-orbit-border bg-orbit-panel p-4">
                 <span className="text-xs font-semibold text-orbit-amber shrink-0 w-5">
                   {step.step}.
                 </span>
                 <div>
                   <p className="text-sm font-medium text-orbit-ink">{step.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-orbit-ink-dim">{step.description}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-orbit-ink-dim">{step.desc}</p>
                 </div>
               </li>
             ))}
@@ -324,6 +417,294 @@ export default function HelpPage() {
                 )}
               </article>
             ))}
+          </div>
+        </section>
+
+        {/* Map Guide */}
+        <section className="space-y-4">
+          <h2 className="text-lg font-semibold text-orbit-ink">Map Guide</h2>
+          <p className="text-sm text-orbit-ink-dim">
+            The map shows the physical crude supply network from suppliers through shipping routes to refineries.
+            Click any element to see details in the inspector panel.
+          </p>
+          <div className="space-y-3">
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Map Layers</h3>
+              <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                <div className="flex items-start gap-3">
+                  <span className="w-3 h-3 rounded-full shrink-0 mt-0.5 bg-orbit-green" />
+                  <div>
+                    <p className="font-medium text-orbit-ink">Active route</p>
+                    <p className="text-xs text-orbit-ink-dim">Currently carrying crude supply on open corridors.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="w-3 h-3 rounded-full shrink-0 mt-0.5 bg-orbit-red" />
+                  <div>
+                    <p className="font-medium text-orbit-ink">Disrupted route</p>
+                    <p className="text-xs text-orbit-ink-dim">Unavailable due to the Hormuz corridor closure.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="w-3 h-3 rounded-full shrink-0 mt-0.5 bg-orbit-amber" />
+                  <div>
+                    <p className="font-medium text-orbit-ink">Replacement route</p>
+                    <p className="text-xs text-orbit-ink-dim">Alternative supply path (Cape of Good Hope, Red Sea, Pipeline).</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="w-3 h-3 rounded-full shrink-0 mt-0.5 bg-orbit-ink-faint" />
+                  <div>
+                    <p className="font-medium text-orbit-ink">Incompatible route</p>
+                    <p className="text-xs text-orbit-ink-dim">Cannot be used due to crude compatibility constraints.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Map Markers</h3>
+              <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                <div className="flex items-start gap-3">
+                  <span className="text-orbit-ink-dim">◆</span>
+                  <div>
+                    <p className="font-medium text-orbit-ink">Supplier</p>
+                    <p className="text-xs text-orbit-ink-dim">Crude source with grade, volume, API gravity, sulphur.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="text-orbit-ink">●</span>
+                  <div>
+                    <p className="font-medium text-orbit-ink">Port</p>
+                    <p className="text-xs text-orbit-ink-dim">Loading or discharge terminal with throughput capacity.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="text-orbit-amber">▲</span>
+                  <div>
+                    <p className="font-medium text-orbit-ink">Refinery</p>
+                    <p className="text-xs text-orbit-ink-dim">Processing facility with risk status and minimum run rate.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="text-orbit-green">■</span>
+                  <div>
+                    <p className="font-medium text-orbit-ink">Storage</p>
+                    <p className="text-xs text-orbit-ink-dim">Tank farm with usable inventory and minimum operating level.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="text-orbit-red">⬤</span>
+                  <div>
+                    <p className="font-medium text-orbit-ink">Hormuz Strait</p>
+                    <p className="text-xs text-orbit-ink-dim">Critical chokepoint — disrupted in active scenario.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className="text-orbit-ink-faint">○</span>
+                  <div>
+                    <p className="font-medium text-orbit-ink">Demand</p>
+                    <p className="text-xs text-orbit-ink-dim">Refinery demand center location.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Route Particles</h3>
+              <p className="mt-2 text-sm text-orbit-ink-dim">
+                Animated dots moving along routes indicate flow direction and volume. Disrupted routes show fewer, slower particles.
+                Red particles = disrupted flow. Amber particles = replacement flow. Green particles = active flow.
+              </p>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Corridors</h3>
+              <p className="mt-2 text-sm text-orbit-ink-dim">
+                Shipping corridors group routes by geographic path: Hormuz (disrupted), Red Sea, Cape of Good Hope, Suez, Pipeline/Fujairah.
+                Filter by corridor using the map controls.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Chart Guide */}
+        <section className="space-y-4">
+          <h2 className="text-lg font-semibold text-orbit-ink">Chart Guide</h2>
+          <p className="text-sm text-orbit-ink-dim">
+            Each chart supports a specific decision. Below: what it shows, why it matters, and how to read it.
+          </p>
+          <div className="space-y-3">
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Transit Gap Timeline</h3>
+              <div className="mt-2 space-y-2 text-sm text-orbit-ink-dim">
+                <p><span className="font-medium text-orbit-ink">What it shows: </span>The physical arrival differential — original disrupted flow (gray), the gap (amber), and replacement flow (amber). The gap is the number of days inventory must bridge.</p>
+                <p><span className="font-medium text-orbit-ink">Why it matters: </span>This is the physical window that working inventory must cover. If the gap exceeds usable inventory, a facility breaches.</p>
+                <p><span className="font-medium text-orbit-ink">How to read it: </span>Original flow ends at disrupted transit days. Replacement flow starts at replacement transit days. The amber band between them is the gap — inventory must cover this many days.</p>
+              </div>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Binding Facility Inventory Trajectory</h3>
+              <div className="mt-2 space-y-2 text-sm text-orbit-ink-dim">
+                <p><span className="font-medium text-orbit-ink">What it shows: </span>Projected usable inventory at the facility driving the first breach, day by day.</p>
+                <p><span className="font-medium text-orbit-ink">Why it matters: </span>Shows exactly when and why the first breach occurs. The horizontal line marks the minimum operating threshold.</p>
+                <p><span className="font-medium text-orbit-ink">How to read it: </span>Green = above planned throughput. Amber = curtailing (below plan, above minimum). Red = breached (below minimum). The intersection with the red line is the first breach day (DTFB).</p>
+              </div>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Scenario Comparison</h3>
+              <div className="mt-2 space-y-2 text-sm text-orbit-ink-dim">
+                <p><span className="font-medium text-orbit-ink">What it shows: </span>Days Until First Breach, Supply Coverage, and Response Cost across disruption durations.</p>
+                <p><span className="font-medium text-orbit-ink">Why it matters: </span>Shows how extending the closure changes the operational picture. Supports scenario planning.</p>
+                <p><span className="font-medium text-orbit-ink">How to read it: </span>Each bar is a scenario duration. Higher DTFB = more time. Higher coverage = more supply fulfilled. Lower cost = cheaper response. Look for the knee in the curve.</p>
+              </div>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Strategy Cost/Continuity Frontier</h3>
+              <div className="mt-2 space-y-2 text-sm text-orbit-ink-dim">
+                <p><span className="font-medium text-orbit-ink">What it shows: </span>Incremental cost vs. continuity gain (days gained) for each strategy.</p>
+                <p><span className="font-medium text-orbit-ink">Why it matters: </span>Supports the recommendation decision — the optimal strategy maximizes days gained per dollar.</p>
+                <p><span className="font-medium text-orbit-ink">How to read it: </span>Each point is a strategy. Further right = more continuity gained. Higher up = more expensive. The top-right frontier represents best trade-offs. The recommended strategy is highlighted.</p>
+              </div>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Concentration Charts (Supplier / Route)</h3>
+              <div className="mt-2 space-y-2 text-sm text-orbit-ink-dim">
+                <p><span className="font-medium text-orbit-ink">What it shows: </span>Volume share distribution across suppliers or corridors. Uses Herfindahl–Hirschman Index (HHI).</p>
+                <p><span className="font-medium text-orbit-ink">Why it matters: </span>High concentration (few large segments) means higher structural risk — one disruption removes more supply.</p>
+                <p><span className="font-medium text-orbit-ink">How to read it: </span>Few large slices = high concentration = high risk. Many small slices = diversified = resilient. Compare before/after a response to see if concentration improved.</p>
+              </div>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Inventory Expiration / Expiration Timeline</h3>
+              <div className="mt-2 space-y-2 text-sm text-orbit-ink-dim">
+                <p><span className="font-medium text-orbit-ink">What it shows: </span>Day-by-day inventory drawdown at each facility, with replacement cargo arrivals marked.</p>
+                <p><span className="font-medium text-orbit-ink">Why it matters: </span>Shows exactly when each facility crosses its minimum threshold, and which cargo arrivals extend the timeline.</p>
+                <p><span className="font-medium text-orbit-ink">How to read it: </span>Each line is a facility. Downward slope = drawdown. Upward jumps = cargo arrivals. Crossing the red line = breach. Compare with/without a response to see the effect.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Status Guide */}
+        <section className="space-y-4">
+          <h2 className="text-lg font-semibold text-orbit-ink">Status Guide</h2>
+          <div className="space-y-3">
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Facility Operational Status</h3>
+              <div className="mt-3 grid grid-cols-3 gap-3 text-sm">
+                <div className="flex items-start gap-3 p-3 border border-orbit-green/30 bg-orbit-green/5 rounded">
+                  <span className="w-2 h-2 rounded-full bg-orbit-green shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-green">Stable</p>
+                    <p className="text-xs text-orbit-ink-dim">Meets full planned throughput.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 border border-orbit-amber/30 bg-orbit-amber/5 rounded">
+                  <span className="w-2 h-2 rounded-full bg-orbit-amber shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-amber">Curtailing</p>
+                    <p className="text-xs text-orbit-ink-dim">Below plan but above minimum.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 border border-orbit-red/30 bg-orbit-red/5 rounded">
+                  <span className="w-2 h-2 rounded-full bg-orbit-red shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-red">Breached</p>
+                    <p className="text-xs text-orbit-ink-dim">Falls below minimum operating threshold.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Alert Severity</h3>
+              <div className="mt-3 grid grid-cols-3 gap-3 text-sm">
+                <div className="flex items-start gap-3 p-3 border border-orbit-red/30 bg-orbit-red/5 rounded">
+                  <span className="w-2 h-2 rounded-full bg-orbit-red shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-red">Critical</p>
+                    <p className="text-xs text-orbit-ink-dim">Immediate action required — active impact.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 border border-orbit-amber/30 bg-orbit-amber/5 rounded">
+                  <span className="w-2 h-2 rounded-full bg-orbit-amber shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-amber">High</p>
+                    <p className="text-xs text-orbit-ink-dim">Near-term risk — monitor closely.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 border border-orbit-border-strong/30 bg-orbit-border/5 rounded">
+                  <span className="w-2 h-2 rounded-full bg-orbit-ink-faint shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-ink-dim">Medium</p>
+                    <p className="text-xs text-orbit-ink-dim">Elevated awareness — track trend.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Decision Lifecycle</h3>
+              <div className="mt-3 grid grid-cols-4 gap-3 text-sm">
+                <div className="flex items-start gap-3 p-3 border border-orbit-amber/30 bg-orbit-amber/5 rounded">
+                  <span className="w-2 h-2 rounded-full bg-orbit-amber shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-amber">Recommended</p>
+                    <p className="text-xs text-orbit-ink-dim">ORBIT solver recommendation.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 border border-orbit-amber/30 bg-orbit-amber/5 rounded">
+                  <span className="w-2 h-2 rounded-full bg-orbit-amber shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-amber">Amended</p>
+                    <p className="text-xs text-orbit-ink-dim">Modified by operator.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 border border-orbit-green/30 bg-orbit-green/5 rounded">
+                  <span className="w-2 h-2 rounded-full bg-orbit-green shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-green">Approved</p>
+                    <p className="text-xs text-orbit-ink-dim">Authorized for execution.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 border border-orbit-red/30 bg-orbit-red/5 rounded">
+                  <span className="w-2 h-2 rounded-full bg-orbit-red shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-red">Rejected</p>
+                    <p className="text-xs text-orbit-ink-dim">Not authorized — alternative needed.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel p-4">
+              <h3 className="text-sm font-medium text-orbit-ink">Route Status</h3>
+              <div className="mt-3 grid grid-cols-4 gap-3 text-sm">
+                <div className="flex items-start gap-3 p-3 border border-orbit-green/30 bg-orbit-green/5 rounded">
+                  <span className="w-3 h-3 rounded-full bg-orbit-green shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-green">Active</p>
+                    <p className="text-xs text-orbit-ink-dim">Normal crude flow.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 border border-orbit-red/30 bg-orbit-red/5 rounded">
+                  <span className="w-3 h-3 rounded-full bg-orbit-red shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-red">Disrupted</p>
+                    <p className="text-xs text-orbit-ink-dim">Unavailable due to Hormuz.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 border border-orbit-amber/30 bg-orbit-amber/5 rounded">
+                  <span className="w-3 h-3 rounded-full bg-orbit-amber shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-amber">Replacement</p>
+                    <p className="text-xs text-orbit-ink-dim">Alternative supply path.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 border border-orbit-ink-faint/30 bg-orbit-border/5 rounded">
+                  <span className="w-3 h-3 rounded-full bg-orbit-ink-faint shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-orbit-ink-dim">Incompatible</p>
+                    <p className="text-xs text-orbit-ink-dim">Crude grade blocked.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 

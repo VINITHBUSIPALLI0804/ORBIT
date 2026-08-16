@@ -135,6 +135,7 @@ export function buildOrbitMapStyle(theme: 'dark' | 'light'): StyleSpecification 
 export const ORBIT_MAP_LAYER_IDS = {
   routesGlow: 'orbit-routes-glow',
   routes: 'orbit-routes',
+  routeLabels: 'orbit-route-labels',
   particles: 'orbit-particles',
   ports: 'orbit-ports',
   suppliers: 'orbit-suppliers',
@@ -144,4 +145,11 @@ export const ORBIT_MAP_LAYER_IDS = {
   hormuzRing: 'orbit-hormuz-ring',
   hormuzCore: 'orbit-hormuz-core',
   labels: 'orbit-labels',
+  // Presentation routes (visualization only)
+  presRoutes: 'orbit-pres-routes',
+  presRouteLabels: 'orbit-pres-route-labels',
+  presRouteGlow: 'orbit-pres-routes-glow',
+  // Chokepoints
+  chokepoints: 'orbit-chokepoints',
+  chokepointLabels: 'orbit-chokepoint-labels',
 } as const;

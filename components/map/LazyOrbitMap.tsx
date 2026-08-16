@@ -1,12 +1,8 @@
 'use client';
 
-/**
- * Code-splits MapLibre so route shells / thesis chrome can hydrate
- * without parsing the full WebGL stack on the critical path.
- */
-
+import { useRef, useImperativeHandle, forwardRef } from 'react';
 import dynamic from 'next/dynamic';
-import type { OrbitMapProps } from '@/components/map/OrbitMap';
+import type { OrbitMapProps, MapSelection, OrbitMapCamera, OrbitMapRef } from '@/components/map/OrbitMap';
 
 function MapPlaceholder({ className }: { className?: string }) {
   return (
@@ -22,13 +18,28 @@ function MapPlaceholder({ className }: { className?: string }) {
   );
 }
 
-const OrbitMap = dynamic(() => import('@/components/map/OrbitMap'), {
+const OrbitMap = dynamic(() => import('@/components/map/OrbitMap').then(mod => mod.default), {
   ssr: false,
   loading: () => <MapPlaceholder />,
 });
 
-export default function LazyOrbitMap(props: OrbitMapProps) {
-  return <OrbitMap {...props} />;
-}
+const LazyOrbitMap = forwardRef<OrbitMapRef, OrbitMapProps>((props, ref) => {
+  const mapRef = useRef<OrbitMapRef>(null);
+
+  useImperativeHandle(ref, () => ({
+    flyToHormuz: () => {
+      mapRef.current?.flyToHormuz?.();
+    },
+    refreshMap: () => {
+      mapRef.current?.refreshMap?.();
+    },
+  }), []);
+
+  return <OrbitMap {...props} ref={mapRef} />;
+});
+
+LazyOrbitMap.displayName = 'LazyOrbitMap';
+
+export default LazyOrbitMap;
 
 export type { MapSelection, OrbitMapCamera, OrbitMapProps } from '@/components/map/OrbitMap';

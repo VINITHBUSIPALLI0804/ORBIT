@@ -78,6 +78,23 @@ export default function HomeThesis() {
           <WhyOrbit />
           <HumanLoop />
 
+          <section aria-label="Product explanation video" className="space-y-4">
+            <p className="text-xs font-medium tracking-wide text-orbit-ink-faint">Understand ORBIT</p>
+            <h3 className="mt-1 max-w-3xl font-display text-2xl text-orbit-ink">Understand ORBIT</h3>
+            <p className="max-w-2xl text-sm leading-relaxed text-orbit-ink-dim">
+              See how ORBIT turns supply disruption into an explainable operational decision.
+            </p>
+
+            <div className="mt-4 max-w-4xl overflow-hidden rounded-xl border border-orbit-border bg-orbit-panel">
+              <video
+                src="/explanation.mp4"
+                controls
+                preload="metadata"
+                className="w-full h-auto max-h-[65vh] bg-black"
+              />
+            </div>
+          </section>
+
           <footer className="space-y-2 border-t border-orbit-border pt-6 pb-12 text-xs text-orbit-ink-faint">
             <p className="max-w-3xl leading-relaxed">
               Illustrative synthetic dataset — not operational data. Geography uses real coastlines

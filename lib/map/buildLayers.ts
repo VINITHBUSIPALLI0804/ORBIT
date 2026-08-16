@@ -7,6 +7,14 @@ import {
   STORAGE_COORDS,
   SUPPLIER_COORDS,
 } from '@/data/presentationCoords';
+import {
+  PRESENTATION_ROUTES,
+  PRESENTATION_ROUTE_COLORS,
+  PRESENTATION_ROUTE_COLORS_LIGHT,
+  CHOKEPOINTS,
+  type PresentationRoute,
+  type RouteType,
+} from '@/data/presentationRoutes';
 import { shippingArc, type LngLat } from '@/lib/map/greatCircle';
 import {
   ROUTE_COLORS,
@@ -15,6 +23,14 @@ import {
   routeVisualState,
   type RouteVisualState,
 } from '@/lib/map/routeState';
+
+export interface RouteLabelFeatureProps {
+  id: string;
+  corridor: string;
+  state: RouteVisualState;
+  transitDays: number;
+  volumeKbd: number;
+}
 
 export interface RouteFeatureProps {
   id: string;
@@ -32,6 +48,28 @@ export interface RouteFeatureProps {
   warRiskPct: number;
 }
 
+export interface PresentationRouteFeatureProps {
+  id: string;
+  displayName: string;
+  description: string;
+  corridor: string;
+  routeType: RouteType;
+  transitContext: string;
+  opacity: number;
+  lineWidth: number;
+  color: string;
+  relatedSolverRouteIds?: string[];
+  relatedPortIds?: string[];
+  relatedFacilityIds?: string[];
+}
+
+export interface PresentationRouteLabelFeatureProps {
+  id: string;
+  displayName: string;
+  routeType: RouteType;
+  transitContext: string;
+}
+
 function emptyFC<T extends GeoJSON.Geometry>(): FeatureCollection<T> {
   return { type: 'FeatureCollection', features: [] };
 }
@@ -42,12 +80,16 @@ export function buildNetworkGeoJSON(
   theme: 'dark' | 'light',
 ): {
   routes: FeatureCollection<LineString, RouteFeatureProps>;
+  routeLabels: FeatureCollection<Point, RouteLabelFeatureProps>;
+  presentationRoutes: FeatureCollection<LineString, PresentationRouteFeatureProps>;
+  presentationRouteLabels: FeatureCollection<Point, PresentationRouteLabelFeatureProps>;
   ports: FeatureCollection<Point>;
   suppliers: FeatureCollection<Point>;
   facilities: FeatureCollection<Point>;
   storage: FeatureCollection<Point>;
   demand: FeatureCollection<Point>;
   hormuz: FeatureCollection<Point>;
+  chokepoints: FeatureCollection<Point>;
   routeCoords: Map<string, LngLat[]>;
 } {
   const hormuzClosed = solved.scenario.durationDays > 0;
@@ -62,6 +104,7 @@ export function buildNetworkGeoJSON(
   }
 
   const routeFeatures: Feature<LineString, RouteFeatureProps>[] = [];
+  const routeLabelFeatures: Feature<Point, RouteLabelFeatureProps>[] = [];
   for (const route of network.routes) {
     const origin = portsById.get(route.originPortId);
     const dest = portsById.get(route.destPortId);
@@ -94,6 +137,21 @@ export function buildNetworkGeoJSON(
         warRiskPct: route.warRiskPct,
       },
       geometry: { type: 'LineString', coordinates: coords },
+    });
+
+    // Route label at midpoint
+    const midIdx = Math.floor(coords.length / 2);
+    const midCoord = coords[midIdx];
+    routeLabelFeatures.push({
+      type: 'Feature',
+      properties: {
+        id: route.id,
+        corridor: route.corridor,
+        state,
+        transitDays: route.transitDays,
+        volumeKbd: volume,
+      },
+      geometry: { type: 'Point', coordinates: midCoord },
     });
   }
 
@@ -198,14 +256,76 @@ export function buildNetworkGeoJSON(
     ],
   };
 
+  // Chokepoint features
+  const chokepointFeatures: Feature<Point>[] = CHOKEPOINTS.map((cp) => ({
+    type: 'Feature',
+    properties: {
+      id: cp.id,
+      kind: 'chokepoint',
+      name: cp.name,
+      corridors: cp.corridors,
+      description: cp.description,
+      isScenarioTrigger: cp.isScenarioTrigger,
+    },
+    geometry: { type: 'Point', coordinates: [cp.lng, cp.lat] },
+  }));
+
+  // Presentation routes (visualization only — not solver data)
+  const presColors = theme === 'dark' ? PRESENTATION_ROUTE_COLORS : PRESENTATION_ROUTE_COLORS_LIGHT;
+  const presRouteFeatures: Feature<LineString, PresentationRouteFeatureProps>[] = [];
+  const presRouteLabelFeatures: Feature<Point, PresentationRouteLabelFeatureProps>[] = [];
+
+  for (const route of PRESENTATION_ROUTES) {
+    const from: LngLat = [route.origin.lng, route.origin.lat];
+    const to: LngLat = [route.destination.lng, route.destination.lat];
+    const coords = shippingArc(from, to, route.corridor);
+
+    presRouteFeatures.push({
+      type: 'Feature',
+      properties: {
+        id: route.id,
+        displayName: route.displayName,
+        description: route.description,
+        corridor: route.corridor,
+        routeType: route.routeType,
+        transitContext: route.transitContext,
+        opacity: route.opacity,
+        lineWidth: route.lineWidth,
+        color: presColors[route.routeType],
+        relatedSolverRouteIds: route.relatedSolverRouteIds,
+        relatedPortIds: route.relatedPortIds,
+        relatedFacilityIds: route.relatedFacilityIds,
+      },
+      geometry: { type: 'LineString', coordinates: coords },
+    });
+
+    // Route label at midpoint
+    const midIdx = Math.floor(coords.length / 2);
+    const midCoord = coords[midIdx];
+    presRouteLabelFeatures.push({
+      type: 'Feature',
+      properties: {
+        id: route.id,
+        displayName: route.displayName,
+        routeType: route.routeType,
+        transitContext: route.transitContext,
+      },
+      geometry: { type: 'Point', coordinates: midCoord },
+    });
+  }
+
   return {
     routes: { type: 'FeatureCollection', features: routeFeatures },
+    routeLabels: { type: 'FeatureCollection', features: routeLabelFeatures },
+    presentationRoutes: { type: 'FeatureCollection', features: presRouteFeatures },
+    presentationRouteLabels: { type: 'FeatureCollection', features: presRouteLabelFeatures },
     ports: { type: 'FeatureCollection', features: portFeatures },
     suppliers: { type: 'FeatureCollection', features: supplierFeatures },
     facilities: { type: 'FeatureCollection', features: facilityFeatures },
     storage: { type: 'FeatureCollection', features: storageFeatures },
     demand: { type: 'FeatureCollection', features: demandFeatures },
     hormuz,
+    chokepoints: { type: 'FeatureCollection', features: chokepointFeatures },
     routeCoords,
   };
 }

@@ -18,6 +18,7 @@ const BEAT_MS = 1600;
 export default function CinematicHomeMap({ solved }: { solved: SolvedState }) {
   const reduce = useReducedMotion();
   const [beat, setBeat] = useState<Beat>(reduce ? 5 : 0);
+  const [infoBarVisible, setInfoBarVisible] = useState(true);
 
   useEffect(() => {
     if (reduce) return;
@@ -47,6 +48,8 @@ export default function CinematicHomeMap({ solved }: { solved: SolvedState }) {
         interactive={beat >= 4}
         showParticles
         className="absolute inset-0 h-full w-full"
+        onToggleInfoBar={() => setInfoBarVisible(v => !v)}
+        infoBarVisible={infoBarVisible}
       />
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-orbit-bg/90 via-orbit-bg/35 to-transparent" />

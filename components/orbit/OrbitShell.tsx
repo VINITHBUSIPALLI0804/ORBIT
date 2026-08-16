@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import ThemeToggle from '@/components/theme/ThemeToggle';
 import HelpMenu from '@/components/explain/HelpMenu';
+import { useWalkthrough } from '@/components/explain/Walkthrough';
 
 export interface NavItem {
   href: string;
@@ -14,6 +15,7 @@ const PRIMARY_NAV: NavItem[] = [
   { href: '/command', label: 'Command' },
   { href: '/network', label: 'Network' },
   { href: '/simulate', label: 'Scenario' },
+  { href: '/video', label: 'Video' },
   { href: '/decide', label: 'Decision' },
   { href: '/ledger', label: 'Ledger' },
 ];
@@ -29,6 +31,7 @@ export default function OrbitShell({
   atmosphere?: boolean;
 }) {
   const pathname = usePathname();
+  const { startWalkthrough, hasCompleted } = useWalkthrough();
 
   const isCurrent = (href: string) => {
     if (href === '/' && pathname === '/') return true;
@@ -105,13 +108,17 @@ export default function OrbitShell({
               </span>
             )}
             <HelpMenu />
+            {!hasCompleted && (
+              <button
+                type="button"
+                onClick={startWalkthrough}
+                className="border border-orbit-border bg-orbit-panel px-2.5 py-1.5 text-xs text-orbit-ink-dim transition-colors hover:border-orbit-amber hover:text-orbit-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orbit-amber"
+                title="Start guided tour"
+              >
+                Tour
+              </button>
+            )}
             <ThemeToggle />
-            <Link
-              href="/logs"
-              className="text-xs text-orbit-ink-faint hover:text-orbit-ink transition-colors"
-            >
-              Logs
-            </Link>
             <Link
               href="/profile"
               className="text-xs text-orbit-ink-faint hover:text-orbit-ink transition-colors"

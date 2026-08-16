@@ -5,9 +5,10 @@ import Link from 'next/link';
 import network, { baselineScenario } from '@/data/network';
 import { solve } from '@/lib/solve';
 import { sum } from '@/lib/calculations';
+import { PRESENTATION_ROUTES, CHOKEPOINTS, getNetworkSummary } from '@/data/presentationRoutes';
 
 import OrbitShell from '@/components/orbit/OrbitShell';
-import LazyOrbitMap, { type MapSelection } from '@/components/map/LazyOrbitMap';
+import LazyOrbitMap, { type MapSelection } from '@/components/map/OrbitMap';
 import MapInfoPanel from '@/components/map/MapInfoPanel';
 import MapLegend, { MapLegendBadge } from '@/components/map/MapLegend';
 import MapExplanation from '@/components/map/MapExplanation';
@@ -26,6 +27,7 @@ import ExplainTip from '@/components/explain/ExplainTip';
 import { formatDaysWhole } from '@/components/orbit/format';
 
 type FilterMode = 'all' | 'disrupted' | 'replacement' | 'blocked';
+type EntityFilter = 'all' | 'suppliers' | 'routes' | 'ports' | 'storage' | 'facilities' | 'demand' | 'chokepoints';
 
 /**
  * Network & Exposure — real geographic intelligence centerpiece.
@@ -35,7 +37,11 @@ export default function NetworkExposure() {
   const solved = useMemo(() => solve(network, scenario), [scenario]);
   const [selection, setSelection] = useState<MapSelection>(null);
   const [filter, setFilter] = useState<FilterMode>('all');
+  const [entityFilter, setEntityFilter] = useState<EntityFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [panelOpen, setPanelOpen] = useState(true);
+  const [infoBarVisible, setInfoBarVisible] = useState(true);
+  const [searchResult, setSearchResult] = useState<MapSelection | null>(null);
 
   const supplierVolumes = useMemo(() => {
     const m = new Map<string, number>();
@@ -105,6 +111,9 @@ export default function NetworkExposure() {
         .filter((r) => r.originPortId === selection.id || r.destPortId === selection.id)
         .map((r) => r.id);
     }
+    if (selection.kind === 'chokepoint') {
+      return undefined;
+    }
     return undefined;
   }, [selection]);
 
@@ -112,6 +121,66 @@ export default function NetworkExposure() {
     filter === 'all'
       ? undefined
       : ([filter] as Array<'disrupted' | 'replacement' | 'blocked'>);
+
+  // Entity type filtering for map display
+  const entityFilterStates = entityFilter === 'all' ? undefined : [entityFilter];
+
+  // Search handling
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+    if (!query.trim()) {
+      setSearchResult(null);
+      return;
+    }
+    const q = query.toLowerCase().trim();
+    
+    // Search suppliers
+    const supplier = network.suppliers.find(
+      (s) => s.name.toLowerCase().includes(q) || s.grade.toLowerCase().includes(q) || s.country.toLowerCase().includes(q)
+    );
+    if (supplier) {
+      setSearchResult({ kind: 'supplier', id: supplier.id, props: {} });
+      return;
+    }
+
+    // Search routes (by ID or corridor)
+    const route = network.routes.find(
+      (r) => r.id.toLowerCase().includes(q) || r.corridor.toLowerCase().includes(q)
+    );
+    if (route) {
+      setSearchResult({ kind: 'route', id: route.id, props: {} });
+      return;
+    }
+
+    // Search ports
+    const port = network.ports.find(
+      (p) => p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || p.country.toLowerCase().includes(q)
+    );
+    if (port) {
+      setSearchResult({ kind: 'port', id: port.id, props: {} });
+      return;
+    }
+
+    // Search facilities
+    const facility = network.facilities.find(
+      (f) => f.name.toLowerCase().includes(q) || f.id.toLowerCase().includes(q) || f.location.toLowerCase().includes(q)
+    );
+    if (facility) {
+      setSearchResult({ kind: 'facility', id: facility.id, props: {} });
+      return;
+    }
+
+    // Search chokepoints
+    const chokepoint = CHOKEPOINTS.find(
+      (c) => c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q)
+    );
+    if (chokepoint) {
+      setSearchResult({ kind: 'chokepoint', id: chokepoint.id, props: {} });
+      return;
+    }
+
+    setSearchResult(null);
+  };
 
   const supplierPie = network.suppliers.map((s) => ({
     name: s.grade,
@@ -123,6 +192,8 @@ export default function NetworkExposure() {
     value: routeVolumes.get(r.id) ?? 0,
   }));
 
+  const presentationSummary = getNetworkSummary();
+
   return (
     <OrbitShell
       title="Network & Exposure"
@@ -130,30 +201,108 @@ export default function NetworkExposure() {
       atmosphere={false}
     >
       <div className="-mx-4 -mt-8 space-y-8 sm:-mx-6 sm:-mt-10 lg:-mx-8">
-        <header className="space-y-4 border-b border-orbit-border px-4 py-5 sm:px-6 lg:px-8">
-          <div>
-            <h1 className="font-display text-3xl text-orbit-ink sm:text-4xl">
-              How exposed is the network?
-            </h1>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-orbit-ink-dim">
-              <span className="font-semibold text-orbit-red">{hormuzSharePct.toFixed(0)}%</span> of
-              delivered crude in this model transits Hormuz. Geography is real; operations data are
-              illustrative and synthetic.
-            </p>
+        {/* Network Summary Panel */}
+        <section className="border border-orbit-border bg-orbit-panel px-4 py-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
+            <div className="border border-orbit-border bg-orbit-panel-raised p-3">
+              <p className="text-[10px] font-medium text-orbit-amber">Corridors</p>
+              <p className="mt-1 text-2xl font-display tabular-nums text-orbit-ink">{presentationSummary.totalRoutes}</p>
+              <p className="text-[10px] text-orbit-ink-faint">presentation corridors</p>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel-raised p-3">
+              <p className="text-[10px] font-medium text-orbit-amber">Primary</p>
+              <p className="mt-1 text-2xl font-display tabular-nums text-orbit-ink">{presentationSummary.primaryCorridors}</p>
+              <p className="text-[10px] text-orbit-ink-faint">major corridors</p>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel-raised p-3">
+              <p className="text-[10px] font-medium text-orbit-amber">Alternative</p>
+              <p className="mt-1 text-2xl font-display tabular-nums text-orbit-ink">{presentationSummary.alternativeCorridors}</p>
+              <p className="text-[10px] text-orbit-ink-faint">replacement corridors</p>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel-raised p-3">
+              <p className="text-[10px] font-medium text-orbit-amber">Disrupted</p>
+              <p className="mt-1 text-2xl font-display tabular-nums text-orbit-red">{presentationSummary.disruptedCorridors}</p>
+              <p className="text-[10px] text-orbit-ink-faint">currently unavailable</p>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel-raised p-3">
+              <p className="text-[10px] font-medium text-orbit-amber">Chokepoints</p>
+              <p className="mt-1 text-2xl font-display tabular-nums text-orbit-ink">{presentationSummary.chokepoints}</p>
+              <p className="text-[10px] text-orbit-ink-faint">maritime chokepoints</p>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel-raised p-3">
+              <p className="text-[10px] font-medium text-orbit-amber">Ports</p>
+              <p className="mt-1 text-2xl font-display tabular-nums text-orbit-ink">{presentationSummary.uniquePorts}</p>
+              <p className="text-[10px] text-orbit-ink-faint">connected ports</p>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel-raised p-3">
+              <p className="text-[10px] font-medium text-orbit-amber">Facilities</p>
+              <p className="mt-1 text-2xl font-display tabular-nums text-orbit-ink">{solved.facilityStates.length}</p>
+              <p className="text-[10px] text-orbit-ink-faint">connected refineries</p>
+            </div>
+            <div className="border border-orbit-border bg-orbit-panel-raised p-3">
+              <p className="text-[10px] font-medium text-orbit-amber">Exposed</p>
+              <p className="mt-1 text-2xl font-display tabular-nums text-orbit-red">{solved.facilityStates.filter(f => f.atRisk).length}</p>
+              <p className="text-[10px] text-orbit-ink-faint">refineries at risk</p>
+            </div>
           </div>
-          <DecisionClarity
-            situation={`${hormuzSharePct.toFixed(0)}% of delivered crude depends on Hormuz under the baseline allocation.`}
-            means="When Hormuz is unavailable, cargo must take longer alternative corridors — creating a transit gap that inventory must cover."
-            atRisk={`First breach is projected in ${
-              solved.daysToFirstBreach !== null
-                ? formatDaysWhole(solved.daysToFirstBreach)
-                : '—'
-            } if no additional response is approved.`}
-            suggests="Use the map to inspect disrupted (red), replacement (amber), and blocked (gray) routes, then continue to Scenario and Decision."
-          />
-          <div className="flex flex-wrap items-center gap-2 text-xs text-orbit-ink-dim">
-            <span>Map legend: green = active, red = disrupted, amber = replacement, gray = blocked</span>
-            <ExplainTip metric="transitGap" />
+          <p className="mt-3 text-[10px] text-orbit-ink-faint">
+            Operational results are calculated by ORBIT&apos;s scenario engine. Network geography and presentation corridors are modeled visualization data.
+          </p>
+        </section>
+
+        <header className="space-y-4 border-b border-orbit-border px-4 py-5 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="font-display text-3xl text-orbit-ink sm:text-4xl">
+                How exposed is the network?
+              </h1>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-orbit-ink-dim">
+                <span className="font-semibold text-orbit-red">{hormuzSharePct.toFixed(0)}%</span> of
+                delivered crude in this model transits Hormuz. Geography is real; operations data are
+                illustrative and synthetic.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+              {/* Search */}
+              <div className="relative flex-1 max-w-md">
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  placeholder="Search supplier, route, port, facility, chokepoint..."
+                  className="w-full border border-orbit-border bg-orbit-bg px-3 py-2 text-sm text-orbit-ink placeholder:text-orbit-ink-faint focus:border-orbit-amber focus:outline-none"
+                  aria-label="Search network entities"
+                />
+                {searchResult && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setSearchResult(null);
+                    }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-orbit-ink-faint hover:text-orbit-ink"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              {/* Entity Filter */}
+              <select
+                value={entityFilter}
+                onChange={(e) => setEntityFilter(e.target.value as EntityFilter)}
+                className="border border-orbit-border bg-orbit-bg px-3 py-2 text-sm text-orbit-ink focus:border-orbit-amber focus:outline-none min-w-[160px]"
+                aria-label="Filter by entity type"
+              >
+                <option value="all">All Entities</option>
+                <option value="suppliers">Suppliers</option>
+                <option value="routes">Routes</option>
+                <option value="ports">Ports</option>
+                <option value="storage">Storage</option>
+                <option value="facilities">Refineries</option>
+                <option value="demand">Demand</option>
+                <option value="chokepoints">Chokepoints</option>
+              </select>
+            </div>
           </div>
         </header>
 
@@ -171,7 +320,10 @@ export default function NetworkExposure() {
               selection={selection}
               highlightRouteIds={highlightRouteIds}
               filterStates={filterStates}
+              entityFilterStates={entityFilterStates}
               showParticles
+              onToggleInfoBar={() => setInfoBarVisible(v => !v)}
+              infoBarVisible={infoBarVisible}
             />
             <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5">
               {(

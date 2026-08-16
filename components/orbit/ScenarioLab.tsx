@@ -19,7 +19,7 @@ import ConsequenceTimeline, { type TimelineStage } from '@/components/orbit/Cons
 import RecommendationPreview from '@/components/orbit/RecommendationPreview';
 import StrategyComparison from '@/components/orbit/StrategyComparison';
 import StressControls, { type StressModifiers } from '@/components/orbit/StressControls';
-import LazyOrbitMap from '@/components/map/LazyOrbitMap';
+import LazyOrbitMap from '@/components/map/OrbitMap';
 import {
   BindingFacilityChart,
   ScenarioCompareEChart,
@@ -36,6 +36,7 @@ const modifiersOf = (preset: Scenario): StressModifiers => ({
 export default function ScenarioLab() {
   const [selectedId, setSelectedId] = useState(baselineScenario.id);
   const selectedPreset = network.scenarios.find((s) => s.id === selectedId) ?? baselineScenario;
+  const [infoBarVisible, setInfoBarVisible] = useState(true);
 
   const [modifiers, setModifiers] = useState<StressModifiers>(() => modifiersOf(selectedPreset));
 
@@ -159,6 +160,8 @@ export default function ScenarioLab() {
               camera={{ center: [55, 18], zoom: 3.2, pitch: 12 }}
               cameraKey={scenario.durationDays}
               showParticles
+              onToggleInfoBar={() => setInfoBarVisible(v => !v)}
+              infoBarVisible={infoBarVisible}
             />
           </div>
 

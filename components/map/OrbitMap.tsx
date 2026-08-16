@@ -3,11 +3,13 @@
 import {
   useCallback,
   useEffect,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
+  forwardRef,
 } from 'react';
 import {
   Map as MapLibreMap,
@@ -193,6 +195,7 @@ export type MapSelection =
   | { kind: 'facility'; id: string; props: Record<string, unknown> }
   | { kind: 'storage'; id: string; props: Record<string, unknown> }
   | { kind: 'hormuz'; id: string; props: Record<string, unknown> }
+  | { kind: 'chokepoint'; id: string; props: Record<string, unknown> }
   | null;
 
 export interface OrbitMapCamera {
@@ -201,6 +204,8 @@ export interface OrbitMapCamera {
   pitch?: number;
   bearing?: number;
 }
+
+export type EntityFilter = 'all' | 'suppliers' | 'routes' | 'ports' | 'storage' | 'facilities' | 'demand' | 'chokepoints';
 
 export interface OrbitMapProps {
   network: Network;
@@ -213,10 +218,13 @@ export interface OrbitMapProps {
   highlightRouteIds?: string[];
   highlightFacilityIds?: string[];
   filterStates?: Array<'active' | 'disrupted' | 'replacement' | 'blocked'>;
+  entityFilterStates?: EntityFilter | Array<EntityFilter>;
   onSelect?: (selection: MapSelection) => void;
   selection?: MapSelection;
   children?: ReactNode;
   showAttribution?: boolean;
+  onToggleInfoBar?: () => void;
+  infoBarVisible?: boolean;
 }
 
 const DEFAULT_CAMERA: OrbitMapCamera = {
@@ -270,6 +278,7 @@ function ensureOverlayLayers(map: MapLibreMap, theme: 'dark' | 'light') {
   };
 
   addSrc('orbit-routes');
+  addSrc('orbit-route-labels');
   addSrc('orbit-particles');
   addSrc('orbit-ports');
   addSrc('orbit-suppliers');
@@ -353,6 +362,34 @@ function ensureOverlayLayers(map: MapLibreMap, theme: 'dark' | 'light') {
     }
   }
 
+  // Route labels — symbol layer at midpoints
+  if (!map.getLayer(L.routeLabels)) {
+    map.addLayer({
+      id: L.routeLabels,
+      type: 'symbol',
+      source: 'orbit-route-labels',
+      layout: {
+        visibility: 'visible',
+        'text-field': ['concat', ['get', 'corridor'], '\n', ['get', 'transitDays'], 'd · ', ['get', 'volumeKbd'], ' kbd'],
+        'text-font': ['Open Sans Semibold', 'Arial Unicode MS Bold'],
+        'text-size': 9,
+        'text-max-width': 12,
+        'text-line-height': 1.1,
+        'text-letter-spacing': 0.05,
+        'text-anchor': 'center',
+        'text-justify': 'center',
+        'text-offset': [0, -1.5],
+        'text-optional': true,
+      },
+      paint: {
+        'text-color': p.ink,
+        'text-halo-color': theme === 'dark' ? '#0a1628' : '#f4f0e6',
+        'text-halo-width': 1.5,
+        'text-halo-blur': 1,
+      },
+    });
+  }
+
   if (!map.getLayer(L.particles)) {
     map.addLayer({
       id: L.particles,
@@ -368,6 +405,131 @@ function ensureOverlayLayers(map: MapLibreMap, theme: 'dark' | 'light') {
       },
     });
   }
+
+  // Presentation routes (visualization corridors — not solver data)
+  if (!map.getLayer(L.presRoutes)) {
+    addSrc('orbit-pres-routes');
+    map.addLayer({
+      id: L.presRoutes,
+      type: 'line',
+      source: 'orbit-pres-routes',
+      layout: {
+        visibility: 'visible',
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
+      paint: {
+        'line-color': ['get', 'color'],
+        'line-width': ['get', 'lineWidth'],
+        'line-opacity': ['get', 'opacity'],
+      },
+    });
+  }
+
+  // Presentation route glow
+  if (!map.getLayer(L.presRouteGlow)) {
+    addSrc('orbit-pres-routes');
+    map.addLayer({
+      id: L.presRouteGlow,
+      type: 'line',
+      source: 'orbit-pres-routes',
+      layout: {
+        visibility: 'visible',
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
+      paint: {
+        'line-color': ['get', 'color'],
+        'line-width': ['*', ['get', 'lineWidth'], 2.2],
+        'line-opacity': theme === 'dark' ? 0.25 : 0.2,
+        'line-blur': 2.5,
+      },
+    });
+  }
+
+  // Presentation route labels
+  if (!map.getLayer(L.presRouteLabels)) {
+    addSrc('orbit-pres-route-labels');
+    map.addLayer({
+      id: L.presRouteLabels,
+      type: 'symbol',
+      source: 'orbit-pres-route-labels',
+      layout: {
+        visibility: 'visible',
+        'text-field': ['get', 'displayName'],
+        'text-font': ['Open Sans Semibold', 'Arial Unicode MS Bold'],
+        'text-size': 9,
+        'text-max-width': 12,
+        'text-line-height': 1.1,
+        'text-letter-spacing': 0.05,
+        'text-anchor': 'center',
+        'text-justify': 'center',
+        'text-offset': [0, -1.5],
+        'text-optional': true,
+      },
+      paint: {
+        'text-color': p.ink,
+        'text-halo-color': theme === 'dark' ? '#0a1628' : '#f4f0e6',
+        'text-halo-width': 1.5,
+        'text-halo-blur': 1,
+      },
+    });
+  }
+
+  // Chokepoints
+  if (!map.getLayer(L.chokepoints)) {
+    addSrc('orbit-chokepoints');
+    map.addLayer({
+      id: L.chokepoints,
+      type: 'circle',
+      source: 'orbit-chokepoints',
+      layout: { visibility: 'visible' },
+      paint: {
+        'circle-radius': [
+          'case',
+          ['get', 'isScenarioTrigger'],
+          14,
+          10,
+        ],
+        'circle-color': [
+          'case',
+          ['get', 'isScenarioTrigger'],
+          p.red,
+          p.amber,
+        ],
+        'circle-stroke-width': 2,
+        'circle-stroke-color': p.ink,
+        'circle-opacity': 0.9,
+      },
+    });
+  }
+
+  // Chokepoint labels
+  if (!map.getLayer(L.chokepointLabels)) {
+    addSrc('orbit-chokepoints');
+    map.addLayer({
+      id: L.chokepointLabels,
+      type: 'symbol',
+      source: 'orbit-chokepoints',
+      layout: {
+        visibility: 'visible',
+        'text-field': ['get', 'name'],
+        'text-font': ['Open Sans Semibold', 'Arial Unicode MS Bold'],
+        'text-size': 10,
+        'text-max-width': 14,
+        'text-anchor': 'center',
+        'text-offset': [0, 1.8],
+        'text-optional': true,
+      },
+      paint: {
+        'text-color': p.ink,
+        'text-halo-color': theme === 'dark' ? '#0a1628' : '#f4f0e6',
+        'text-halo-width': 1.5,
+        'text-halo-blur': 1,
+      },
+    });
+  }
+
   if (!map.getLayer(L.suppliers)) {
     map.addLayer({
       id: L.suppliers,
@@ -476,6 +638,12 @@ function ensureOverlayLayers(map: MapLibreMap, theme: 'dark' | 'light') {
   const stack = [
     L.routesGlow,
     L.routes,
+    L.routeLabels,
+    L.presRouteGlow,
+    L.presRoutes,
+    L.presRouteLabels,
+    L.chokepoints,
+    L.chokepointLabels,
     L.particles,
     L.suppliers,
     L.ports,
@@ -540,6 +708,31 @@ function applyOverlayPaints(map: MapLibreMap, theme: 'dark' | 'light') {
       p.amber,
     ]);
   }
+  if (map.getLayer(L.routeLabels)) {
+    map.setPaintProperty(L.routeLabels, 'text-color', p.ink);
+    map.setPaintProperty(L.routeLabels, 'text-halo-color', theme === 'dark' ? '#0a1628' : '#f4f0e6');
+  }
+  if (map.getLayer(L.presRouteLabels)) {
+    map.setPaintProperty(L.presRouteLabels, 'text-color', p.ink);
+    map.setPaintProperty(L.presRouteLabels, 'text-halo-color', theme === 'dark' ? '#0a1628' : '#f4f0e6');
+  }
+  if (map.getLayer(L.presRoutes)) {
+    map.setPaintProperty(L.presRoutes, 'line-color', ['get', 'color']);
+    map.setPaintProperty(L.presRoutes, 'line-width', ['get', 'lineWidth']);
+    map.setPaintProperty(L.presRoutes, 'line-opacity', ['get', 'opacity']);
+  }
+  if (map.getLayer(L.chokepoints)) {
+    map.setPaintProperty(L.chokepoints, 'circle-color', [
+      'case',
+      ['get', 'isScenarioTrigger'],
+      p.red,
+      p.amber,
+    ]);
+  }
+  if (map.getLayer(L.chokepointLabels)) {
+    map.setPaintProperty(L.chokepointLabels, 'text-color', p.ink);
+    map.setPaintProperty(L.chokepointLabels, 'text-halo-color', theme === 'dark' ? '#0a1628' : '#f4f0e6');
+  }
 }
 
 function attachGeoLabels(map: MapLibreMap): Marker[] {
@@ -557,7 +750,12 @@ function attachGeoLabels(map: MapLibreMap): Marker[] {
  * Real-world ORBIT operations map.
  * Geography: local Natural Earth GeoJSON only — no map API keys / tile providers.
  */
-export default function OrbitMap({
+export interface OrbitMapRef {
+  flyToHormuz: () => void;
+  refreshMap: () => void;
+}
+
+const OrbitMap = forwardRef<OrbitMapRef, OrbitMapProps>(({
   network,
   solved,
   className,
@@ -567,9 +765,13 @@ export default function OrbitMap({
   showParticles = true,
   highlightRouteIds,
   filterStates,
+  entityFilterStates,
   onSelect,
   children,
-}: OrbitMapProps) {
+  onToggleInfoBar,
+  infoBarVisible = true,
+}, ref) => {
+  // Use infoBarVisible directly from props (already has default value)
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
@@ -584,6 +786,48 @@ export default function OrbitMap({
   );
   const { resolved } = useTheme();
   const theme = resolved;
+
+  // Expose methods to parent via ref
+  useImperativeHandle(ref, () => ({
+    flyToHormuz: () => {
+      mapRef.current?.easeTo({
+        center: [HORMUZ.lng, HORMUZ.lat],
+        zoom: 5.4,
+        duration: reducedMotion ? 0 : 1000,
+      });
+    },
+    refreshMap: () => {
+      const map = mapRef.current;
+      if (!map) return;
+      map.resize();
+      // Re-hydrate data sources
+      const geo = buildNetworkGeoJSON(network, solved, theme);
+      const src = map.getSource('orbit-routes') as GeoJSONSource | undefined;
+      if (src) src.setData(geo.routes);
+      const presSrc = map.getSource('orbit-pres-routes') as GeoJSONSource | undefined;
+      if (presSrc) presSrc.setData(geo.presentationRoutes);
+      const presLabelSrc = map.getSource('orbit-pres-route-labels') as GeoJSONSource | undefined;
+      if (presLabelSrc) presLabelSrc.setData(geo.presentationRouteLabels);
+      const chokepointSrc = map.getSource('orbit-chokepoints') as GeoJSONSource | undefined;
+      if (chokepointSrc) chokepointSrc.setData(geo.chokepoints);
+    },
+  }), [network, solved, theme, reducedMotion]);
+
+  // Local refreshMap function for the Refresh Map button
+  const refreshMap = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.resize();
+    const geo = buildNetworkGeoJSON(network, solved, theme);
+    const src = map.getSource('orbit-routes') as GeoJSONSource | undefined;
+    if (src) src.setData(geo.routes);
+    const presSrc = map.getSource('orbit-pres-routes') as GeoJSONSource | undefined;
+    if (presSrc) presSrc.setData(geo.presentationRoutes);
+    const presLabelSrc = map.getSource('orbit-pres-route-labels') as GeoJSONSource | undefined;
+    if (presLabelSrc) presLabelSrc.setData(geo.presentationRouteLabels);
+    const chokepointSrc = map.getSource('orbit-chokepoints') as GeoJSONSource | undefined;
+    if (chokepointSrc) chokepointSrc.setData(geo.chokepoints);
+  }, [network, solved, theme]);
 
   const geo = useMemo(
     () => buildNetworkGeoJSON(network, solved, theme),
@@ -621,6 +865,43 @@ export default function OrbitMap({
       })),
     };
   }, [filteredRoutes, highlightRouteIds, theme]);
+
+  // Entity type filtering
+  const entityFilterArray = Array.isArray(entityFilterStates) ? entityFilterStates : entityFilterStates ? [entityFilterStates] : [];
+  const shouldShowEntity = useMemo(() => {
+    if (!entityFilterArray.length || entityFilterArray.includes('all')) return () => true;
+    return (kind: string) => entityFilterArray.includes(kind as EntityFilter);
+  }, [entityFilterArray]);
+
+  const filteredSuppliers = useMemo(() => {
+    if (!shouldShowEntity('suppliers')) return { type: 'FeatureCollection' as const, features: [] };
+    return geo.suppliers;
+  }, [geo.suppliers, shouldShowEntity]);
+
+  const filteredPorts = useMemo(() => {
+    if (!shouldShowEntity('ports')) return { type: 'FeatureCollection' as const, features: [] };
+    return geo.ports;
+  }, [geo.ports, shouldShowEntity]);
+
+  const filteredFacilities = useMemo(() => {
+    if (!shouldShowEntity('facilities')) return { type: 'FeatureCollection' as const, features: [] };
+    return geo.facilities;
+  }, [geo.facilities, shouldShowEntity]);
+
+  const filteredStorage = useMemo(() => {
+    if (!shouldShowEntity('storage')) return { type: 'FeatureCollection' as const, features: [] };
+    return geo.storage;
+  }, [geo.storage, shouldShowEntity]);
+
+  const filteredDemand = useMemo(() => {
+    if (!shouldShowEntity('demand')) return { type: 'FeatureCollection' as const, features: [] };
+    return geo.demand;
+  }, [geo.demand, shouldShowEntity]);
+
+  const filteredChokepoints = useMemo(() => {
+    if (!shouldShowEntity('chokepoints')) return { type: 'FeatureCollection' as const, features: [] };
+    return geo.chokepoints;
+  }, [geo.chokepoints, shouldShowEntity]);
 
   // Init map once — land GeoJSON is hydrated after `load` (not via empty URL race).
   useEffect(() => {
@@ -789,12 +1070,16 @@ export default function OrbitMap({
       };
 
       set('orbit-routes', highlighted);
-      set('orbit-ports', geo.ports);
-      set('orbit-suppliers', geo.suppliers);
-      set('orbit-facilities', geo.facilities);
-      set('orbit-storage', geo.storage);
-      set('orbit-demand', geo.demand);
+      set('orbit-route-labels', geo.routeLabels);
+      set('orbit-pres-routes', geo.presentationRoutes);
+      set('orbit-pres-route-labels', geo.presentationRouteLabels);
+      set('orbit-ports', filteredPorts);
+      set('orbit-suppliers', filteredSuppliers);
+      set('orbit-facilities', filteredFacilities);
+      set('orbit-storage', filteredStorage);
+      set('orbit-demand', filteredDemand);
       set('orbit-hormuz', geo.hormuz);
+      set('orbit-chokepoints', filteredChokepoints);
     };
 
     // Do not gate on isStyleLoaded() alone — that raced once and left routes empty forever
@@ -970,10 +1255,29 @@ export default function OrbitMap({
       >
         Focus Hormuz
       </button>
-      <div className="pointer-events-none absolute bottom-3 right-3 z-10 font-mono text-[8px] uppercase tracking-[0.1em] text-orbit-ink-faint">
+      <button
+        type="button"
+        onClick={refreshMap}
+        className="absolute bottom-3 left-3 z-10 ml-20 border border-orbit-border bg-orbit-glass px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-dim backdrop-blur-md hover:text-orbit-amber"
+        title="Refresh map data"
+      >
+        Refresh Map
+      </button>
+      <button
+        type="button"
+        onClick={onToggleInfoBar}
+        className="absolute bottom-3 right-3 z-10 border border-orbit-border bg-orbit-glass px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-dim backdrop-blur-md hover:text-orbit-amber"
+        title={infoBarVisible ? 'Hide info bars' : 'Show info bars'}
+      >
+        {infoBarVisible ? 'Hide Info' : 'Show Info'}
+      </button>
+      <div className="pointer-events-none absolute bottom-3 right-3 z-10 mr-28 font-mono text-[8px] uppercase tracking-[0.1em] text-orbit-ink-faint">
         Natural Earth 50m · local GeoJSON · no map API
       </div>
-      {children}
+      {infoBarVisible && children}
     </div>
   );
-}
+});
+
+OrbitMap.displayName = 'OrbitMap';
+export default OrbitMap;
