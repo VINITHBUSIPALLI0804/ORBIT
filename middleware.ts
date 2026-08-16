@@ -5,23 +5,38 @@ const PUBLIC_PATHS = [
   '/',
   '/login',
   '/register',
-  // Make walkthrough navigation functional before login by allowing these pages
+
+  // ORBIT pages
   '/video',
   '/command',
   '/network',
   '/simulate',
+  '/maplibre',
   '/decide',
   '/ledger',
+  '/help',
+
+  // Authentication
   '/api/auth',
+
+  // Static assets
   '/_next',
   '/favicon.ico',
   '/geo',
+  '/maplibre',
+  '/logo.webp',
+  '/logo.png',
 ];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
+  // Always allow public pages and static assets
+  if (
+    PUBLIC_PATHS.some(
+      (path) => pathname === path || pathname.startsWith(path + '/')
+    )
+  ) {
     return NextResponse.next();
   }
 
@@ -29,10 +44,15 @@ export function middleware(request: NextRequest) {
 
   if (!sessionToken) {
     if (pathname.startsWith('/api/')) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
     }
+
     const loginUrl = new URL('/login', request.url);
     loginUrl.searchParams.set('from', pathname);
+
     return NextResponse.redirect(loginUrl);
   }
 
@@ -40,5 +60,7 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next|favicon.ico).*)'],
+  matcher: [
+    '/((?!_next|favicon.ico|maplibre/).*)',
+  ],
 };
