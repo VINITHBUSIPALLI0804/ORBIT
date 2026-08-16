@@ -40,7 +40,7 @@ export default function SlateShowcase({ pair }: { pair: BlockedPair | null }) {
                 {supplier.sulphurPct.toFixed(2)}% S vs {facility.slateEnvelope.sulphurMax.toFixed(2)}% S max
               </p>
             </div>
-            <span className="border border-orbit-red/40 bg-orbit-red/10 px-2.5 py-1 text-[10px] font-semibold text-orbit-red">
+             <span className="border border-orbit-red/40 bg-orbit-red/10 px-2.5 py-1 text-[10px] font-semibold text-orbit-red touch-friendly">
               BLOCKED ON SLATE
             </span>
           </div>

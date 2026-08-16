@@ -10,8 +10,8 @@ import { formatUsdM, formatPct, formatKbdHuman, formatDaysWhole } from '@/compon
 
 import OrbitShell from '@/components/orbit/OrbitShell';
 import LazyOrbitMap, { type MapSelection, type OrbitMapRef } from '@/components/map/OrbitMap';
-import MapInfoPanel from '@/components/map/MapInfoPanel';
 import MapExplanation from '@/components/map/MapExplanation';
+import MapControls from '@/components/map/MapControls';
 import FacilityStatus from '@/components/orbit/FacilityStatus';
 import CommandResponse from '@/components/orbit/CommandResponse';
 import CommandAlerts from '@/components/orbit/CommandAlerts';
@@ -26,6 +26,8 @@ import MapLegend from '@/components/orbit/ui/MapLegend';
 import StatusLegend from '@/components/orbit/ui/StatusLegend';
 import SectionIntro from '@/components/orbit/ui/SectionIntro';
 import DataTooltip from '@/components/orbit/ui/DataTooltip';
+import KpiCard from '@/components/orbit/ui/KpiCard';
+import RightPanel from '@/components/orbit/RightPanel';
 
 /**
  * Command Center — Executive Operations Cockpit
@@ -49,6 +51,7 @@ export default function CommandCenter() {
   });
   const [infoBarVisible, setInfoBarVisible] = useState(true);
   const mapRef = useRef<OrbitMapRef>(null);
+  const [mapBusy, setMapBusy] = useState(false);
 
   const dtfb = solved.daysToFirstBreach !== null ? Math.round(solved.daysToFirstBreach) : null;
   const rec = solved.recommendations[0];
@@ -94,6 +97,20 @@ export default function CommandCenter() {
           />
         </motion.section>
 
+        {/* KPI SUMMARY */}
+        <motion.section
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="grid gap-4"
+        >
+          <div className="kpi-grid">
+            <KpiCard title="Operational Continuity" value={<span className="font-display text-2xl">{solved.oci.toFixed(1)}</span>} hint={`${atRiskCount}/${totalFacilities} facilities at risk`} />
+            <KpiCard title="Shortfall (kbd)" value={<span className="font-display text-2xl">{solved.volumeShortfallKbd.toFixed(1)}</span>} hint="Daily missing crude" />
+            <KpiCard title="Cost at Risk ($M)" value={<span className="font-display text-2xl">{formatUsdM(solved.incrementalCostUsd)}</span>} hint="Incremental mitigation cost" />
+            <KpiCard title="Days Until First Breach" value={<span className="font-display text-2xl">{dtfb ?? '—'}</span>} hint={solved.bindingConstraint ?? ''} />
+          </div>
+        </motion.section>
+
         {/* ─── 2. DOMINANT MAP VIEW WITH KEY METRICS ─── */}
         <motion.section
           initial={{ opacity: 0, y: 8 }}
@@ -103,6 +120,7 @@ export default function CommandCenter() {
           {/* Main Map */}
           <div className="relative min-h-[65vh] lg:min-h-[75vh]">
             <LazyOrbitMap
+              ref={mapRef}
               network={network}
               solved={solved}
               className="absolute inset-0 h-full w-full"
@@ -112,6 +130,7 @@ export default function CommandCenter() {
               showParticles
               onToggleInfoBar={() => setInfoBarVisible(v => !v)}
               infoBarVisible={infoBarVisible}
+              controlsDisabled={mapBusy}
             />
             <MapExplanation variant="disruption" />
 
@@ -140,7 +159,7 @@ export default function CommandCenter() {
                     </DataTooltip>
                   </div>
                   <div className="flex items-center gap-2 ml-auto sm:ml-0">
-                    <span className="inline-flex items-center gap-1.5 rounded-sm border border-orbit-amber/40 bg-orbit-amber/10 px-2.5 py-1 text-[10px] font-semibold text-orbit-amber">
+                    <span className="inline-flex items-center gap-1.5 rounded-sm border border-orbit-amber/40 bg-orbit-amber/10 px-2.5 py-1 text-[10px] font-semibold text-orbit-amber touch-friendly">
                       <span className="h-1.5 w-1.5 rounded-full bg-orbit-amber" aria-hidden="true" />
                       DTFB
                     </span>
@@ -240,60 +259,32 @@ export default function CommandCenter() {
               </motion.div>
             </div>
 
-            {/* Hormuz Focus Button */}
-            <button
-              type="button"
-              onClick={() => mapRef.current?.flyToHormuz?.()}
-              className="absolute bottom-4 right-4 z-10 border border-orbit-border bg-orbit-glass backdrop-blur-md px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-orbit-ink-dim hover:text-orbit-amber transition-colors"
-              title="Focus Strait of Hormuz"
-            >
-              Focus Hormuz
-            </button>
+            <MapControls
+              onFocusHormuz={() => {
+                if (mapBusy) return;
+                setMapBusy(true);
+                mapRef.current?.flyToHormuz?.();
+                // match OrbitMap ease duration (1000ms)
+                setTimeout(() => setMapBusy(false), 1100);
+              }}
+              onToggleInfoBar={() => {
+                if (mapBusy) return;
+                setMapBusy(true);
+                setInfoBarVisible((v) => !v);
+                setTimeout(() => setMapBusy(false), 400);
+              }}
+              onRefresh={() => {
+                if (mapBusy) return;
+                setMapBusy(true);
+                mapRef.current?.refreshMap?.();
+                setTimeout(() => setMapBusy(false), 700);
+              }}
+              disabled={mapBusy}
+            />
           </div>
 
           {/* ─── SIDE PANEL: MAP INSPECTOR + STATUS ─── */}
-          <aside className="flex flex-col gap-3 border-t border-orbit-border bg-orbit-panel p-3 lg:border-l lg:border-t-0 lg:p-4 overflow-y-auto">
-            {/* Map Selection Panel */}
-            <MapInfoPanel
-              selection={selection}
-              network={network}
-              solved={solved}
-              onClose={() => setSelection(null)}
-              className="flex-1 min-h-0"
-            />
-
-            {/* Quick Status Legends */}
-            <div className="grid gap-3">
-              <StatusLegend type="facility" title="Facility Status" />
-              <StatusLegend type="alert" title="Alert Severity" />
-              <StatusLegend type="decision" title="Decision Lifecycle" />
-            </div>
-
-            {/* Recommended Response Quick View */}
-            <div className="border border-orbit-border bg-orbit-panel-raised p-3">
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-orbit-ink-faint">
-                  Current Response
-                </p>
-                <span className="text-[10px] text-orbit-ink-faint">
-                  {record?.status === 'approved' ? 'Approved' : record?.status === 'rejected' ? 'Rejected' : 'Pending'}
-                </span>
-              </div>
-              <p className="mt-1 text-sm font-medium text-orbit-ink">
-                {record?.proposed.strategyName ?? rec?.strategyName ?? '—'}
-              </p>
-              {rec && (
-                <p className="mt-1 text-[10px] text-orbit-ink-dim">
-                  +{rec.daysGained} days continuity · {formatUsdM(rec.incrementalCostUsd)}
-                </p>
-              )}
-            </div>
-
-            {/* Active Alerts */}
-            <div className="max-h-48 overflow-y-auto">
-              <CommandAlerts network={network} solved={solved} />
-            </div>
-          </aside>
+          <RightPanel selection={selection} network={network} solved={solved} record={record} />
         </motion.section>
 
         {/* ─── 3. DETAILED ANALYSIS SECTIONS ─── */}

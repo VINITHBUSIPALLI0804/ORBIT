@@ -22,10 +22,10 @@ const statusClass = (decision: HistoryRow['decision']): string =>
 
 const statusBadge = (decision: HistoryRow['decision']) =>
   decision === 'approved'
-    ? 'border-orbit-green/40 bg-orbit-green/10 text-orbit-green'
+    ? 'orbit-badge orbit-badge-green'
     : decision === 'rejected'
-      ? 'border-orbit-red/40 bg-orbit-red/10 text-orbit-red'
-      : 'border-orbit-amber/40 bg-orbit-amber/10 text-orbit-amber';
+      ? 'orbit-badge orbit-badge-red'
+      : 'orbit-badge orbit-badge-amber';
 
 const toDate = (iso: string): string => {
   try {
@@ -88,15 +88,13 @@ export default function DecisionHistory({ rows }: { rows: HistoryRow[] }) {
                 <td className="px-4 py-3 text-orbit-ink-dim">{row.scenarioLabel}</td>
                 <td className="px-4 py-3 font-medium text-orbit-ink">{row.strategyName}</td>
                 <td className="px-4 py-3">
-                  <span className={`inline-block border px-2 py-0.5 text-[9px] font-semibold rounded-xs ${statusBadge(row.decision)}`}>
-                    {row.decision}
-                  </span>
+                  <span className={`${statusBadge(row.decision)} inline-flex items-center px-2 py-0.5 text-[11px]`}>{row.decision}</span>
                 </td>
                 <td className="px-4 py-3">
                   <ResultCell row={row} />
                 </td>
                 <td className="px-4 py-3">
-                  <p className="truncate text-xs leading-relaxed text-orbit-ink-dim" title={row.rationale}>
+                  <p className="rationale-clamp text-xs leading-relaxed text-orbit-ink-dim" title={row.rationale}>
                     {row.rationale}
                   </p>
                 </td>

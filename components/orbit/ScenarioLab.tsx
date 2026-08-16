@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Scenario } from '@/types/orbit';
@@ -19,7 +19,8 @@ import ConsequenceTimeline, { type TimelineStage } from '@/components/orbit/Cons
 import RecommendationPreview from '@/components/orbit/RecommendationPreview';
 import StrategyComparison from '@/components/orbit/StrategyComparison';
 import StressControls, { type StressModifiers } from '@/components/orbit/StressControls';
-import LazyOrbitMap from '@/components/map/OrbitMap';
+import LazyOrbitMap, { type OrbitMapRef } from '@/components/map/OrbitMap';
+import MapControls from '@/components/map/MapControls';
 import {
   BindingFacilityChart,
   ScenarioCompareEChart,
@@ -37,6 +38,8 @@ export default function ScenarioLab() {
   const [selectedId, setSelectedId] = useState(baselineScenario.id);
   const selectedPreset = network.scenarios.find((s) => s.id === selectedId) ?? baselineScenario;
   const [infoBarVisible, setInfoBarVisible] = useState(true);
+  const mapRef = useRef<OrbitMapRef>(null);
+  const [mapBusy, setMapBusy] = useState(false);
 
   const [modifiers, setModifiers] = useState<StressModifiers>(() => modifiersOf(selectedPreset));
 
@@ -162,7 +165,30 @@ export default function ScenarioLab() {
               showParticles
               onToggleInfoBar={() => setInfoBarVisible(v => !v)}
               infoBarVisible={infoBarVisible}
+                ref={mapRef}
+                controlsDisabled={mapBusy}
             />
+              <MapControls
+                onFocusHormuz={() => {
+                  if (mapBusy) return;
+                  setMapBusy(true);
+                  mapRef.current?.flyToHormuz?.();
+                  setTimeout(() => setMapBusy(false), 1100);
+                }}
+                onToggleInfoBar={() => {
+                  if (mapBusy) return;
+                  setMapBusy(true);
+                  setInfoBarVisible((v) => !v);
+                  setTimeout(() => setMapBusy(false), 400);
+                }}
+                onRefresh={() => {
+                  if (mapBusy) return;
+                  setMapBusy(true);
+                  mapRef.current?.refreshMap?.();
+                  setTimeout(() => setMapBusy(false), 700);
+                }}
+                disabled={mapBusy}
+              />
           </div>
 
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-orbit-bg via-orbit-bg/70 to-transparent p-4 sm:p-6">

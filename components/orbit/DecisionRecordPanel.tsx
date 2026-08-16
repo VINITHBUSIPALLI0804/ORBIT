@@ -82,7 +82,7 @@ export default function DecisionRecordPanel({
           <button
             type="button"
             onClick={onDiscard}
-            className="border border-orbit-border-strong px-2.5 py-1 text-[9px] text-orbit-ink-faint hover:border-orbit-red hover:text-orbit-red transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer"
+            className="border border-orbit-border-strong px-2.5 py-1 text-[9px] text-orbit-ink-faint hover:border-orbit-red hover:text-orbit-red transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orbit-amber cursor-pointer touch-friendly"
           >
             Discard Record
           </button>

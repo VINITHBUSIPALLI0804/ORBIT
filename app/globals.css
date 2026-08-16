@@ -46,6 +46,16 @@
   --orbit-map-grid: rgba(99, 108, 126, 0.18);
   --orbit-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
   --orbit-glow-amber: 0 0 40px rgba(229, 161, 56, 0.08);
+
+  /* UI layout tokens */
+  --sidebar-width: 16rem;
+  --sidebar-collapsed-width: 4rem;
+  --kpi-card-bg: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  --kpi-card-border: rgba(255,255,255,0.03);
+  --kpi-card-radius: 0.5rem;
+  --kpi-card-shadow: 0 12px 28px rgba(2,6,23,0.5);
+  --kpi-title-color: rgba(240,236,225,0.8);
+  --kpi-value-color: var(--orbit-ink);
 }
 
 /* Higher specificity than :root so Light always wins when selected */
@@ -88,6 +98,16 @@ html[data-theme="dark"] {
   --orbit-map-grid: rgba(99, 108, 126, 0.18);
   --orbit-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
   --orbit-glow-amber: 0 0 40px rgba(229, 161, 56, 0.08);
+
+  /* UI layout tokens */
+  --sidebar-width: 16rem;
+  --sidebar-collapsed-width: 4rem;
+  --kpi-card-bg: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  --kpi-card-border: rgba(255,255,255,0.03);
+  --kpi-card-radius: 0.5rem;
+  --kpi-card-shadow: 0 12px 28px rgba(2,6,23,0.5);
+  --kpi-title-color: rgba(240,236,225,0.8);
+  --kpi-value-color: var(--orbit-ink);
 }
 
 html[data-theme="light"] {
@@ -129,6 +149,16 @@ html[data-theme="light"] {
   --orbit-map-grid: rgba(90, 100, 116, 0.16);
   --orbit-shadow: 0 20px 40px rgba(26, 29, 36, 0.08);
   --orbit-glow-amber: 0 0 36px rgba(196, 132, 29, 0.1);
+
+  /* UI layout tokens (light) */
+  --sidebar-width: 16rem;
+  --sidebar-collapsed-width: 4rem;
+  --kpi-card-bg: linear-gradient(180deg, rgba(255,255,255,1), rgba(250,247,240,1));
+  --kpi-card-border: rgba(26,29,36,0.04);
+  --kpi-card-radius: 0.5rem;
+  --kpi-card-shadow: 0 10px 20px rgba(26,29,36,0.06);
+  --kpi-title-color: rgba(26,29,36,0.6);
+  --kpi-value-color: var(--orbit-ink);
 }
 
 @theme inline {
@@ -260,6 +290,108 @@ body {
 .orbit-table .num {
   text-align: right;
   font-family: var(--font-orbit-mono), monospace;
+}
+
+/* KPI Grid + Card */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.kpi-card {
+  background: var(--kpi-card-bg);
+  border: 1px solid var(--kpi-card-border);
+  border-radius: var(--kpi-card-radius);
+  padding: 0.75rem 1rem;
+  box-shadow: var(--kpi-card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.kpi-card .kpi-title {
+  font-size: 0.75rem;
+  color: var(--kpi-title-color);
+  letter-spacing: 0.02em;
+}
+
+.kpi-card .kpi-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--kpi-value-color);
+}
+
+/* KPI hover micro-interaction */
+.kpi-card:hover {
+  transform: translateY(-4px);
+  transition: transform 160ms ease;
+}
+
+.orbit-panel-raised-hover:hover {
+  box-shadow: var(--orbit-shadow);
+}
+
+/* Status badges used in DecisionHistory */
+.orbit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.65rem;
+}
+.orbit-badge-green {
+  border: 1px solid rgba(60, 180, 120, 0.15);
+  background: rgba(60, 180, 120, 0.06);
+  color: var(--orbit-green, #3cb478);
+}
+.orbit-badge-red {
+  border: 1px solid rgba(235, 95, 85, 0.12);
+  background: rgba(235, 95, 85, 0.06);
+  color: var(--orbit-red, #eb5f55);
+}
+.orbit-badge-amber {
+  border: 1px solid rgba(229, 161, 56, 0.12);
+  background: rgba(229, 161, 56, 0.05);
+  color: var(--orbit-amber, #e5a138);
+}
+
+/* KPI severity styles and trend */
+.kpi-severity-green { --kpi-value-color: var(--orbit-green); }
+.kpi-severity-amber { --kpi-value-color: var(--orbit-amber); }
+.kpi-severity-red { --kpi-value-color: var(--orbit-red); }
+.kpi-trend { font-size: 0.75rem; opacity: 0.9; }
+.kpi-trend-up { color: var(--orbit-green); transform: translateY(-1px); }
+.kpi-trend-down { color: var(--orbit-red); transform: translateY(1px); }
+
+/* Make table header stick for desktop register */
+.orbit-table thead th {
+  position: sticky;
+  top: 0;
+  background: transparent;
+  backdrop-filter: blur(4px);
+}
+
+/* Rationale clamping for better truncation */
+.rationale-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Touch-friendly helper for small interactive elements */
+.touch-friendly {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+}
+
+@media (min-width: 768px) {
+  .touch-friendly { min-height: 28px; min-width: 28px; padding: 0.2rem 0.45rem; }
 }
 
 /* Status badges */

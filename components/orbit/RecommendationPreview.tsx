@@ -20,7 +20,7 @@ export default function RecommendationPreview({
             {recommendation.strategyName}
           </h3>
         </div>
-        <span className="border border-orbit-amber/40 bg-orbit-amber/10 px-2.5 py-1 text-[10px] font-semibold text-orbit-amber">
+        <span className="border border-orbit-amber/40 bg-orbit-amber/10 px-2.5 py-1 text-[10px] font-semibold text-orbit-amber touch-friendly">
           Confidence: {recommendation.confidenceLabel}
         </span>
       </div>

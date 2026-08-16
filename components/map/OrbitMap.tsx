@@ -225,6 +225,7 @@ export interface OrbitMapProps {
   showAttribution?: boolean;
   onToggleInfoBar?: () => void;
   infoBarVisible?: boolean;
+  controlsDisabled?: boolean;
 }
 
 const DEFAULT_CAMERA: OrbitMapCamera = {
@@ -770,6 +771,7 @@ const OrbitMap = forwardRef<OrbitMapRef, OrbitMapProps>(({
   children,
   onToggleInfoBar,
   infoBarVisible = true,
+  controlsDisabled = false,
 }, ref) => {
   // Use infoBarVisible directly from props (already has default value)
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1250,23 +1252,29 @@ const OrbitMap = forwardRef<OrbitMapRef, OrbitMapProps>(({
       )}
       <button
         type="button"
-        onClick={flyToHormuz}
-        className="absolute bottom-3 left-3 z-10 border border-orbit-border bg-orbit-glass px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-dim backdrop-blur-md hover:text-orbit-amber"
+          onClick={() => !controlsDisabled && flyToHormuz()}
+          disabled={controlsDisabled}
+          aria-disabled={controlsDisabled}
+          className={`absolute bottom-3 left-3 z-10 border border-orbit-border bg-orbit-glass px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] touch-friendly ${controlsDisabled ? 'opacity-50 cursor-not-allowed' : 'text-orbit-ink-dim hover:text-orbit-amber'}`}
       >
         Focus Hormuz
       </button>
       <button
         type="button"
-        onClick={refreshMap}
-        className="absolute bottom-3 left-3 z-10 ml-20 border border-orbit-border bg-orbit-glass px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-dim backdrop-blur-md hover:text-orbit-amber"
+        onClick={() => !controlsDisabled && refreshMap()}
+        disabled={controlsDisabled}
+        aria-disabled={controlsDisabled}
+        className={`absolute bottom-3 left-3 z-10 ml-20 border border-orbit-border bg-orbit-glass px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] touch-friendly ${controlsDisabled ? 'opacity-50 cursor-not-allowed' : 'text-orbit-ink-dim hover:text-orbit-amber'}`}
         title="Refresh map data"
       >
         Refresh Map
       </button>
       <button
         type="button"
-        onClick={onToggleInfoBar}
-        className="absolute bottom-3 right-3 z-10 border border-orbit-border bg-orbit-glass px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-orbit-ink-dim backdrop-blur-md hover:text-orbit-amber"
+        onClick={() => !controlsDisabled && onToggleInfoBar?.()}
+        disabled={controlsDisabled}
+        aria-disabled={controlsDisabled}
+        className={`absolute bottom-3 right-3 z-10 border border-orbit-border bg-orbit-glass px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] touch-friendly ${controlsDisabled ? 'opacity-50 cursor-not-allowed' : 'text-orbit-ink-dim hover:text-orbit-amber'}`}
         title={infoBarVisible ? 'Hide info bars' : 'Show info bars'}
       >
         {infoBarVisible ? 'Hide Info' : 'Show Info'}

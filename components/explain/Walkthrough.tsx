@@ -128,10 +128,25 @@ export function useWalkthrough() {
     localStorage.removeItem('orbit-walkthrough-state');
   };
 
-  const navigateToStep = (stepIndex: number) => {
+  const navigateToStep = async (stepIndex: number) => {
     const step = WALKTHROUGH_STEPS[stepIndex];
+    // Check whether the user is authenticated; if not, only navigate to public paths.
+    const PUBLIC_WALKTHROUGH_PATHS = ['/', '/video', '/login', '/register', '/help'];
+    let isAuthed = false;
+    try {
+      const res = await fetch('/api/auth/me');
+      if (res.ok) {
+        const data = await res.json();
+        isAuthed = !!data?.user;
+      }
+    } catch {
+      isAuthed = false;
+    }
+
     if (step.path && typeof window !== 'undefined') {
-      router.push(step.path);
+      if (isAuthed || PUBLIC_WALKTHROUGH_PATHS.includes(step.path)) {
+        router.push(step.path);
+      }
     }
     setCurrentStep(stepIndex);
     saveState(true, stepIndex);

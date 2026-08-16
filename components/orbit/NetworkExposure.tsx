@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef } from 'react';
 import Link from 'next/link';
 import network, { baselineScenario } from '@/data/network';
 import { solve } from '@/lib/solve';
@@ -8,7 +8,8 @@ import { sum } from '@/lib/calculations';
 import { PRESENTATION_ROUTES, CHOKEPOINTS, getNetworkSummary } from '@/data/presentationRoutes';
 
 import OrbitShell from '@/components/orbit/OrbitShell';
-import LazyOrbitMap, { type MapSelection } from '@/components/map/OrbitMap';
+import LazyOrbitMap, { type MapSelection, type OrbitMapRef } from '@/components/map/OrbitMap';
+import MapControls from '@/components/map/MapControls';
 import MapInfoPanel from '@/components/map/MapInfoPanel';
 import MapLegend, { MapLegendBadge } from '@/components/map/MapLegend';
 import MapExplanation from '@/components/map/MapExplanation';
@@ -42,6 +43,8 @@ export default function NetworkExposure() {
   const [panelOpen, setPanelOpen] = useState(true);
   const [infoBarVisible, setInfoBarVisible] = useState(true);
   const [searchResult, setSearchResult] = useState<MapSelection | null>(null);
+  const mapRef = useRef<OrbitMapRef>(null);
+  const [mapBusy, setMapBusy] = useState(false);
 
   const supplierVolumes = useMemo(() => {
     const m = new Map<string, number>();
@@ -324,6 +327,29 @@ export default function NetworkExposure() {
               showParticles
               onToggleInfoBar={() => setInfoBarVisible(v => !v)}
               infoBarVisible={infoBarVisible}
+              ref={mapRef}
+              controlsDisabled={mapBusy}
+            />
+            <MapControls
+              onFocusHormuz={() => {
+                if (mapBusy) return;
+                setMapBusy(true);
+                mapRef.current?.flyToHormuz?.();
+                setTimeout(() => setMapBusy(false), 1100);
+              }}
+              onToggleInfoBar={() => {
+                if (mapBusy) return;
+                setMapBusy(true);
+                setInfoBarVisible((v) => !v);
+                setTimeout(() => setMapBusy(false), 400);
+              }}
+              onRefresh={() => {
+                if (mapBusy) return;
+                setMapBusy(true);
+                mapRef.current?.refreshMap?.();
+                setTimeout(() => setMapBusy(false), 700);
+              }}
+              disabled={mapBusy}
             />
             <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5">
               {(
@@ -338,7 +364,7 @@ export default function NetworkExposure() {
                   key={id}
                   type="button"
                   onClick={() => setFilter(id)}
-                  className={`border px-2.5 py-1 text-[9px] backdrop-blur-md ${
+                  className={`border px-2.5 py-1 text-[9px] backdrop-blur-md touch-friendly ${
                     filter === id
                       ? 'border-orbit-amber bg-orbit-amber-soft text-orbit-amber'
                       : 'border-orbit-border bg-orbit-glass text-orbit-ink-dim'

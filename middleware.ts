@@ -1,7 +1,22 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const PUBLIC_PATHS = ['/', '/login', '/register', '/api/auth', '/_next', '/favicon.ico', '/geo'];
+const PUBLIC_PATHS = [
+  '/',
+  '/login',
+  '/register',
+  // Make walkthrough navigation functional before login by allowing these pages
+  '/video',
+  '/command',
+  '/network',
+  '/simulate',
+  '/decide',
+  '/ledger',
+  '/api/auth',
+  '/_next',
+  '/favicon.ico',
+  '/geo',
+];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
