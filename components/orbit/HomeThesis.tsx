@@ -87,11 +87,17 @@ export default function HomeThesis() {
 
             <div className="mt-4 max-w-4xl overflow-hidden rounded-xl border border-orbit-border bg-orbit-panel">
               <video
-                src="/explanation.mp4"
                 controls
+                playsInline
                 preload="metadata"
                 className="w-full h-auto max-h-[65vh] bg-black"
-              />
+              >
+                <source
+                  src="https://res.cloudinary.com/owdogn7e/video/upload/v1786888146/video.mp4"
+                  type="video/mp4"
+                />
+                Your browser does not support HTML5 video.
+              </video>
             </div>
           </section>
 

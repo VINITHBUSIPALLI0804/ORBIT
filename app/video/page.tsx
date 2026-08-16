@@ -15,9 +15,14 @@ export default function VideoPage() {
               controls
               playsInline
               preload="metadata"
-              src="https://res.cloudinary.com/owdogn7e/video/upload/v1786888146/video.mp4"
               className="w-full h-full object-contain"
-            />
+            >
+              <source
+                src="https://res.cloudinary.com/owdogn7e/video/upload/v1786888146/video.mp4"
+                type="video/mp4"
+              />
+              Your browser does not support HTML5 video.
+            </video>
           </div>
         </main>
       </div>
