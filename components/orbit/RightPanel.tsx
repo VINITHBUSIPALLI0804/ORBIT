@@ -17,7 +17,7 @@ type RightPanelProps = {
 
 export default function RightPanel({ selection, network, solved, record, className = '' }: RightPanelProps) {
   return (
-    <aside className={`flex flex-col gap-3 border-t border-orbit-border bg-orbit-panel p-3 lg:border-l lg:border-t-0 lg:p-4 overflow-y-auto ${className}`}>
+    <aside className={`flex flex-col gap-4 border-t border-orbit-border bg-orbit-panel p-3 lg:border-l lg:border-t-0 lg:p-4 overflow-y-auto ${className}`}>
       <MapInfoPanel selection={selection} network={network} solved={solved} onClose={() => {}} className="flex-1 min-h-0" />
 
       <div className="grid gap-3">
@@ -26,7 +26,9 @@ export default function RightPanel({ selection, network, solved, record, classNa
         <StatusLegend type="decision" title="Decision Lifecycle" />
       </div>
 
-      <DecisionQuickView rec={solved.recommendations?.[0]} />
+      <div className="pt-1">
+        <DecisionQuickView rec={solved.recommendations?.[0]} />
+      </div>
 
       <div className="max-h-48 overflow-y-auto">
         <CommandAlerts network={network} solved={solved} />

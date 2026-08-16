@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Instrument_Serif, Manrope, JetBrains_Mono } from 'next/font/google';
 import { ThemeProvider, themeBootScript } from '@/components/theme/ThemeProvider';
+import Splash from '@/components/ui/Splash';
 import './globals.css';
 
 const manrope = Manrope({
@@ -44,7 +45,10 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
       <body className="flex min-h-full flex-col bg-orbit-bg text-orbit-ink antialiased">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <Splash />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

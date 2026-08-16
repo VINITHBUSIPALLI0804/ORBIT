@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 
@@ -72,46 +72,36 @@ const WALKTHROUGH_STEPS: WalkthroughStep[] = [
 
 export function useWalkthrough() {
   const router = useRouter();
+  // Initialize to deterministic server-safe values. Defer reading persisted
+  // walkthrough state until after mount to avoid hydration mismatches.
+  const [isOpen, setIsOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [hasCompleted, setHasCompleted] = useState(false);
 
-  const [isOpen, setIsOpen] = useState(() => {
-    if (typeof window !== 'undefined') {
+  // Load saved state on mount (client-only).
+  useEffect(() => {
+    try {
       const saved = localStorage.getItem('orbit-walkthrough-state');
       if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          return parsed.isOpen === true;
-        } catch {
-          return false;
-        }
+        const parsed = JSON.parse(saved);
+        setIsOpen(parsed.isOpen === true);
+        setCurrentStep(typeof parsed.currentStep === 'number' ? parsed.currentStep : 0);
       }
+    } catch {
+      // ignore
     }
-    return false;
-  });
-  const [currentStep, setCurrentStep] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('orbit-walkthrough-state');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          return typeof parsed.currentStep === 'number' ? parsed.currentStep : 0;
-        } catch {
-          return 0;
-        }
-      }
+    try {
+      setHasCompleted(localStorage.getItem(STORAGE_KEY) === 'true');
+    } catch {
+      setHasCompleted(false);
     }
-    return 0;
-  });
-
-  const hasCompleted = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem(STORAGE_KEY) === 'true';
-    }
-    return false;
-  })[0];
+  }, []);
 
   const saveState = (isOpen: boolean, currentStep: number) => {
-    if (typeof window !== 'undefined') {
+    try {
       localStorage.setItem('orbit-walkthrough-state', JSON.stringify({ isOpen, currentStep }));
+    } catch {
+      /* ignore */
     }
   };
 
@@ -124,8 +114,13 @@ export function useWalkthrough() {
   const completeWalkthrough = () => {
     setIsOpen(false);
     setCurrentStep(0);
-    localStorage.setItem(STORAGE_KEY, 'true');
-    localStorage.removeItem('orbit-walkthrough-state');
+    try {
+      localStorage.setItem(STORAGE_KEY, 'true');
+      localStorage.removeItem('orbit-walkthrough-state');
+    } catch {
+      /* ignore */
+    }
+    setHasCompleted(true);
   };
 
   const navigateToStep = async (stepIndex: number) => {

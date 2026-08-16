@@ -33,11 +33,16 @@ export default function Sidebar({ collapsed, setCollapsed }: { collapsed: boolea
         >
           <Icon name="menu" size={18} />
         </button>
-        {!collapsed && (
-          <div className="ml-1">
-            <div className="text-sm font-semibold text-orbit-ink">ORBIT</div>
-            <div className="text-xs text-orbit-ink-dim">Command Center</div>
+        {!collapsed ? (
+          <div className="ml-1 flex items-center gap-3">
+            <div className="brand-logo font-display">O</div>
+            <div>
+              <div className="text-sm font-semibold text-orbit-ink font-display">ORBIT</div>
+              <div className="text-xs text-orbit-ink-dim">Maritime Energy</div>
+            </div>
           </div>
+        ) : (
+          <div className="brand-logo-small brand-logo font-display">O</div>
         )}
       </div>
 
@@ -59,18 +64,16 @@ export default function Sidebar({ collapsed, setCollapsed }: { collapsed: boolea
 
       <div className="px-3 py-3 border-t border-orbit-border">
         <div className={`flex items-center gap-2 ${collapsed ? 'justify-center' : ''}`}>
-          <button className="text-orbit-ink-dim hover:text-orbit-ink">
+          <Link href="/help" className="text-orbit-ink-dim hover:text-orbit-ink flex items-center gap-2">
             <Icon name="help" size={16} />
-          </button>
-          {!collapsed && (
-            <div className="flex-1">
-              <div className="text-xs text-orbit-ink">Help</div>
-            </div>
-          )}
+            {!collapsed && <div className="text-xs text-orbit-ink">Help</div>}
+          </Link>
         </div>
         <div className={`mt-3 flex items-center gap-2 ${collapsed ? 'justify-center' : ''}`}>
-          <button className="text-orbit-ink-dim hover:text-orbit-ink"><Icon name="profile" size={16} /></button>
-          {!collapsed && <div className="text-xs text-orbit-ink">Profile</div>}
+          <Link href="/profile" className="text-orbit-ink-dim hover:text-orbit-ink flex items-center gap-2">
+            <Icon name="profile" size={16} />
+            {!collapsed && <div className="text-xs text-orbit-ink">Profile</div>}
+          </Link>
         </div>
       </div>
     </aside>

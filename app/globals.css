@@ -228,6 +228,23 @@ body {
     var(--orbit-bg);
 }
 
+/* Brand logo */
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.06));
+  border: 1px solid rgba(255,255,255,0.04);
+  box-shadow: 0 6px 18px rgba(2,6,23,0.45);
+  color: var(--orbit-amber);
+  font-weight: 700;
+}
+
+.brand-logo-small { width: 28px; height: 28px; border-radius: 6px; }
+
 [data-theme="light"] .orbit-atmosphere {
   background:
     radial-gradient(ellipse 70% 45% at 50% -8%, rgba(196, 132, 29, 0.08), transparent 55%),
@@ -317,10 +334,15 @@ body {
 }
 
 .kpi-card .kpi-value {
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.75rem;
+  font-weight: 800;
   color: var(--kpi-value-color);
+  line-height: 1;
 }
+
+.kpi-card.flex { align-items: stretch; }
+
+.kpi-card .kpi-title { margin-bottom: 2px; }
 
 /* KPI hover micro-interaction */
 .kpi-card:hover {
